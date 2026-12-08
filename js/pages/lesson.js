@@ -1,7 +1,7 @@
 // Lesson page template: renders the lesson via its render() function and adds
 // navigation between lessons.
 import { el, clear } from "../utils/dom.js";
-import { getLesson, getNextLesson, getPrevLesson } from "../lessons.js";
+import { lessons, getLesson, getNextLesson, getPrevLesson } from "../lessons.js";
 import { markStarted, setLastVisited } from "../progress.js";
 import { navigate } from "../router.js";
 
@@ -30,7 +30,7 @@ export function renderLessonPage(container, { id }) {
   container.appendChild(inner);
 
   const header = el("div", { class: "lesson-header" }, [
-    el("div", { class: "badge badge-lavender", text: `Bài ${lesson.order} / 12` }),
+    el("div", { class: "badge badge-lavender", text: `Bài ${lesson.order} / ${lessons.length}` }),
     el("h1", { text: lesson.title }),
     lesson.subtitle ? el("p", { class: "text-2", text: lesson.subtitle }) : null,
   ]);

@@ -45,6 +45,30 @@ const TERMS = [
   { term: "Lamp Test (L̅T)", def: "Chân kiểm tra đèn trên IC giải mã 7 đoạn: kéo xuống 0 để bật cả 7 đoạn cùng lúc, dùng để kiểm tra LED còn tốt hay không." },
   { term: "Blanking Input (B̅I)", def: "Chân tắt toàn bộ ngõ ra của IC giải mã 7 đoạn; kéo xuống 0 thì 7 đoạn đều tắt, dùng để chớp số hoặc xoá hiển thị." },
   { term: "Ripple Blanking (R̅BI / R̅BO)", def: "Cơ chế ẩn các số 0 đầu/cuối vô nghĩa khi ghép nhiều LED 7 đoạn; chân RBO của IC trước nối vào RBI của IC sau." },
+
+  // Chương Mạch đa hợp & giải đa hợp — MUX / DEMUX
+  { term: "Mạch đa hợp (Multiplexer – MUX)", def: "Mạch tổ hợp có nhiều ngõ vào dữ liệu nhưng chỉ một ngõ ra; các đường chọn quyết định ngõ vào nào được nối thông tới ngõ ra. Còn gọi là bộ chọn dữ liệu (data selector). n đường chọn → 2ⁿ kênh." },
+  { term: "Mạch giải đa hợp (Demultiplexer – DEMUX)", def: "Mạch ngược của MUX: một ngõ vào dữ liệu, nhiều ngõ ra; đường chọn quyết định ngõ ra nào nhận dữ liệu. Các ngõ ra khác bằng 0. n đường chọn → 2ⁿ ngõ ra." },
+  { term: "Đường chọn (Select line)", def: "Các ngõ vào điều khiển của MUX/DEMUX, tạo mã nhị phân chỉ ra kênh được chọn. Số đường chọn n liên hệ với số kênh theo công thức 2ⁿ." },
+  { term: "Bộ chọn dữ liệu (Data selector)", def: "Tên gọi khác của MUX, nhấn mạnh chức năng chọn một trong nhiều nguồn dữ liệu để đưa ra ngõ ra chung." },
+  { term: "Dồn kênh theo thời gian (TDM)", def: "Time-Division Multiplexing: nhiều kênh dùng chung một đường truyền bằng cách truyền luân phiên theo thời gian — MUX dồn kênh ở đầu gửi, DEMUX tách kênh ở đầu nhận." },
+  { term: "Đường truyền chung", def: "Một dây/kênh duy nhất chở dữ liệu của nhiều nguồn nhờ MUX–DEMUX, giúp giảm số dây so với việc nối riêng từng kênh." },
+  { term: "Khung (Frame) trong TDM", def: "Một chu kỳ quét đủ tất cả các kênh đúng một lần (ví dụ mã chọn chạy 00→01→10→11). Sau mỗi khung, chu trình lặp lại." },
+  { term: "Đồng bộ đường chọn", def: "Yêu cầu đường chọn của MUX và DEMUX luôn bằng nhau ở mọi thời điểm; nếu lệch pha, dữ liệu sẽ ra sai đích." },
+  { term: "Mở rộng MUX/DEMUX (ghép tầng)", def: "Ghép các MUX/DEMUX nhỏ thành mạch lớn hơn: bit địa chỉ cao chọn khối, bit thấp chọn kênh trong khối (ví dụ hai MUX 4→1 + một MUX 2→1 = MUX 8→1)." },
+  { term: "74LS151", def: "Vi mạch MUX 8→1 (3 đường chọn), có ngõ Enable và hai ngõ ra Y, Y̅." },
+  { term: "74LS153", def: "Vi mạch gồm hai MUX 4→1 dùng chung đường chọn, mỗi MUX có Enable riêng." },
+  { term: "74LS157", def: "Vi mạch gồm bốn MUX 2→1 dùng chung đường chọn — thường dùng để chuyển mạch 4 bit giữa hai nguồn." },
+
+  // Mạch so sánh & kiểm tra chẵn lẻ
+  { term: "Mạch so sánh (Comparator)", def: "Mạch tổ hợp so sánh hai số nhị phân A và B, có ba ngõ ra G (A > B), E (A = B), L (A < B); luôn có đúng một ngõ ra bằng 1. So sánh từ bit cao xuống bit thấp." },
+  { term: "Ngõ vào mở rộng của mạch so sánh", def: "Ba ngõ vào I(A>B), I(A=B), I(A<B) nhận kết quả so sánh của tầng có trọng số cao hơn. Nếu I(A>B) hoặc I(A<B) = 1 thì ngõ ra theo luôn; chỉ khi I(A=B) = 1 tầng này mới tự so sánh. Tầng cao nhất đặt 0 1 0." },
+  { term: "74LS85", def: "Vi mạch so sánh 4 bit có ba ngõ vào mở rộng (I_A>B, I_A=B, I_A<B), ghép nhiều IC để so sánh số dài hơn." },
+  { term: "Bit kiểm tra chẵn lẻ (Parity bit)", def: "Bit gắn thêm vào nhóm dữ liệu để tổng số bit 1 là chẵn (parity chẵn) hoặc lẻ (parity lẻ), giúp máy thu phát hiện lỗi truyền." },
+  { term: "Parity chẵn (Even parity)", def: "Quy ước chọn bit P sao cho tổng số bit 1 (dữ liệu + P) là số chẵn. P = XOR của tất cả các bit dữ liệu." },
+  { term: "Parity lẻ (Odd parity)", def: "Quy ước chọn bit P sao cho tổng số bit 1 (dữ liệu + P) là số lẻ. P lẻ là đảo của P chẵn." },
+  { term: "Mạch tạo parity (Parity generator)", def: "Mạch ở máy phát tạo bit parity từ dữ liệu, gồm chuỗi cổng XOR: n bit dữ liệu cần n − 1 cổng XOR 2 ngõ vào." },
+  { term: "Mạch kiểm tra parity (Parity checker)", def: "Mạch ở máy thu XOR toàn bộ khung nhận (dữ liệu + P) để tạo tín hiệu báo lỗi E, ví dụ E = (D₁ ⊕ D₀) ⊕ (D₃ ⊕ D₂) ⊕ P. Với parity chẵn: E = 0 là không phát hiện lỗi, E = 1 là có lỗi. Không phát hiện được lỗi 2 bit." },
 ];
 
 export function renderDictionary(container) {

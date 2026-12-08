@@ -23,6 +23,11 @@ import lesson21 from "./lessons/21-karnaugh-pos.js";
 import lesson22 from "./lessons/22-encoders.js";
 import lesson23 from "./lessons/23-decoders.js";
 import lesson24 from "./lessons/24-seven-segment-decoder.js";
+import lesson25 from "./lessons/25-multiplexer.js";
+import lesson26 from "./lessons/26-demultiplexer.js";
+import lesson27 from "./lessons/27-mux-demux-systems.js";
+import lesson28 from "./lessons/28-comparator.js";
+import lesson29 from "./lessons/29-parity.js";
 
 export const lessons = [
   lesson01,
@@ -49,6 +54,11 @@ export const lessons = [
   lesson22,
   lesson23,
   lesson24,
+  lesson25,
+  lesson26,
+  lesson27,
+  lesson28,
+  lesson29,
 ];
 
 export function getLesson(id) {
