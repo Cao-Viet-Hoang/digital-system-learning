@@ -28,6 +28,28 @@ import lesson26 from "./lessons/26-demultiplexer.js";
 import lesson27 from "./lessons/27-mux-demux-systems.js";
 import lesson28 from "./lessons/28-comparator.js";
 import lesson29 from "./lessons/29-parity.js";
+import lesson30 from "./lessons/30-binary-addition.js";
+import lesson31 from "./lessons/31-half-adder.js";
+import lesson32 from "./lessons/32-full-adder.js";
+import lesson33 from "./lessons/33-ripple-carry-adder.js";
+import lesson34 from "./lessons/34-signed-numbers.js";
+import lesson35 from "./lessons/35-twos-complement-overflow.js";
+import lesson36 from "./lessons/36-binary-subtraction.js";
+import lesson37 from "./lessons/37-adder-subtractor.js";
+import lesson38 from "./lessons/38-binary-multiplier.js";
+import lesson39 from "./lessons/39-binary-division.js";
+import lesson40 from "./lessons/40-binary-bcd-conversion.js";
+import lesson41 from "./lessons/41-hex-arithmetic.js";
+import lesson42 from "./lessons/42-bcd-adder.js";
+import lesson43 from "./lessons/43-bcd-subtraction.js";
+import lesson44 from "./lessons/44-sr-latch-nand.js";
+import lesson45 from "./lessons/45-gated-sr-latch.js";
+import lesson46 from "./lessons/46-clock-edge-trigger.js";
+import lesson47 from "./lessons/47-jk-flip-flop.js";
+import lesson48 from "./lessons/48-async-preset-clear.js";
+import lesson49 from "./lessons/49-characteristic-equation.js";
+import lesson50 from "./lessons/50-t-flip-flop.js";
+import lesson51 from "./lessons/51-d-flip-flop-latch.js";
 
 export const lessons = [
   lesson01,
@@ -59,6 +81,28 @@ export const lessons = [
   lesson27,
   lesson28,
   lesson29,
+  lesson30,
+  lesson31,
+  lesson32,
+  lesson33,
+  lesson34,
+  lesson35,
+  lesson36,
+  lesson37,
+  lesson38,
+  lesson39,
+  lesson40,
+  lesson41,
+  lesson42,
+  lesson43,
+  lesson44,
+  lesson45,
+  lesson46,
+  lesson47,
+  lesson48,
+  lesson49,
+  lesson50,
+  lesson51,
 ];
 
 export function getLesson(id) {

@@ -114,23 +114,23 @@ Nguồn: `Giáo trình KTS - new.pdf` (435 trang, bản scan). Mục lục lấy
 | Mục | Trang PDF | Bài |
 |---|---|---|
 | I. Giới thiệu | 135 | — |
-| II. Cộng trừ nhân chia số nhị phân | 135 | — |
-| – 1. Mạch cộng số nhị phân không dấu (half/full adder, ripple-carry) | 135 | — |
-| – 2. Cộng số nhị phân có dấu (bù 1, bù 2, tràn số) | 140 | — |
-| – 3. Mạch trừ số nhị phân | 145 | — |
-| – 4. Mạch nhân hai số nhị phân | 148 | — |
-| – 5. Mạch chia hai số nhị phân | 153 | — |
-| III. Chuyển đổi giữa nhị phân và BCD | 154 | — |
-| – 1. Phương pháp chia cho 10 lấy số dư | 154 | — |
-| – 2. Phương pháp dịch trái | 155 | — |
-| – 3. Chuyển BCD sang nhị phân | 157 | — |
-| IV. Cộng trừ số thập lục phân | 157 | — |
-| – 1. Cộng số hex | 157 | — |
-| – 2. Trừ số hex | 158 | — |
-| V. Mạch cộng trừ số BCD | 159 | — |
-| – 1. Cộng hai số BCD | 159 | — |
-| – 2. Xây dựng mạch cộng hai số BCD | 160 | — |
-| – 3. Trừ hai số BCD | 162 | — |
+| II. Cộng trừ nhân chia số nhị phân | 135 | 30–39 |
+| – 1. Mạch cộng số nhị phân không dấu (half/full adder, ripple-carry) | 135 | 30–33 |
+| – 2. Cộng số nhị phân có dấu (bù 1, bù 2, tràn số) | 140 | 34–35 |
+| – 3. Mạch trừ số nhị phân | 145 | 36–37 |
+| – 4. Mạch nhân hai số nhị phân | 148 | 38 |
+| – 5. Mạch chia hai số nhị phân | 153 | 39 |
+| III. Chuyển đổi giữa nhị phân và BCD | 154 | 40 |
+| – 1. Phương pháp chia cho 10 lấy số dư | 154 | 40 |
+| – 2. Phương pháp dịch trái | 155 | 40 |
+| – 3. Chuyển BCD sang nhị phân | 157 | 40 |
+| IV. Cộng trừ số thập lục phân | 157 | 41 |
+| – 1. Cộng số hex | 157 | 41 |
+| – 2. Trừ số hex | 158 | 41 |
+| V. Mạch cộng trừ số BCD | 159 | 42–43 |
+| – 1. Cộng hai số BCD | 159 | 42 |
+| – 2. Xây dựng mạch cộng hai số BCD | 160 | 42 |
+| – 3. Trừ hai số BCD | 162 | 43 |
 | VI. Bài tập | 164 | — |
 
 ## Chương 6. Flip-flop (PDF 168)
@@ -138,22 +138,22 @@ Nguồn: `Giáo trình KTS - new.pdf` (435 trang, bản scan). Mục lục lấy
 | Mục | Trang PDF | Bài |
 |---|---|---|
 | I. Giới thiệu | 169 | — |
-| II. Flip-flop RS | 169 | — |
-| – 1. Flip-flop R'S' dùng cổng NAND | 169 | — |
-| – 2. Flip-flop RS có tín hiệu cho phép/cấm đổi trạng thái | 171 | — |
-| – 3. Flip-flop RS hoạt động với xung CK | 175 | — |
-| III. Flip-flop JK | 176 | — |
-| – 1. Flip-flop JK | 176 | — |
-| – 2. JK có các tín hiệu không đồng bộ | 179 | — |
-| – 3. Các dạng khác của tín hiệu không đồng bộ | 181 | — |
-| – 4. Thiết lập phương trình đặc tính cho JK | 183 | — |
-| IV. Flip-flop T | 186 | — |
-| – 1. Flip-flop T | 186 | — |
-| – 2. Phương trình đặc tính FF T | 187 | — |
-| V. Flip-flop D | 187 | — |
-| – 1. Flip-flop D | 187 | — |
-| – 2. Phương trình đặc tính FF D | 188 | — |
-| VI. Mạch chốt (latch) | 188 | — |
+| II. Flip-flop RS | 169 | 44–46 |
+| – 1. Flip-flop R'S' dùng cổng NAND | 169 | 44 |
+| – 2. Flip-flop RS có tín hiệu cho phép/cấm đổi trạng thái | 171 | 45 |
+| – 3. Flip-flop RS hoạt động với xung CK | 175 | 46 |
+| III. Flip-flop JK | 176 | 47–49 |
+| – 1. Flip-flop JK | 176 | 47 |
+| – 2. JK có các tín hiệu không đồng bộ | 179 | 48 |
+| – 3. Các dạng khác của tín hiệu không đồng bộ | 181 | 48 |
+| – 4. Thiết lập phương trình đặc tính cho JK | 183 | 49 |
+| IV. Flip-flop T | 186 | 50 |
+| – 1. Flip-flop T | 186 | 50 |
+| – 2. Phương trình đặc tính FF T | 187 | 50 |
+| V. Flip-flop D | 187 | 51 |
+| – 1. Flip-flop D | 187 | 51 |
+| – 2. Phương trình đặc tính FF D | 188 | 51 |
+| VI. Mạch chốt (latch) | 188 | 51 |
 | VII. Bài tập | 190 | — |
 
 ## Chương 7. Mạch đếm (PDF 196)

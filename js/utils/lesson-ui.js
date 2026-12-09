@@ -2,6 +2,30 @@
 import { el } from "./dom.js";
 import { renderQuiz } from "./quiz.js";
 import { markCompleted } from "../progress.js";
+import { COLORS } from "./colors.js";
+
+// Overline (negation bar) for Boolean variables: ov("X") -> X with a bar on top.
+export function ov(t) {
+  return `<span style="text-decoration:overline">${t}</span>`;
+}
+
+// Exercise card with progressive hints and a collapsible answer.
+// question / hints / answer are HTML strings.
+export function exercise(title, question, hints, answer) {
+  return el("div", { class: "card", style: { padding: "14px", marginBottom: "10px" } }, [
+    el("div", { style: { fontWeight: "700", marginBottom: "4px" }, text: title }),
+    el("div", { html: question }),
+    ...hints.map((h, i) =>
+      el("details", { style: { marginTop: "8px" } }, [
+        el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2 }, text: `Gợi ý ${i + 1}` }),
+        el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: h }),
+      ])),
+    el("details", { style: { marginTop: "8px" } }, [
+      el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2, fontWeight: "600" }, text: "Đáp án" }),
+      el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: answer }),
+    ]),
+  ]);
+}
 
 let sectionCounter = 0;
 

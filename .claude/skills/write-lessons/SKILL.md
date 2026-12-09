@@ -15,6 +15,7 @@ Follow CLAUDE.md for teaching principles and the 8-section lesson structure. Thi
    - textbook page references
    - section list in CLAUDE.md order (objectives, intuition, core concept, worked example, interactive demo, quick check, practice, summary)
    - worked examples **with answers already computed and verified** (truth tables, expressions, numbers)
+   - one **real-world example** (see "Real-world example" below): the device/situation, which part of it uses the lesson's concept, and any numbers used
    - widgets needed and which helper to reuse or create (e.g. `js/utils/mux.js`)
    - quiz questions with answer, hint, explanation
    - shared terminology/notation for the whole batch, and new dictionary terms
@@ -24,7 +25,7 @@ Follow CLAUDE.md for teaching principles and the 8-section lesson structure. Thi
    - `js/lessons.js`: add `import lessonNN from "./lessons/NN-slug.js";` and append to the `lessons` array in order.
    - `js/pages/dictionary.js`: append new terms to `TERMS` under a `// Chương ...` comment.
    - Update `docs/curriculum-map.md`.
-6. **Review (strong model).** Technical correctness first (truth tables, expressions, arithmetic), then consistency, Vietnamese encoding (UTF-8, no mojibake), `order` matches array position, quiz answers match explanations.
+6. **Review (strong model).** Technical correctness first (truth tables, expressions, arithmetic), then a real-world example present in every lesson (see "Real-world example"), then consistency, Vietnamese encoding (UTF-8, no mojibake), `order` matches array position, quiz answers match explanations.
    - Verify every Boolean expression exhaustively with a quick `node -e` loop over all inputs; don't trust hand derivation.
    - Cross-check the textbook's own equations against its tables. The book can be wrong (e.g. p.122 comparator-expansion equations contradict Bảng 4-10). Teach the correct form and add a short "Lưu ý khi đối chiếu giáo trình" note; tell the user.
    - Match the textbook's direction/notation (signal names, cascade direction) unless it is wrong; when you simplify notation, say so in the lesson.
@@ -63,6 +64,16 @@ function render(container) {
 - Use `COLORS` from `utils/colors.js`, not hard-coded colors. Must work on mobile (use `overflowX:auto` on wide tables). This relies on `.main { min-width: 0 }` in `styles/layout.css`; without it a wide table stretches the whole page instead of scrolling inside its card.
 - Practice exercises with progressive hints: use `<details>`/`<summary>` per hint plus one for the answer (see `exercise()` in `js/lessons/28-comparator.js`).
 - All learner-facing text is Vietnamese. Define each term the first time it appears.
+
+### Real-world example (required in every lesson)
+
+Every lesson must contain **at least one real-world example**: a concrete device or everyday system where the lesson's concept actually does work, so learners see why it matters. Rules:
+
+- It is **not** the opening analogy (a "ví von" such as a counter or a notebook only explains the idea). A real-world example names a real thing: a pocket calculator, ATM or cash register, digital clock, keypad, traffic light, thermometer display, microcontroller register, memory chip, a real IC (74LS83, 74LS373...), and so on.
+- Say **where** the concept appears in it and **what would go wrong without it**. Use small, checkable numbers when it helps (e.g. "price 47 + 38 shown on a 2-digit display"). Do not invent specs of real products; keep claims general enough to be true (name an IC only if it is correct, otherwise describe the type of device).
+- Place it after the core concept or after the worked example (before or inside the interactive demo section), in a visually distinct card, titled "Ví dụ thực tế: ..." and kept to roughly 3–8 short lines. Do not add a new numbered section just for it unless the lesson already has one; do not break the CLAUDE.md section order.
+- Prefer a tie-in the learner can try: reuse the lesson's own widget with the example's numbers, or end with a one-line "Hãy thử" question. Keep it truthful: if the textbook has its own application (e.g. debounce switch, 4-digit BCD adder), explain it in your own words.
+- Mention it in the lesson's `summary` ("Điểm chính cần nhớ") when natural, and in the outline file (step 2). In review (step 6) check that it exists, is technically correct, and is not just a restated analogy.
 - The lesson page badge counts `lessons.length` automatically; do not hard-code totals.
 
 ## Textbook PDF
