@@ -50,6 +50,20 @@ import lesson48 from "./lessons/48-async-preset-clear.js";
 import lesson49 from "./lessons/49-characteristic-equation.js";
 import lesson50 from "./lessons/50-t-flip-flop.js";
 import lesson51 from "./lessons/51-d-flip-flop-latch.js";
+import lesson52 from "./lessons/52-ripple-up-counter.js";
+import lesson53 from "./lessons/53-ripple-down-counter.js";
+import lesson54 from "./lessons/54-async-mod-counter.js";
+import lesson55 from "./lessons/55-power-on-reset.js";
+import lesson56 from "./lessons/56-sync-up-counter.js";
+import lesson57 from "./lessons/57-sync-down-updown-counter.js";
+import lesson58 from "./lessons/58-presettable-counter.js";
+import lesson59 from "./lessons/59-counter-ics.js";
+import lesson60 from "./lessons/60-counter-design-t-up.js";
+import lesson61 from "./lessons/61-counter-design-t-down.js";
+import lesson62 from "./lessons/62-mod-counter-design.js";
+import lesson63 from "./lessons/63-counter-design-d.js";
+import lesson64 from "./lessons/64-counter-design-jk.js";
+import lesson65 from "./lessons/65-custom-sequence-counter.js";
 
 export const lessons = [
   lesson01,
@@ -103,6 +117,20 @@ export const lessons = [
   lesson49,
   lesson50,
   lesson51,
+  lesson52,
+  lesson53,
+  lesson54,
+  lesson55,
+  lesson56,
+  lesson57,
+  lesson58,
+  lesson59,
+  lesson60,
+  lesson61,
+  lesson62,
+  lesson63,
+  lesson64,
+  lesson65,
 ];
 
 export function getLesson(id) {

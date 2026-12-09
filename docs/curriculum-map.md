@@ -160,40 +160,40 @@ Nguồn: `Giáo trình KTS - new.pdf` (435 trang, bản scan). Mục lục lấy
 
 | Mục | Trang PDF | Bài |
 |---|---|---|
-| I. Giới thiệu | 198 | — |
-| II. Mạch đếm nhị phân không đồng bộ | 198 | — |
-| – 1. Đếm nhị phân 4 bit KĐB, đếm lên, FFT cạnh xuống | 198 | — |
-| – 2. Đếm nhị phân 4 bit KĐB, đếm xuống | 202 | — |
-| III. Mạch đếm không đồng bộ MOD M | 204 | — |
-| – 1. Đếm lên KĐB, mod 10 | 205 | — |
-| – 2. Đếm lên KĐB, mod 20 | 206 | — |
-| IV. Mạch tự động reset | 206 | — |
-| – 1. Đếm nhị phân 4 bit, đếm lên | 207 | — |
-| – 2. Đếm nhị phân 4 bit, đếm xuống | 207 | — |
-| – 3. Đếm lên, mod 10 | 208 | — |
-| – 4. Đếm nhị phân 4 bit, đếm lên (biến thể) | 208 | — |
-| – 5. Đếm 4 bit có trạng thái bắt đầu khi cấp điện là 1000b | 209 | — |
-| V. Mạch đếm đồng bộ | 209 | — |
-| – 1. Đếm nhị phân 4 bit ĐB, đếm lên | 210 | — |
-| – 2. Đếm nhị phân 4 bit ĐB, đếm xuống | 217 | — |
-| – 3. Đếm lên/xuống, có tín hiệu chọn UD | 218 | — |
-| VI. Mạch đếm đặt trước số đếm | 219 | — |
-| – 1. Đếm đặt trước – đếm lên | 219 | — |
-| – 2. Đếm đặt trước – đếm xuống | 222 | — |
+| I. Giới thiệu | 198 | 52 |
+| II. Mạch đếm nhị phân không đồng bộ | 198 | 52–53 |
+| – 1. Đếm nhị phân 4 bit KĐB, đếm lên, FFT cạnh xuống | 198 | 52 |
+| – 2. Đếm nhị phân 4 bit KĐB, đếm xuống | 202 | 53 |
+| III. Mạch đếm không đồng bộ MOD M | 204 | 54 |
+| – 1. Đếm lên KĐB, mod 10 | 205 | 54 |
+| – 2. Đếm lên KĐB, mod 20 | 206 | 54 |
+| IV. Mạch tự động reset | 206 | 55 |
+| – 1. Đếm nhị phân 4 bit, đếm lên | 207 | 55 |
+| – 2. Đếm nhị phân 4 bit, đếm xuống | 207 | 55 |
+| – 3. Đếm lên, mod 10 | 208 | 55 |
+| – 4. Đếm nhị phân 4 bit, đếm lên (biến thể) | 208 | 55 |
+| – 5. Đếm 4 bit có trạng thái bắt đầu khi cấp điện là 1000b | 209 | 55 |
+| V. Mạch đếm đồng bộ | 209 | 56–57 |
+| – 1. Đếm nhị phân 4 bit ĐB, đếm lên | 210 | 56 |
+| – 2. Đếm nhị phân 4 bit ĐB, đếm xuống | 217 | 57 |
+| – 3. Đếm lên/xuống, có tín hiệu chọn UD | 218 | 57 |
+| VI. Mạch đếm đặt trước số đếm | 219 | 58 |
+| – 1. Đếm đặt trước – đếm lên | 219 | 58 |
+| – 2. Đếm đặt trước – đếm xuống | 222 | 58 |
 | VII. Bài tập | 224 | — |
-| VIII. Giới thiệu các IC (theo bookmark) | 229 | — |
+| VIII. Giới thiệu các IC (theo bookmark) | 229 | 59 |
 
 ## Chương 8. Thiết kế mạch đếm (PDF 234)
 
 | Mục | Trang PDF | Bài |
 |---|---|---|
 | I. Giới thiệu | 235 | — |
-| II. Thiết kế mạch đếm | 235 | — |
-| – 1. Thiết kế đếm nhị phân 4 bit ĐB, đếm lên, dùng FFT | 235 | — |
-| – 2. Thiết kế đếm nhị phân 4 bit ĐB, đếm xuống, dùng FFT | 239 | — |
-| – 3. Thiết kế đếm mod 10 ĐB, đếm lên, dùng FFT | 243 | — |
-| – 4. Thiết kế đếm nhị phân 3 bit ĐB, đếm lên, dùng FFD | 246 | — |
-| III. Bài tập | 249 | — |
+| II. Thiết kế mạch đếm | 235 | 60–63 |
+| – 1. Thiết kế đếm nhị phân 4 bit ĐB, đếm lên, dùng FFT | 235 | 60 |
+| – 2. Thiết kế đếm nhị phân 4 bit ĐB, đếm xuống, dùng FFT | 239 | 61 |
+| – 3. Thiết kế đếm mod 10 ĐB, đếm lên, dùng FFT | 243 | 62 |
+| – 4. Thiết kế đếm nhị phân 3 bit ĐB, đếm lên, dùng FFD | 246 | 63 |
+| III. Bài tập (FF JK, trình tự tùy ý, sơ đồ trạng thái: phần mở rộng ngoài giáo trình) | 249 | 64–65 |
 
 ## Chương 9. Thanh ghi dịch (PDF 250)
 
