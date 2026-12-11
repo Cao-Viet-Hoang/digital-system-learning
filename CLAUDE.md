@@ -118,6 +118,8 @@ A good example should include:
 - An explanation of why the result is correct.
 - A small variation for students to try on their own.
 
+- **Every theory block (rule, formula, table, circuit, procedure) must be followed by at least one worked example** applying it to concrete values, with each step explained and a final check. Longer lessons are acceptable when the examples are necessary. All numbers must be verified by script, not by hand. See "Worked example per theory block" in `.claude/skills/write-lessons/SKILL.md`.
+
 Avoid examples that:
 
 - Only show a formula without explaining it.
