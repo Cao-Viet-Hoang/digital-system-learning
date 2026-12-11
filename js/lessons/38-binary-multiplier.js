@@ -96,6 +96,16 @@ function render(container) {
       ]),
       p("Hai cột cuối giống hệt nhau, nên <strong>tích của hai bit = một cổng AND</strong>. Đây là lý do mạch nhân dùng cổng AND để tạo ra từng bit của mỗi dòng."),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> a × b = a · b khi a, b là một bit." }),
+      exampleCard("Ví dụ minh hoạ 1: nhân dãy bit 110 với một bit", {
+        given: "Lấy dãy bit <span class='mono'>110</span> (số 6) nhân với một bit b, trước hết với b = 1, sau đó với b = 0. Mỗi bit của dãy được nhân riêng với b.",
+        steps: [
+          ["b = 1: các bit là 1·1, 1·1, 0·1 = 1, 1, 0, ghép lại <span class='mono'>110</span>.", "Mỗi tích một bit chính là AND (bảng trên): AND với 1 giữ nguyên bit."],
+          ["b = 0: các bit là 1·0, 1·0, 0·0 = 0, 0, 0, ghép lại <span class='mono'>000</span>.", "AND với 0 luôn cho 0, bất kể bit kia là gì."],
+        ],
+        result: "110 × 1 = <span class='mono'>110</span> (chép lại), 110 × 0 = <span class='mono'>000</span> (toàn số 0). Đây chính là hai loại dòng sẽ xuất hiện ở phần sau.",
+        check: "Thập phân: 6 × 1 = 6 = 110₂ và 6 × 0 = 0 = 000₂ ✔.",
+        mistake: "Dùng OR thay cho AND: 110 OR 000 = <span class='mono'>110</span>, tức 6 × 0 = 6, sai. OR cho 1 khi chỉ một bit bằng 1, còn tích cần cả hai bit bằng 1.",
+      }),
 
       // --- 3b: tên gọi và tích riêng phần
       el("h3", { text: "Tên gọi và tích riêng phần" }),
@@ -111,6 +121,7 @@ function render(container) {
         el("span", { html: "Số nhân q = q₃·8 + q₂·4 + q₁·2 + q₀·1 (đúng giá trị vị trí đã học). Nhân m với tổng đó thì bằng tổng của các tích m·q₃·8, m·q₂·4, m·q₁·2, m·q₀·1. Mỗi số hạng m·q<sub>i</sub>·2<sup>i</sup> chính là tích riêng phần thứ i: q<sub>i</sub> = 1 thì giữ nguyên m rồi nhân 2<sup>i</sup> (dịch trái i cột), q<sub>i</sub> = 0 thì bằng 0." }),
       ]),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> m × q = cộng các tích riêng phần; tích riêng phần thứ i = m dịch trái i cột nếu q<sub>i</sub> = 1, ngược lại là 0." }),
+      exPartialCard(),
 
       // --- 3c: số bit của kết quả
       el("h3", { text: "Kết quả cần bao nhiêu bit?" }),
@@ -122,6 +133,17 @@ function render(container) {
         el("span", { html: "chỉ dành 4 bit cho tích của hai số 4 bit. Ví dụ 13 × 11 = 143, mà 4 bit chỉ chứa tới 15. Luôn viết tích bằng 2n bit (thêm số 0 ở đầu nếu cần)." }),
       ]),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> n bit × n bit → 2n bit." }),
+      exampleCard("Ví dụ minh hoạ 3: 3 bit × 3 bit cần bao nhiêu bit cho tích?", {
+        given: "Hai số 3 bit (n = 3). Tìm tích lớn nhất có thể có, rồi quyết định cần mấy bit để chứa nó.",
+        steps: [
+          ["Số 3 bit lớn nhất là <span class='mono'>111</span> = 2³ − 1 = 7.", "Số n bit lớn nhất có mọi bit bằng 1, giá trị 2<sup>n</sup> − 1."],
+          ["Tích lớn nhất là 7 × 7 = 49.", "Hai thừa số đều không âm nên thừa số càng lớn thì tích càng lớn."],
+          ["5 bit chứa tới 2⁵ − 1 = 31, mà 31 &lt; 49 nên 5 bit không đủ. 6 bit chứa tới 2⁶ − 1 = 63 ≥ 49 nên đủ.", "Một số vừa k bit khi nó không vượt quá 2<sup>k</sup> − 1."],
+        ],
+        result: "Cần <strong>6 bit</strong> = 2n, và 49 = <span class='mono'>110001</span>.",
+        check: "110001₂ = 32 + 16 + 1 = 49 ✔. Công thức (2<sup>n</sup> − 1)² = 2<sup>2n</sup> − 2<sup>n+1</sup> + 1 = 64 − 16 + 1 = 49 ✔, nhỏ hơn 2<sup>2n</sup> = 64.",
+        mistake: "Chỉ giữ 3 bit thấp của tích: <span class='mono'>001</span> = 1 thay vì 49. Ba bit cao bị cắt mất.",
+      }),
 
       // --- 3d: cộng dồn từng hàng
       el("h3", { text: "Cộng dồn từng hàng một" }),
@@ -129,6 +151,7 @@ function render(container) {
         "Mạch không cộng cả bốn dòng cùng lúc. Nó cộng <strong>hai dòng một lần</strong>: dòng 0 với dòng 1, lấy kết quả cộng với dòng 2, rồi cộng tiếp dòng 3. Vì sao làm thế? Nếu cộng bốn dòng trong cùng một cột, tổng có thể là 4 và phải nhớ sang <em>hai</em> cột. Còn cộng hai dòng một lần thì mỗi cột chỉ có hai bit và một số nhớ vào, tổng tối đa 1 + 1 + 1 = 3 = 11₂, nên chỉ nhớ <em>một</em> bit. Đó đúng là việc mạch cộng nối tiếp số nhớ ở bài trước đã làm sẵn.",
       ),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> cộng dồn từng hàng giúp mỗi cột chỉ nhớ một bit, nên dùng lại được mạch cộng toàn phần / bán phần." }),
+      exAccumulateCard(),
 
       // --- 3e: mạch 2x2
       el("h3", { text: "Mạch nhân 2 bit × 2 bit" }),
@@ -147,6 +170,19 @@ function render(container) {
         el("span", { html: "Mỗi bộ cộng chỉ có <em>hai</em> bit vào: bộ thứ nhất nhận q₀m₁ và q₁m₀; bộ thứ hai nhận q₁m₁ và C₀₁. Không có bit thứ ba nên số nhớ vào luôn bằng 0. Nếu bạn dùng FA với C<sub>I</sub> = 0 (như nhiều tài liệu vẽ) thì kết quả vẫn y hệt, chỉ tốn cổng hơn." }),
       ]),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> mạch 2 × 2 = 4 AND tạo các tích hai bit + 2 HA cộng các cột 1 và 2; Z₀ và Z₃ không cần cộng." }),
+      exampleCard("Ví dụ minh hoạ 5: mạch 2 × 2 với m = 01, q = 11 (1 × 3)", {
+        given: "m₁m₀ = <span class='mono'>01</span> (m₁ = 0, m₀ = 1), q₁q₀ = <span class='mono'>11</span> (q₁ = 1, q₀ = 1). Dựa vào bảng nhân tay ở trên, tính Z₃Z₂Z₁Z₀.",
+        steps: [
+          ["Bốn cổng AND: q₀m₀ = 1·1 = 1; q₀m₁ = 1·0 = 0; q₁m₀ = 1·1 = 1; q₁m₁ = 1·0 = 0.", "Mỗi ô của bảng là một AND của bit q và bit m cùng ô."],
+          ["Cột 0: Z₀ = q₀m₀ = 1.", "Cột 0 chỉ có một bit, không có gì để cộng."],
+          ["Cột 1 (HA thứ nhất, hai ngõ vào q₀m₁ = 0 và q₁m₀ = 1): Z₁ = 0 ⊕ 1 = 1, C₀₁ = 0·1 = 0.", "HA cho bit tổng bằng XOR và số nhớ bằng AND."],
+          ["Cột 2 (HA thứ hai, hai ngõ vào q₁m₁ = 0 và C₀₁ = 0): Z₂ = 0 ⊕ 0 = 0, C₀₂ = 0·0 = 0.", "Đúng quy tắc cột 2 đã nêu: cộng tích q₁m₁ với số nhớ từ cột 1."],
+          ["Cột 3: Z₃ = C₀₂ = 0.", "Cột 3 chỉ nhận số nhớ ra của cột 2."],
+        ],
+        result: "Z₃Z₂Z₁Z₀ = <span class='mono'>0011</span> = 3.",
+        check: "1 × 3 = 3 ✔. Đối chiếu nhân tay: tích 0 = <span class='mono'>01</span>, tích 1 = 01 dịch trái 1 cột = <span class='mono'>010</span>, cộng lại 01 + 10 = 11 ✔.",
+        mistake: "Quên dịch trái và đặt tích q₁m₀ vào cột 0: khi đó cột 0 cộng 1 + 1 và kết quả thành <span class='mono'>0010</span> = 2, sai (đúng là 3). Mỗi ô của hàng q₁ nằm ở cột lệch trái 1 so với hàng q₀.",
+      }),
 
       // --- 3f: mở rộng
       el("h3", { text: "Mở rộng lên 3 bit, 4 bit" }),
@@ -161,6 +197,17 @@ function render(container) {
       countTable(),
       p("Số cổng tăng theo bình phương: nhân gấp đôi số bit thì số cổng gần gấp bốn. Đó là lý do mạch nhân lớn tốn nhiều diện tích hơn mạch cộng rất nhiều."),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> n × n cần n² cổng AND, n(n − 1) bộ cộng 1 bit, và cho kết quả 2n bit." }),
+      exampleCard("Ví dụ minh hoạ 6: đếm cổng của mạch nhân mảng 5 × 5", {
+        given: "Mạch nhân mảng nhận hai số 5 bit (n = 5), một cỡ chưa có trong bảng trên. Hãy tính số cổng AND, số bộ cộng 1 bit và số bit của kết quả.",
+        steps: [
+          ["Cổng AND: n² = 5² = 25.", "Bảng tích riêng phần có n hàng × n cột ô, mỗi ô một cổng AND."],
+          ["Bộ cộng 1 bit: n(n − 1) = 5 × 4 = 20.", "Có n − 1 = 4 lần cộng dồn (dòng 0 không cần cộng với ai), mỗi lần một hàng gồm 5 bộ cộng."],
+          ["Số bit kết quả: 2n = 10.", "Quy tắc n bit × n bit cho 2n bit."],
+        ],
+        result: "25 cổng AND, 20 bộ cộng 1 bit, kết quả 10 bit.",
+        check: "Đếm số ô AND theo từng cột của tích: 1 + 2 + 3 + 4 + 5 + 4 + 3 + 2 + 1 = 25 ✔. Tích lớn nhất 31 × 31 = 961 = <span class='mono'>1111000001</span> (10 bit), nhỏ hơn 2¹⁰ = 1024 ✔.",
+        mistake: "Cho số bộ cộng bằng số cổng AND (25). Dòng đầu tiên chỉ được chép xuống chứ không cộng với dòng nào, nên số bộ cộng là n(n − 1) = 20.",
+      }),
     ),
   );
 
@@ -209,7 +256,7 @@ function render(container) {
 
       // --- VD4
       el("h3", { text: "Ví dụ 4: mở rộng sang 3 bit, 111 × 101 (7 × 5)" }),
-      p("<span class='small text-2'>Đầu vào: m = 111 (7), q = 101 (5), n = 3 nên tích có 2n = 6 bit.</span> Cách làm y hệt ví dụ 1, chỉ có 3 dòng:"),
+      p("<span class='small text-2'>Đầu vào: m = 111 (7), q = 101 (5), n = 3 nên tích có 2n = 6 bit.</span> Cách làm y hệt Ví dụ 1 (13 × 11) ở trên, chỉ có 3 dòng:"),
       partialTable("111", "101", 3),
       runningList("111", "101", 3),
       p("<strong>Kết quả:</strong> Z = <span class='mono'>100011</span> = 32 + 2 + 1 = <strong>35</strong> ✔ (7 × 5 = 35). Trên mạch 3 × 3 (9 cổng AND, 6 bộ cộng), các bit này đi qua đúng hai lần cộng dồn: dòng 0 + dòng 1, rồi cộng với dòng 2."),
@@ -220,7 +267,7 @@ function render(container) {
         el("h3", { text: "Ví dụ thực tế: chỉnh âm lượng trong bộ xử lý tín hiệu số", style: { marginTop: 0 } }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
           el("li", { html: "Âm thanh số là dãy <strong>mẫu</strong> (mẫu: một số đo độ lớn của sóng âm tại một thời điểm). Muốn đổi âm lượng, bộ xử lý tín hiệu số (<strong>DSP</strong>) phải <em>nhân từng mẫu với một hệ số</em>. Vì vậy nhiều DSP và vi điều khiển có sẵn một khối nhân bằng phần cứng." }),
-          el("li", { html: "Ví dụ nhỏ: mẫu <span class='mono'>1101</span> (13) nhân hệ số <span class='mono'>1011</span> (11) cho tích 8 bit <span class='mono'>1000 1111</span> (143), đúng là ví dụ 1 ở trên. Nếu hiểu hệ số 11 là 11/16, ta bỏ 4 bit thấp và được <span class='mono'>1000</span> (8), nhỏ hơn mẫu gốc, tức âm lượng đã giảm." }),
+          el("li", { html: "Ví dụ nhỏ: mẫu <span class='mono'>1101</span> (13) nhân hệ số <span class='mono'>1011</span> (11) cho tích 8 bit <span class='mono'>1000 1111</span> (143), đúng là Ví dụ 1 (13 × 11, phần Ví dụ từng bước) ở trên. Nếu hiểu hệ số 11 là 11/16, ta bỏ 4 bit thấp và được <span class='mono'>1000</span> (8), nhỏ hơn mẫu gốc, tức âm lượng đã giảm." }),
           el("li", { html: "Nếu chỉ giữ 4 bit cho tích, ta mất các bit cao và mẫu bị méo nặng. Đó là lý do khối nhân phải có đủ <strong>2n bit</strong> ở ngõ ra." }),
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "<strong>Hãy thử:</strong> ở “Minh họa 1” bên dưới, đặt m = 1101 và q = 1011 để xem lại phép nhân này." }),
@@ -255,7 +302,7 @@ function render(container) {
       el("div", { class: "card card-soft-butter", style: { padding: "12px", marginTop: "8px" } }, [
         el("strong", { text: "Gợi ý thử nghiệm" }),
         el("ol", { style: { lineHeight: "1.9", margin: "6px 0 0" } }, [
-          el("li", { html: "Đặt m = 11, q = 11. Cả bốn cổng AND cho 1. Số nhớ C₀₁ và C₀₂ đều bằng 1. Đối chiếu với ví dụ 2." }),
+          el("li", { html: "Đặt m = 11, q = 11. Cả bốn cổng AND cho 1. Số nhớ C₀₁ và C₀₂ đều bằng 1. Đối chiếu với Ví dụ 2 (phần Ví dụ từng bước)." }),
           el("li", { html: "Đặt q = 01. Mạch cho Z bằng gì so với m? Vì sao các cổng AND ở hàng q₁ đều cho 0?" }),
           el("li", { html: "Tìm tất cả cặp (m, q) cho Z₃ = 1. Có bao nhiêu cặp? (Gợi ý: Z₃ = C₀₂ chỉ bằng 1 khi cả ba tích q₁m₁, q₀m₁, q₁m₀ cùng bằng 1.)" }),
         ]),
@@ -352,9 +399,9 @@ function render(container) {
       ),
       exercise(
         "Bài 3 (vận dụng)",
-        "Tính <span class='mono'>101 × 111</span> (5 × 7) bằng tích riêng phần (đổi vai trò so với ví dụ 4, ở đó m = 111 và q = 101). Kết quả có giống ví dụ 4 không? Vì sao?",
+        "Tính <span class='mono'>101 × 111</span> (5 × 7) bằng tích riêng phần (đổi vai trò so với Ví dụ 4 (phần Ví dụ từng bước), ở đó m = 111 và q = 101). Kết quả có giống Ví dụ 4 không? Vì sao?",
         ["Bây giờ q = 111 nên cả ba dòng đều chép m = 101.", "Các dòng là 101, 101 dịch trái 1 cột, 101 dịch trái 2 cột. Cộng từng hàng."],
-        "Dòng 0: <span class='mono'>000101</span> (5). Dòng 1: <span class='mono'>001010</span> (10). Dòng 2: <span class='mono'>010100</span> (20). Cộng dồn: 5 + 10 = 15 = <span class='mono'>001111</span>, rồi 15 + 20 = 35 = <span class='mono'>100011</span>. Giống ví dụ 4, vì 5 × 7 = 7 × 5: đổi chỗ số bị nhân và số nhân thì tích không đổi, dù các tích riêng phần khác nhau.",
+        "Dòng 0: <span class='mono'>000101</span> (5). Dòng 1: <span class='mono'>001010</span> (10). Dòng 2: <span class='mono'>010100</span> (20). Cộng dồn: 5 + 10 = 15 = <span class='mono'>001111</span>, rồi 15 + 20 = 35 = <span class='mono'>100011</span>. Giống Ví dụ 4 (phần Ví dụ từng bước), vì 5 × 7 = 7 × 5: đổi chỗ số bị nhân và số nhân thì tích không đổi, dù các tích riêng phần khác nhau.",
       ),
       exercise(
         "Bài 4 (vận dụng, số 4 bit)",
@@ -403,6 +450,25 @@ function tryIt(question, answerHtml) {
     el("details", { style: { marginTop: "8px" } }, [
       el("summary", { class: "small", style: { cursor: "pointer", fontWeight: "600", color: COLORS.text2 }, text: "Xem đáp án (hãy dự đoán trước)" }),
       el("div", { class: "small", style: { padding: "6px 0 0 12px", lineHeight: "1.8" }, html: answerHtml }),
+    ]),
+  ]);
+}
+
+// Worked-example card: given -> steps (each with a "why it is valid" line) -> hidden answer.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }
@@ -464,6 +530,57 @@ function runningList(mStr, qStr, n) {
     });
   });
   return el("ul", { style: { lineHeight: "1.9", listStyle: "none", paddingLeft: "12px" } }, items);
+}
+
+// Worked example 2: 101 x 011 (5 x 3). Every number comes from multiplySteps.
+function exPartialCard() {
+  const r = multiplySteps(0b101, 0b011, 3);
+  const P = r.partials, R = r.running;
+  return exampleCard("Ví dụ minh hoạ 2: tích riêng phần của 101 × 011 (5 × 3)", {
+    given: "Số bị nhân m = <span class='mono'>101</span> (5), số nhân q = <span class='mono'>011</span> (3). n = 3 nên mỗi dòng viết đủ 2n = 6 bit.",
+    steps: [
+      [`Bit của q từ phải sang trái: q₀ = ${P[0].qBit}, q₁ = ${P[1].qBit}, q₂ = ${P[2].qBit}.`, "Bit được đánh số từ 0 ở bên phải, và mỗi bit quyết định một dòng."],
+      [`Tích 0 (q₀ = 1): m AND 1 = <span class='mono'>101</span>, dịch trái 0 cột, viết đủ 6 bit: ${mono(P[0].bits)} (${P[0].value}).`, "AND với 1 giữ nguyên các bit của m (Ví dụ minh hoạ 1), và dòng 0 không dịch."],
+      [`Tích 1 (q₁ = 1): m AND 1 = <span class='mono'>101</span>, dịch trái 1 cột (thêm một số 0 bên phải): ${mono(P[1].bits)} (${P[1].value}).`, "Dịch trái 1 cột là nhân 2, đúng với trọng số 2¹ của q₁."],
+      [`Tích 2 (q₂ = 0): m AND 0 = 000, cả dòng toàn số 0: ${mono(P[2].bits)} (0).`, "AND với 0 luôn cho 0, nên dòng này không đóng góp gì."],
+      [`Cộng các dòng: ${mono(P[0].bits)} + ${mono(P[1].bits)} = ${mono(R[1].bits)} (${P[0].value} + ${P[1].value} = ${R[1].value}); cộng thêm tích 2 (toàn số 0) vẫn là ${mono(R[2].bits)}.`, "Tổng các tích riêng phần bằng m × q (phần giải thích “Vì sao cách làm này đúng”)."],
+    ],
+    result: `Z = ${mono(r.productBits)} = <strong>${r.product}</strong>.`,
+    check: `5 × 3 = ${5 * 3} ✔, và ${r.productBits} = 8 + 4 + 2 + 1 = ${r.product}.`,
+    mistake: `Không dịch trái dòng của q₁, tức viết nó là ${mono("000101")} thay vì ${mono("001010")}. Tổng thành 5 + 5 = 10 thay vì 15. Dòng i phải kết thúc bằng đúng i số 0.`,
+  });
+}
+
+// Worked example 4: 111 x 111, adding all rows at once vs. one row at a time.
+function exAccumulateCard() {
+  const n = 3, M = 0b111;
+  const r = multiplySteps(M, M, n);
+  const P = r.partials, R = r.running;
+  const cnt = Array(2 * n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cnt[i + j] += 1;
+  // add all rows at once, column by column
+  let carry = 0;
+  const colSteps = [];
+  const outBits = [];
+  for (let k = 0; k < 2 * n; k++) {
+    const t = cnt[k] + carry;
+    outBits.push(t & 1);
+    colSteps.push(`cột ${k}: ${cnt[k]} bit 1${carry ? " + số nhớ " + carry : ""} = ${t}, ghi ${t & 1}, nhớ ${t >> 1}`);
+    carry = t >> 1;
+  }
+  const allAtOnce = outBits.slice().reverse().join("");
+  return exampleCard("Ví dụ minh hoạ 4: vì sao cộng từng hàng một? Thử với 111 × 111 (7 × 7)", {
+    given: "m = q = <span class='mono'>111</span> (7), nên cả ba bit q đều bằng 1 và ba dòng đều chép m. So sánh hai cách cộng: cộng cả ba dòng một lượt, và cộng dồn từng hàng.",
+    steps: [
+      [`Ba dòng: ${mono(P[0].bits)}, ${mono(P[1].bits)}, ${mono(P[2].bits)}.`, "Mỗi dòng là m dịch trái i cột vì q<sub>i</sub> = 1."],
+      [`Cách 1, cộng cả ba dòng một lượt. Số bit 1 trong từng cột 0 đến 5 là ${cnt.join(", ")}. Từ phải sang trái: ${colSteps.join("; ")}.`, "Mỗi cột cộng các bit 1 của nó cùng số nhớ từ cột bên phải, như phép cộng tay."],
+      [`Cột 2 có tổng 4 = ${mono("100")}: ghi 0 và nhớ <strong>2</strong>, tức số nhớ đã cần hai bit (cột 3 cũng gặp lại tổng 4). Ghép các bit ghi được ta có ${mono(allAtOnce)}.`, "Số nhớ lớn hơn 1 không đi vừa một dây nhớ của mạch cộng toàn phần, nên mạch không làm theo cách này."],
+      [`Cách 2, cộng dồn từng hàng: ${mono(P[0].bits)} + ${mono(P[1].bits)} = ${mono(R[1].bits)} (${P[0].value} + ${P[1].value} = ${R[1].value}); rồi ${mono(R[1].bits)} + ${mono(P[2].bits)} = ${mono(R[2].bits)} (${R[1].value} + ${P[2].value} = ${R[2].value}).`, "Mỗi lần chỉ cộng hai số, nên mỗi cột có tối đa hai bit và một số nhớ vào, tổng tối đa 3 và chỉ nhớ một bit."],
+    ],
+    result: `Cả hai cách cho cùng ${mono(r.productBits)} = ${r.product}.`,
+    check: `7 × 7 = ${7 * 7} ✔, và hai cách cộng cho cùng một chuỗi bit ${allAtOnce === r.productBits ? "✔" : "✘"}.`,
+    mistake: "Ở cột 2, thấy tổng 4 mà chỉ nhớ 1 sang cột 3. Số nhớ phải là 2, nên bỏ sót một đơn vị và kết quả thành <span class='mono'>101001</span> = 41 thay vì 49.",
+  });
 }
 
 // All signals of the 2 x 2 multiplier.

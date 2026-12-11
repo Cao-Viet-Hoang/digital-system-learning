@@ -33,6 +33,11 @@ function render(container) {
         el("strong", { text: "Ứng dụng: " }),
         el("span", { text: "bàn phím, bộ nhận lệnh từ remote, bộ chọn ưu tiên ngắt (interrupt) trong vi xử lý, nén tín hiệu, mã hoá vị trí." }),
       ]),
+      example("Ví dụ minh hoạ 1: đếm số bit ngõ ra khi N không phải luỹ thừa của 2", [
+        ["Đề: một remote có <strong>N = 6</strong> nút. Cần mã ra bao nhiêu bit?", ""],
+        ["Thử n = 2 bit: 2² = 4 mã, ít hơn 6 nút.", "n bit chỉ có 2ⁿ mã khác nhau; mỗi nút cần một mã riêng nên phải có 2ⁿ ≥ N."],
+        ["Thử n = 3 bit: 2³ = 8 mã ≥ 6 nút.", "Đủ mã, và 3 là số nhỏ nhất thoả điều kiện, tức n = ⌈log₂6⌉ = ⌈2,58⌉ = 3."],
+      ], "Cần <strong>3 bit</strong>; hai mã dư (110, 111) không dùng. <em>Kiểm tra:</em> N = 8 cho đúng 3 bit; N = 10 cho 4 bit (2³ = 8 &lt; 10 ≤ 16). <em>Lỗi thường gặp:</em> làm tròn xuống thành 2 bit — sai vì 2 bit chỉ có 4 mã cho 6 nút."),
     ),
   );
 
@@ -57,6 +62,11 @@ function render(container) {
         el("strong", { text: "Quy ước ký hiệu: " }),
         el("span", { html: "tên tín hiệu có dấu gạch ngang phía trên (ví dụ " + ov("I₀") + ") thường chỉ <em>tích cực mức 0</em>. Tên không có gạch (I₀) thường chỉ <em>tích cực mức 1</em>." }),
       ]),
+      example("Ví dụ minh hoạ 2: đọc đúng đường nào đang được nhấn", [
+        ["Đề: bốn đường " + ov("I₀") + " " + ov("I₁") + " " + ov("I₂") + " " + ov("I₃") + " (tích cực mức 0) đang có giá trị <span class=\"mono\">1 0 1 1</span>. Đường nào đang tích cực?", ""],
+        ["Tìm đường có giá trị bằng mức tích cực. Mức tích cực là 0, nên đó là " + ov("I₁") + " (giá trị 0).", "Có gạch trên nghĩa là tích cực mức 0, nên chỉ đường bằng 0 mới \"đang nhấn\"."],
+        ["Ba đường còn lại bằng 1 nên đang nghỉ.", "Giá trị 1 là mức không tích cực của loại ngõ vào này."],
+      ], "Đường <strong>I₁</strong> đang được nhấn. <em>Kiểm tra:</em> nếu 4 đường này là tích cực mức 1 thì <span class=\"mono\">1 0 1 1</span> có đến 3 đường tích cực cùng lúc. <em>Lỗi thường gặp:</em> đọc theo mức 1 và kết luận I₀, I₂, I₃ đang nhấn — sai vì bỏ qua dấu gạch trên."),
     ),
   );
 
@@ -76,10 +86,20 @@ function render(container) {
       ]),
       p('<strong>Mạch:</strong> chỉ cần <em>hai cổng OR 2 ngõ vào</em>. I₀ không kết nối với ngõ ra nào — vì khi I₀ tích cực, mã = 00 (tất cả ngõ ra = 0).'),
       enc4to2Diagram(),
+      example("Ví dụ minh hoạ 3: cho mạch 4 → 2 chạy với I₁ = 1", [
+        ["Đề: I₀I₁I₂I₃ = 0 1 0 0. Tìm A₁A₀.", ""],
+        ["A₁ = I₂ + I₃ = 0 + 0 = 0.", "Công thức A₁ rút từ bảng chân trị; OR của hai số 0 bằng 0."],
+        ["A₀ = I₁ + I₃ = 1 + 0 = 1.", "Chỉ cần một ngõ vào bằng 1 thì OR bằng 1."],
+      ], "A₁A₀ = <strong>01</strong>, đúng số 1 nhị phân. <em>Kiểm tra:</em> khớp hàng \"I₁ tích cực\" của bảng chân trị. <em>Lỗi thường gặp:</em> nghĩ rằng I₁ phải nối với A₁ vì cùng chỉ số 1 — sai, A₁ là bit 1 và chỉ nhận các đường có chỉ số 2 và 3."),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Hạn chế: " }),
         el("span", { html: "nếu nhiều đường cùng tích cực một lúc (ví dụ I₁ = I₂ = 1) thì A₁A₀ = 11 — trùng với mã của I₃! Mạch không phân biệt được. Phần sau sẽ giới thiệu <em>mã hoá ưu tiên</em> để giải quyết." }),
       ]),
+      example("Ví dụ minh hoạ 4: hai đường cùng tích cực (trường hợp bẫy)", [
+        ["Đề: I₀I₁I₂I₃ = 0 1 1 0 (hai phím I₁ và I₂ bị nhấn cùng lúc).", ""],
+        ["A₁ = I₂ + I₃ = 1 + 0 = 1.", "Dùng đúng công thức của mạch cơ bản."],
+        ["A₀ = I₁ + I₃ = 1 + 0 = 1.", "Cùng công thức A₀."],
+      ], "A₁A₀ = <strong>11</strong>, nhưng 11 là mã của I₃ trong khi I₃ = 0. <em>Kiểm tra:</em> mã ra không phải 01 cũng không phải 10, vậy kết quả sai cả hai đường. Mạch cơ bản chỉ đúng khi tối đa một đường tích cực."),
     ),
   );
 
@@ -103,6 +123,12 @@ function render(container) {
         el("strong", { html: "Quy tắc nhớ: " }),
         el("span", { html: "trong số thứ tự nhị phân của ngõ vào, hễ <em>bit ra A<sub>k</sub> phải = 1</em>, thì ngõ vào tương ứng có bit nhị phân thứ k = 1. Ví dụ bit A₀: I₁ (001), I₃ (011), I₅ (101), I₇ (111) — toàn số lẻ." }),
       ]),
+      example("Ví dụ minh hoạ 5: mạch 8 → 3 khi đường " + ov("I₆") + " được nhấn", [
+        ["Đề: " + ov("I₀") + " … " + ov("I₇") + " = <span class=\"mono\">1 1 1 1 1 1 0 1</span> (chỉ " + ov("I₆") + " = 0). Tìm A₂A₁A₀.", ""],
+        ["A₂ = " + ov("I₄") + " + " + ov("I₅") + " + " + ov("I₆") + " + " + ov("I₇") + ". Đảo các giá trị 1 1 0 1 thành 0 0 1 0, OR lại = 1.", "Biểu thức OR cần giá trị \"đang tích cực\"; với ngõ vào tích cực mức 0 phải đảo trước."],
+        ["A₁ = " + ov("I₂") + " + " + ov("I₃") + " + " + ov("I₆") + " + " + ov("I₇") + ". Thay giá trị đã đảo (I₂, I₃, I₆, I₇ = 0, 0, 1, 0): A₁ = 0 + 0 + 1 + 0 = 1.", "Cùng quy tắc, vì I₆ (110) có bit 1 bằng 1."],
+        ["A₀ = " + ov("I₁") + " + " + ov("I₃") + " + " + ov("I₅") + " + " + ov("I₇") + ". Thay giá trị đã đảo (I₁, I₃, I₅, I₇ = 0, 0, 0, 0): A₀ = 0 + 0 + 0 + 0 = 0.", "I₆ không nằm trong danh sách số lẻ nên không góp vào A₀."],
+      ], "A₂A₁A₀ = <strong>110</strong> = 6 thập phân. <em>Kiểm tra:</em> khớp hàng " + ov("I₆") + " của bảng. <em>Lỗi thường gặp:</em> OR thẳng các giá trị không đảo — khi đó cả ba bit đều ra 1 (111) cho mọi trường hợp, kể cả khi không nhấn gì, nên sai."),
     ),
   );
 
@@ -121,6 +147,16 @@ function render(container) {
         el("div", { html: "A₀ = I₁·" + ov("I₂") + "·" + ov("I₃") + " + I₃" }),
         el("div", { class: "small text-3", style: { marginTop: "6px" }, html: "Một số IC còn thêm ngõ ra V (valid) = I₀+I₁+I₂+I₃ — báo có đường nào tích cực hay không." }),
       ]),
+      example("Ví dụ minh hoạ 6: mã hoá ưu tiên giải quyết ca I₁ = I₂ = 1", [
+        ["Đề: I₀I₁I₂I₃ = 0 1 1 0 (đúng ca làm mạch cơ bản ra 11 ở Ví dụ minh hoạ 4). Tìm A₁A₀.", ""],
+        ["A₁ = I₂ + I₃ = 1 + 0 = 1.", "Công thức A₁ rút gọn từ bảng ưu tiên."],
+        ["A₀ = I₁·" + ov("I₂") + "·" + ov("I₃") + " + I₃ = 1·0·1 + 0 = 0.", "Số hạng I₁·" + ov("I₂") + "·" + ov("I₃") + " chỉ bằng 1 khi I₁ nhấn mà không có đường cao hơn; ở đây I₂ = 1 chặn nó lại."],
+      ], "A₁A₀ = <strong>10</strong>: mạch chọn I₂ vì I₂ có chỉ số cao hơn I₁. <em>Kiểm tra:</em> khớp hàng \"X X 1 0\" của bảng ưu tiên (X cho I₀ và I₁). Thử thêm I₀I₁I₂I₃ = 1 1 1 1 cho A₁A₀ = 11, đúng ưu tiên I₃."),
+      example("Ví dụ minh hoạ 7: không nhấn gì và ngõ ra V", [
+        ["Đề: so sánh hai ca: (a) I₀I₁I₂I₃ = 0 0 0 0; (b) 1 0 0 0. Tìm A₁A₀ và V = I₀ + I₁ + I₂ + I₃.", ""],
+        ["Ca (a): A₁ = 0, A₀ = 0, V = 0.", "Mọi số hạng trong công thức đều chứa một ngõ vào bằng 0 nên đều bằng 0."],
+        ["Ca (b): A₁ = 0, A₀ = 0, V = 1.", "I₀ không xuất hiện trong A₁, A₀ (mã của nó là 00), nhưng có trong V."],
+      ], "Hai ca cho <strong>cùng mã 00</strong> nhưng V khác nhau (0 và 1). <em>Kiểm tra:</em> chỉ V phân biệt được \"không nhấn\" với \"nhấn I₀\". <em>Lỗi thường gặp:</em> kết luận mã 00 luôn nghĩa là I₀ được nhấn — sai khi V = 0."),
     ),
   );
 
@@ -138,6 +174,13 @@ function render(container) {
       p("<strong>Bảng chân trị (rút gọn — chỉ liệt kê đường ưu tiên cao nhất đang tích cực):</strong>"),
       ic74147Table(),
       p('Ưu tiên: <span class="mono">' + ov("I₉") + " > " + ov("I₈") + " > … > " + ov("I₁") + "</span>. Ngõ ra cũng <em>đảo</em> (gạch trên) — đặc trưng họ TTL/LS để dễ ghép với LED, cổng NAND/NOR có sẵn."),
+      example("Ví dụ minh hoạ 8: 74LS147 khi hai phím 3 và 7 bị nhấn cùng lúc", [
+        ["Đề: " + ov("I₃") + " = 0 và " + ov("I₇") + " = 0, bảy đường còn lại = 1. Tìm " + ov("A₃") + ov("A₂") + ov("A₁") + ov("A₀") + " và số BCD thật.", ""],
+        ["Tìm các đường đang tích cực (bằng 0): I₃ và I₇.", "Ngõ vào tích cực mức 0."],
+        ["Chọn đường có chỉ số cao nhất: I₇ thắng, I₃ bị bỏ qua.", "74LS147 là mã hoá ưu tiên, ưu tiên I₉ cao nhất xuống I₁."],
+        ["Tra hàng \"số 7\" của bảng: ngõ ra = 1 0 0 0.", "Hàng của I₇: I₇ = 0, I₈ và I₉ phải bằng 1 (không đường nào ưu tiên hơn nhấn), còn các đường thấp hơn I₁ … I₆ là X (không quan tâm, vì I₇ đã thắng)."],
+        ["Đảo từng bit 1 0 0 0 thành 0 1 1 1.", "Ngõ ra là BCD đảo, nên đảo lại mới ra BCD thật."],
+      ], "BCD thật = 0111 = <strong>7</strong>. <em>Kiểm tra:</em> 7 = 0111₂, đảo = 1000, khớp bảng. Ca không nhấn gì (tất cả = 1) cho 1111, đảo lại 0000 = số 0, và ca chỉ " + ov("I₂") + " = 0 cho 1101, đảo lại 0010 = 2. <em>Lỗi thường gặp:</em> đọc 1000 thành số 8 mà quên rằng ngõ ra đã bị đảo."),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Ứng dụng kinh điển: " }),
         el("span", { html: "bàn phím số 10 phím (0–9) → mã BCD 4 bit cho vi xử lý. Vi mạch 74LS148 là biến thể 8 → 3 dùng nguyên lý tương tự (ngõ vào tích cực mức 0, ngõ ra đảo, có ngõ vào cho phép EI, ngõ ra GS và EO để xếp tầng)." }),
@@ -498,15 +541,15 @@ function ic74147Table() {
   // Active priority encoder, lowest priority shown first
   const rows = [
     { inputs: "1 1 1 1 1 1 1 1 1", out: "1 1 1 1", note: "Không nhấn → số 0" },
-    { inputs: "0 X X X X X X X X", out: "1 1 1 0", note: ov("I₁") + " tích cực → số 1" },
-    { inputs: "1 0 X X X X X X X", out: "1 1 0 1", note: "số 2" },
-    { inputs: "1 1 0 X X X X X X", out: "1 1 0 0", note: "số 3" },
-    { inputs: "1 1 1 0 X X X X X", out: "1 0 1 1", note: "số 4" },
-    { inputs: "1 1 1 1 0 X X X X", out: "1 0 1 0", note: "số 5" },
-    { inputs: "1 1 1 1 1 0 X X X", out: "1 0 0 1", note: "số 6" },
-    { inputs: "1 1 1 1 1 1 0 X X", out: "1 0 0 0", note: "số 7" },
-    { inputs: "1 1 1 1 1 1 1 0 X", out: "0 1 1 1", note: "số 8" },
-    { inputs: "1 1 1 1 1 1 1 1 0", out: "0 1 1 0", note: ov("I₉") + " ưu tiên cao nhất → số 9" },
+    { inputs: "0 1 1 1 1 1 1 1 1", out: "1 1 1 0", note: ov("I₁") + " tích cực → số 1" },
+    { inputs: "X 0 1 1 1 1 1 1 1", out: "1 1 0 1", note: "số 2" },
+    { inputs: "X X 0 1 1 1 1 1 1", out: "1 1 0 0", note: "số 3" },
+    { inputs: "X X X 0 1 1 1 1 1", out: "1 0 1 1", note: "số 4" },
+    { inputs: "X X X X 0 1 1 1 1", out: "1 0 1 0", note: "số 5" },
+    { inputs: "X X X X X 0 1 1 1", out: "1 0 0 1", note: "số 6" },
+    { inputs: "X X X X X X 0 1 1", out: "1 0 0 0", note: "số 7" },
+    { inputs: "X X X X X X X 0 1", out: "0 1 1 1", note: "số 8" },
+    { inputs: "X X X X X X X X 0", out: "0 1 1 0", note: ov("I₉") + " ưu tiên cao nhất → số 9" },
   ];
   const inHdr = [];
   for (let i = 1; i <= 9; i++) inHdr.push(el("th", { html: ov("I" + sub(i)) }));
@@ -536,6 +579,23 @@ function ic74147Table() {
           el("td", { class: "small text-2", style: { textAlign: "left" }, html: r.note }),
         ]);
       })),
+    ]),
+  ]);
+}
+
+// Thẻ "Ví dụ minh hoạ": steps = [[nội dung bước, lý do hợp lệ], ...]; resultHtml = kết quả + kiểm tra (ẩn trong details).
+function example(title, steps, resultHtml) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("ol", {}, steps.map(([what, why]) =>
+      el("li", { style: { marginBottom: "6px" } }, [
+        el("span", { html: what }),
+        why ? el("div", { class: "small text-2", html: "Vì sao hợp lệ: " + why }) : null,
+      ].filter(Boolean)),
+    )),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra (hãy tự dự đoán trước)" }),
+      el("p", { html: resultHtml }),
     ]),
   ]);
 }

@@ -108,6 +108,18 @@ function render(container) {
       ]),
       p("<span class='small text-2'>Chữ “≥” là so sánh “lớn hơn hoặc bằng”. Bạn có thể xem nó là “G hoặc E” trong ba ngõ ra của mạch so sánh. Một cách khác để so sánh là <em>trừ thử</em>: nếu phép trừ phải mượn ở cột trái nhất (số mượn cuối = 1) thì phần đang xét nhỏ hơn số chia.</span>"),
       keyIdea("mỗi bước: phần đang xét = 2 × số dư cũ + bit vừa hạ; nếu ≥ số chia thì ghi 1 và trừ, nếu không thì ghi 0. Kết thúc bằng số dư nhỏ hơn số chia."),
+      exampleCard("Ví dụ minh hoạ 1: chia dài một phép nhỏ, 1010 ÷ 11 (10 ÷ 3)", {
+        given: "chia " + b("1010") + " (10) cho " + b("11") + " (3). Hãy dự đoán trước: thương có mấy bit, và có dư không?",
+        steps: [
+          ["Hạ bit 1: phần đang xét 1. So sánh 1 &lt; 3, ghi <strong>0</strong>, không trừ, số dư 1.", "1 chưa đủ một lần số chia nên bit thương là 0."],
+          ["Hạ bit 0: phần đang xét 2 × 1 + 0 = 2 (" + b("10") + "). So sánh 2 &lt; 3, ghi <strong>0</strong>, số dư 2.", "số dư cũ được nhân đôi rồi cộng bit vừa hạ; 2 vẫn chưa đủ 3."],
+          ["Hạ bit 1: phần đang xét 2 × 2 + 1 = 5 (" + b("101") + "). So sánh 5 ≥ 3, ghi <strong>1</strong>, trừ " + b("101") + " − " + b("11") + " = " + b("10") + " (2), số dư 2.", "5 chứa được số chia 3 một lần nên ghi 1 và trừ."],
+          ["Hạ bit 0: phần đang xét 2 × 2 + 0 = 4 (" + b("100") + "). So sánh 4 ≥ 3, ghi <strong>1</strong>, trừ " + b("100") + " − " + b("11") + " = " + b("1") + " (1), số dư 1.", "lại đủ một lần số chia; hết bit nên dừng, số dư 1 nhỏ hơn 3."],
+        ],
+        result: "thương " + b("0011") + " = <strong>3</strong>, số dư " + b("1") + " = <strong>1</strong>.",
+        check: "thương × số chia + số dư = 3 × 3 + 1 = 10 ✓, và số dư 1 nhỏ hơn số chia 3.",
+        mistake: "ở bước 3 ghi 1 nhưng quên trừ, giữ nguyên 5 làm số dư. Bước 4 sẽ thành 2 × 5 + 0 = 10, lớn hơn rất nhiều so với 4 và cho thương sai. Mỗi lần ghi 1 là phải trừ số chia.",
+      }),
 
       el("h3", { text: "Số nhị phân có phần lẻ" }),
       p("Để chia tiếp khi đã hết bit mà số dư chưa bằng 0, ta cần số có <strong>phần lẻ</strong>. Điều này giống thập phân: 2,75 = 2 + 7/10 + 5/100. Các chữ số <em>sau dấu phẩy</em> có trọng số 1/10, 1/100, …"),
@@ -119,14 +131,58 @@ function render(container) {
         el("strong", { text: "Ví dụ: " }),
         el("span", { html: b("10.11") + " = 2 + 0,5 + 0,25 = <strong>2,75</strong>. &nbsp; " + b("11001.1") + " = 16 + 8 + 1 + 0,5 = <strong>25,5</strong>." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: đọc số nhị phân có phần lẻ", {
+        given: "đổi " + b("101.011") + " sang thập phân. Hãy dự đoán trước: phần lẻ " + b("011") + " đóng góp bao nhiêu?",
+        steps: [
+          ["Phần nguyên " + b("101") + " = 4 + 0 + 1 = 5.", "các bit trước dấu chấm có trọng số 4, 2, 1 như đã học."],
+          ["Phần lẻ " + b("011") + ": bit đầu (trọng số 1/2) bằng 0, bit hai (1/4) bằng 1, bit ba (1/8) bằng 1. Cộng 0 + 0,25 + 0,125 = 0,375.", "chỉ cộng trọng số của những bit bằng 1; các bit sau dấu chấm có trọng số 2⁻¹, 2⁻², 2⁻³."],
+          ["Cộng hai phần: 5 + 0,375.", "giá trị số là tổng phần nguyên và phần lẻ."],
+        ],
+        result: b("101.011") + " = <strong>5,375</strong>.",
+        check: "5,375 × 8 = 43 = " + b("101011") + ": dịch dấu chấm 3 bit sang phải đúng là nhân 2³ = 8 ✓. Cũng có thể kiểm tra: 5 + 3/8 = 5,375.",
+        mistake: "bỏ qua dấu chấm và đọc " + b("101011") + " = 43. Dấu chấm chia số thành hai phần có trọng số khác nhau, không thể bỏ.",
+      }),
       p("<span class='small text-2'>Lưu ý: không phải số thập phân nào cũng viết gọn được. Ví dụ 0,1 trong nhị phân là " + b("0.000110011…") + " (lặp mãi). Bài này chỉ dùng các phần lẻ vừa vặn.</span>"),
       p("<strong>Chia tiếp phần lẻ:</strong> khi đã hạ hết bit của số bị chia, ta đặt dấu chấm nhị phân vào thương, rồi hạ thêm các bit <strong>0</strong> (thêm số 0 vào cuối phần lẻ của số bị chia không đổi giá trị, như 2,5 = 2,50). Các bước còn lại giống hệt: so sánh, ghi, trừ. Thương sẽ có thêm các bit sau dấu chấm."),
+      exampleCard("Ví dụ minh hoạ 3: chia tiếp phần lẻ, 101 ÷ 100 (5 ÷ 4)", {
+        given: "tính " + b("101") + " (5) ÷ " + b("100") + " (4), lấy hai bit sau dấu chấm. Hãy dự đoán trước: phần nguyên của thương là mấy, và còn dư bao nhiêu?",
+        steps: [
+          ["Phần nguyên: hạ bit 1, phần đang xét 1 &lt; 4, ghi 0. Hạ bit 0: 2 × 1 + 0 = 2 &lt; 4, ghi 0, số dư 2. Hạ bit 1: 2 × 2 + 1 = 5 ≥ 4, ghi 1, trừ 5 − 4 = 1.", "đây là chia dài thường: ba bit hạ cho ba bit thương " + b("001") + ", tức phần nguyên là 1, dư 1."],
+          ["Đặt dấu chấm vào thương, rồi hạ bit 0: 2 × 1 = 2 &lt; 4, ghi <strong>0</strong>, số dư 2.", "hết bit nên thêm bit 0 vào cuối số bị chia; việc này không đổi giá trị (5 = 5,0)."],
+          ["Hạ thêm bit 0: 2 × 2 = 4 ≥ 4, ghi <strong>1</strong>, trừ 4 − 4 = 0.", "đủ một lần số chia; số dư về 0 nên dừng."],
+        ],
+        result: "thương " + b("1.01") + " = 1 + 0 + 0,25 = <strong>1,25</strong>, số dư cuối 0.",
+        check: "1,25 × 4 = 5 ✓, đúng bằng số bị chia.",
+        mistake: "viết thương là " + b("101") + " (5) mà quên dấu chấm. Hai bit sau dấu chấm có trọng số 1/2 và 1/4, nên phải viết " + b("1.01") + ".",
+      }),
 
       el("h3", { text: "Chia cho 2, 4, 8, … là dịch phải" }),
       p("Giống nhân với 2ᵏ là <em>dịch trái</em> k bit, chia cho 2ᵏ (lấy phần nguyên) là <strong>dịch phải k bit</strong>. Các bit rơi ra ngoài ở bên phải chính là số dư. Ví dụ " + b("1001 0110") + " (150) ÷ " + b("100") + " (4): dịch phải 2 bit cho thương " + b("10 0101") + " = 37, hai bit rơi ra là " + b("10") + " = 2 là số dư. Kiểm tra: 37 × 4 + 2 = 150 ✓."),
 
+      exampleCard("Ví dụ minh hoạ 4: chia cho 8 bằng cách dịch phải", {
+        given: "tính " + b("0110 1011") + " (107) ÷ " + b("1000") + " (8) mà không làm chia dài. Hãy dự đoán trước: dịch phải mấy bit?",
+        steps: [
+          ["8 = 2³ nên cần dịch phải <strong>3 bit</strong>.", "chia cho 2ᵏ là dịch phải k bit, ở đây k = 3."],
+          ["Tách 3 bit cuối: " + b("0110 1") + " | " + b("011") + ".", "3 bit rơi ra bên phải sẽ là số dư."],
+          ["Phần còn lại " + b("01101") + " = 8 + 4 + 1 = 13 là thương; " + b("011") + " = 3 là số dư.", "các bit còn lại đều dịch sang cột có trọng số nhỏ hơn 8 lần, nên giá trị chia cho 8."],
+        ],
+        result: "thương <strong>13</strong>, số dư <strong>3</strong>.",
+        check: "13 × 8 + 3 = 107 ✓ (số dư 3 nhỏ hơn số chia 8).",
+        mistake: "dịch sai số bit, ví dụ dịch 2 bit: thương " + b("011010") + " = 26, dư " + b("11") + " = 3, nhưng 26 là thương của phép chia cho 4, không phải cho 8.",
+      }),
       el("h3", { text: "Mạch chia: chỉ nêu ý" }),
       p("Giáo trình không vẽ mạch chia, nên bài này chỉ nêu ý tưởng. Mạch lặp lại ba việc <strong>so sánh — trừ — dịch</strong>, dùng mạch trừ (hoặc mạch cộng/trừ) và <em>thanh ghi dịch</em>, một khối nhớ có thể dịch các bit sang trái hoặc phải mỗi nhịp (sẽ học ở chương mạch dãy). Mỗi bit thương cần một lần lặp, nên chia số n bit cần khoảng n lần lặp."),
+      exampleCard("Ví dụ minh hoạ 5: đếm lần lặp so sánh – trừ – dịch", {
+        given: "chia " + b("1101") + " (13) cho " + b("11") + " (3). Số bị chia có 4 bit; hãy dự đoán trước: mạch cần mấy lần lặp?",
+        steps: [
+          ["Lặp 1: hạ bit 1, phần đang xét 1. So sánh 1 &lt; 3, bit thương 0, không trừ, số dư 1.", "bước so sánh quyết định có trừ hay không."],
+          ["Lặp 2: hạ bit 1, phần đang xét 2 × 1 + 1 = 3. So sánh 3 ≥ 3, bit thương 1, trừ 3 − 3 = 0.", "phần đang xét bằng số chia nên vẫn đủ để trừ."],
+          ["Lặp 3: hạ bit 0, phần đang xét 0. So sánh 0 &lt; 3, bit thương 0, số dư 0.", "không đủ chia nên không trừ."],
+          ["Lặp 4: hạ bit 1, phần đang xét 1. So sánh 1 &lt; 3, bit thương 0, số dư 1.", "bit cuối cùng đã hạ, nên dừng."],
+        ],
+        result: "cần <strong>4 lần lặp</strong> (bằng số bit của số bị chia); thương " + b("0100") + " = 4, số dư " + b("1") + " = 1. Trong 4 lần lặp chỉ có 1 lần trừ.",
+        check: "4 × 3 + 1 = 13 ✓ và số dư 1 nhỏ hơn số chia 3.",
+      }),
     ),
   );
 
@@ -153,7 +209,7 @@ function render(container) {
         el("span", { html: "thương × số chia + số dư = 25 × 6 + 0 = 150 = số bị chia ✓. Cách kiểm tra này đúng vì chia là phép ngược của nhân, nên nhân lại phải cho số ban đầu." }),
       ]),
       exercise(
-        "Tự thử (biến thể của ví dụ 1)",
+        "Tự thử (biến thể của Ví dụ 1: 150 ÷ 6)",
         "Tính " + b("0111 1000") + " ÷ " + b("101") + " (120 ÷ 5). Dự đoán trước: có dư không?",
         [],
         "Hạ lần lượt: 0 (0 &lt; 5, ghi 0); 01 = 1 (ghi 0); 011 = 3 (ghi 0); 0111 = 7 ≥ 5 → ghi 1, 7 − 5 = 2; 2 × 2 + 1 = 5 ≥ 5 → ghi 1, dư 0; 2 × 0 + 0 = 0 → ghi 0; 0 → ghi 0; 0 → ghi 0. Thương " + b("0001 1000") + " = " + b("11000") + " = 24, dư 0. Kiểm tra: 24 × 5 = 120 ✓.",
@@ -170,7 +226,7 @@ function render(container) {
         el("span", { html: "4 × 3 + 2 = 14 ✓." }),
       ]),
       exercise(
-        "Tự thử (biến thể của ví dụ 2)",
+        "Tự thử (biến thể của Ví dụ 2: 14 ÷ 3)",
         "Tính " + b("1101") + " ÷ " + b("10") + " (13 ÷ 2). Dự đoán số dư là bao nhiêu và có liên hệ gì với bit cuối của số bị chia?",
         [],
         "Hạ lần lượt: 1 (1 &lt; 2, ghi 0); 2 × 1 + 1 = 3 ≥ 2 → ghi 1, dư 1; 2 × 1 + 0 = 2 ≥ 2 → ghi 1, dư 0; 2 × 0 + 1 = 1 &lt; 2 → ghi 0, dư 1. Thương " + b("0110") + " = 6, dư " + b("1") + " = 1. Kiểm tra: 6 × 2 + 1 = 13 ✓. Số dư chính là bit cuối của số bị chia, vì chia cho 2 là dịch phải một bit và bit rơi ra là số dư.",
@@ -191,11 +247,23 @@ function render(container) {
         el("span", { html: "2,75 × 4 = 11 ✓. Với thương có phần lẻ và dư bằng 0, ta kiểm tra bằng cách nhân thương với số chia ra đúng số bị chia." }),
       ]),
       exercise(
-        "Tự thử (biến thể của ví dụ 3)",
+        "Tự thử (biến thể của Ví dụ 3: 11 ÷ 4)",
         "Tính " + b("101") + " ÷ " + b("10") + " (5 ÷ 2), lấy một bit sau dấu chấm. Kết quả thập phân là bao nhiêu?",
         [],
         "Phần nguyên: 1 (1 &lt; 2, ghi 0); 2 × 1 + 0 = 2 ≥ 2 → ghi 1, dư 0; 2 × 0 + 1 = 1 &lt; 2 → ghi 0, dư 1. Phần nguyên " + b("010") + " = 2, dư 1. Đặt dấu chấm, hạ bit 0: 2 × 1 + 0 = 2 ≥ 2 → ghi 1, dư 0. Thương " + b("10.1") + " = 2 + 0,5 = 2,5. Kiểm tra: 2,5 × 2 = 5 ✓.",
       ),
+      exampleCard("Ví dụ minh hoạ 6: phần dư không bao giờ về 0 (1 ÷ 3)", {
+        given: "tính " + b("1") + " ÷ " + b("11") + " (1 ÷ 3), lấy 4 bit sau dấu chấm. Số bị chia nhỏ hơn số chia. Hãy dự đoán trước: số dư có về 0 không?",
+        steps: [
+          ["Phần nguyên: hạ bit 1, phần đang xét 1 &lt; 3, ghi 0, số dư 1. Phần nguyên của thương là 0.", "số bị chia nhỏ hơn số chia nên phần nguyên bằng 0 và số dư chính là số bị chia."],
+          ["Đặt dấu chấm, hạ bit 0: 2 × 1 = 2 &lt; 3, ghi 0, số dư 2.", "chưa đủ chia nên không trừ."],
+          ["Hạ bit 0: 2 × 2 = 4 ≥ 3, ghi 1, 4 − 3 = 1.", "đủ chia nên ghi 1 và trừ."],
+          ["Hạ bit 0: 2 × 1 = 2 &lt; 3, ghi 0, số dư 2. Rồi hạ bit 0: 2 × 2 = 4 ≥ 3, ghi 1, số dư 1.", "cặp phần đang xét 2 rồi 4 lặp lại, nên bit thương lặp 0, 1, 0, 1, …"],
+        ],
+        result: "thương " + b("0.0101") + " = 0,25 + 0,0625 = <strong>0,3125</strong>, số dư cuối vẫn là 1 (tính theo đơn vị của bit lẻ cuối, tức 1/16), nên đây chỉ là giá trị gần đúng của 1/3. Muốn chính xác hơn thì lấy thêm bit lẻ.",
+        check: "0,3125 × 3 = 0,9375, còn thiếu 1 − 0,9375 = 0,0625 = 1/16, đúng bằng số dư cuối 1 đơn vị của bit lẻ cuối ✓.",
+        mistake: "dừng ngay và cho rằng " + b("0.0101") + " là kết quả chính xác. Chỉ khi số dư cuối bằng 0 thì thương mới chính xác; ở đây số dư luôn lặp 1, 2, 1, 2, … nên không bao giờ về 0.",
+      }),
       el("div", { class: "card card-soft-sky", style: { padding: "14px", marginTop: "12px" } }, [
         el("h3", { text: "Ví dụ thực tế: đổi số giây thành phút:giây trên đồng hồ bấm giờ", style: { marginTop: 0 } }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
@@ -205,7 +273,7 @@ function render(container) {
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "<strong>Hãy thử:</strong> ở phần “Thử nghiệm” bên dưới, chọn số bị chia " + b("1001 1100") + " (156) và số chia " + b("1010") + " (10). Thương 15 và số dư 6 là chữ số 6 hàng đơn vị và phần còn lại 15." }),
       ]),
-      keyIdea("ví dụ nào cũng làm cùng một việc: hạ bit, so sánh với số chia, ghi 1 hoặc 0, trừ nếu ghi 1. Cuối cùng luôn kiểm tra bằng thương × số chia + số dư."),
+      keyIdea("ví dụ nào ở trên cũng làm cùng một việc: hạ bit, so sánh với số chia, ghi 1 hoặc 0, trừ nếu ghi 1. Cuối cùng luôn kiểm tra bằng thương × số chia + số dư."),
     ),
   );
 
@@ -239,7 +307,7 @@ function render(container) {
     section(
       "Lỗi thường gặp",
       el("div", { class: "grid grid-2" }, [
-        pitfall("❶ Bỏ bit 0 của thương khi chưa đủ chia", "Mỗi bit hạ xuống phải cho ra <em>một</em> bit thương, kể cả bit 0. Ở ví dụ 1, bỏ ba bit 0 đầu thì thương bị ngắn và các bit sau lệch cột. Cách tránh: đếm số bit thương bằng số bit đã hạ."),
+        pitfall("❶ Bỏ bit 0 của thương khi chưa đủ chia", "Mỗi bit hạ xuống phải cho ra <em>một</em> bit thương, kể cả bit 0. Ở Ví dụ 1 (150 ÷ 6), bỏ ba bit 0 đầu thì thương bị ngắn và các bit sau lệch cột. Cách tránh: đếm số bit thương bằng số bit đã hạ."),
         pitfall("❷ Trừ sai khi phải mượn", "Phép trừ trong bước chia là phép trừ nhị phân có số mượn (bài trừ nhị phân). Cách tránh: đổi hai số sang thập phân để kiểm tra phép trừ nhỏ, ví dụ 9 − 6 = 3."),
         pitfall("❸ Quên dấu chấm nhị phân khi lấy phần lẻ", "Nếu viết thương là " + b("1011") + " thay vì " + b("10.11") + ", giá trị khác hẳn (11 thay vì 2,75). Cách tránh: đặt dấu chấm ngay khi hạ bit 0 đầu tiên sau bit cuối của số bị chia."),
         pitfall("❹ Kết thúc khi số dư còn ≥ số chia", "Số dư phải nhỏ hơn số chia. Nếu không, bạn đã ghi thiếu một bit 1 ở đâu đó. Cách tránh: sau mỗi bước, đảm bảo số dư &lt; số chia."),
@@ -360,6 +428,25 @@ function termCard(title, html) {
   return el("div", { class: "card", style: { padding: "12px", background: COLORS.surface2 } }, [
     el("strong", { text: title }),
     el("p", { class: "small", style: { margin: "6px 0 0" }, html }),
+  ]);
+}
+
+// Worked-example card: given, numbered steps (each with a reason), then hidden answer.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, why]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + why + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
   ]);
 }
 

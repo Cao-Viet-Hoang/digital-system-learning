@@ -62,6 +62,17 @@ function render(container) {
           html: "bánh răng cơ khí truyền chuyển động tức thì. Trong mạch số, mỗi tầng mất một khoảng thời gian rất ngắn để lật, nên các bit không đổi cùng một lúc. Ta sẽ thấy hệ quả này ở phần minh họa.",
         }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: bit nào đổi khi đếm từ 5 lên 6?", {
+        given: "Số đang là Q2Q1Q0 = <span class='mono'>101</span> (5). Dùng quy tắc “bit i đổi khi bit i−1 đi từ 1 về 0” để tìm số kế tiếp, chưa cần vẽ mạch.",
+        steps: [
+          ["Q0 luôn đổi ở mỗi bước: Q0 từ 1 thành 0.", "Q0 không có bit nào ở bên phải để chờ, nên nó đảo ở mọi xung."],
+          ["Q0 vừa đi <strong>1 → 0</strong>, nên Q1 phải đổi: Q1 từ 0 thành 1.", "Đây đúng là “nhớ 1” khi cộng: bit thấp tràn từ 1 về 0 thì bit kế tăng thêm 1."],
+          ["Q1 đi <strong>0 → 1</strong> (không phải 1 → 0), nên Q2 đứng yên, vẫn là 1.", "Quy tắc chỉ cho phép đổi khi bit trước đi từ 1 về 0; đi từ 0 lên 1 thì không có “nhớ”."],
+        ],
+        result: "Q2Q1Q0 = <span class='mono'>110</span> (6).",
+        check: "Đổi sang thập phân: 101₂ = 5, 110₂ = 6, và 5 + 1 = 6 ✔. Đối chiếu bảng 0…7 ở trên: hàng 6 có Q1 và Q0 đổi so với hàng 5, Q2 giữ nguyên.",
+        mistake: "Cho Q2 đổi vì thấy Q1 “vừa đổi”. Sai: Q1 đổi từ 0 lên 1, không có nhớ, nên Q2 giữ nguyên. Nếu Q2 đổi, ta được 010 = 2, không phải 6.",
+      }),
       p("<span class='small text-2'>Tóm ý: mỗi bit đổi khi bit ngay trước nó đi từ 1 về 0. Ta cần một flip-flop biết “đảo mỗi khi nhận một xung”. Đó chính là FF T.</span>"),
     ),
   );
@@ -105,6 +116,17 @@ function render(container) {
       p(
         "<strong>Vì sao quy tắc này cho ra phép đếm đúng?</strong> Q<sub>i−1</sub> đi từ 1 về 0 chính là lúc bit thấp “tràn”, giống 1 + 1 = 10 trong nhị phân. Lúc đó bit cao hơn phải tăng thêm 1, tức phải đảo từ 0 lên 1 (hoặc tràn tiếp nếu nó đang là 1). Mạch đã làm đúng như phép cộng thêm 1.",
       ),
+      exampleCard("Ví dụ minh hoạ 2: ba xung liên tiếp từ 1001, nhìn vào chân CK từng tầng", {
+        given: "Mạch 4 bit đang ở Q3Q2Q1Q0 = <span class='mono'>1001</span> (9). Đưa vào 3 cạnh xuống của CK. Với mỗi xung, ghi tầng nào lật, và chân CK của tầng sau thấy cạnh lên hay cạnh xuống.",
+        steps: [
+          ["Xung 1: FF0 đảo Q0 từ 1 thành 0. Q0 đi <strong>1 → 0</strong>, nên CK1 thấy cạnh xuống, FF1 đảo Q1 từ 0 thành 1. Q1 đi <strong>0 → 1</strong>, CK2 thấy cạnh lên, FF2 không phản ứng và chuỗi dừng. Trạng thái: <span class='mono'>1010</span>.", "Quy tắc lật: FF1 lật khi Q0 đi 1 → 0; FF2 chỉ lật khi Q1 đi 1 → 0, mà ở đây Q1 vừa đi 0 → 1."],
+          ["Xung 2: FF0 đảo Q0 từ 0 thành 1. Q0 đi <strong>0 → 1</strong>, CK1 chỉ thấy cạnh lên, FF1 đứng yên. Trạng thái: <span class='mono'>1011</span>.", "FF kích cạnh xuống bỏ qua cạnh lên, nên chỉ FF0 lật trong xung này."],
+          ["Xung 3: FF0 đảo Q0 từ 1 thành 0 (cạnh xuống tại CK1) ⇒ FF1 đảo Q1 từ 1 thành 0 (cạnh xuống tại CK2) ⇒ FF2 đảo Q2 từ 0 thành 1 (cạnh lên tại CK3) ⇒ FF3 đứng yên. Trạng thái: <span class='mono'>1100</span>.", "Q0 và Q1 đều vừa đi 1 → 0 nên cả FF1 và FF2 được kích; Q2 đi 0 → 1 nên chuỗi dừng trước FF3."],
+        ],
+        result: "Ba xung cho 1010, 1011, 1100. Số FF lật lần lượt là 2, 1, 3.",
+        check: "Đổi sang thập phân: 1010₂ = 10, 1011₂ = 11, 1100₂ = 12, đúng 9 + 1, +2, +3 ✔. Số FF lật (2, 1, 3) đúng bằng “số bit 1 liên tiếp ở cuối, cộng 1” của trạng thái trước xung: 1001 có 1 bit 1 ở cuối ⇒ 2; 1010 có 0 ⇒ 1; 1011 có 2 ⇒ 3 (riêng 1111 chỉ có 4 FF lật vì mạch không có tầng thứ 5; đã kiểm vét cạn 16 trạng thái).",
+        mistake: "Ở xung 2, nghĩ rằng FF1 cũng lật vì “Q0 vừa đổi”. Sai: Q0 đi 0 → 1 chỉ là cạnh lên. Nếu FF1 lật theo, từ 1010 ta được 1001 (là 9, đếm lùi), trong khi 10 + 1 = 11 phải là 1011.",
+      }),
       el("h3", { text: "Số trạng thái và ký hiệu khối" }),
       p(
         "Mạch có <strong>n</strong> flip-flop thì có <strong>2ⁿ trạng thái</strong>, đếm từ 0 đến 2ⁿ − 1 rồi quay về 0. Với 4 bit: 16 trạng thái, số lớn nhất là 15 (1111). <strong>Trình tự đếm (count sequence)</strong> là danh sách các trạng thái mạch đi qua theo thứ tự đó.",
@@ -122,6 +144,18 @@ function render(container) {
           }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: mạch 5 bit, đọc số từ các đèn Q", {
+        given: "Một mạch đếm KĐB 5 bit (Q0…Q4). Hỏi: (a) có bao nhiêu trạng thái, số lớn nhất là bao nhiêu? (b) Đo các ngõ ra thấy Q0 = 1, Q1 = 0, Q2 = 1, Q3 = 1, Q4 = 0, vậy mạch đang đếm tới số nào?",
+        steps: [
+          ["(a) n = 5 nên số trạng thái là 2⁵ = 32.", "n flip-flop cho 2ⁿ tổ hợp 0/1 khác nhau."],
+          ["Số lớn nhất là 2⁵ − 1 = 31, viết <span class='mono'>11111</span>. Sau 31 là về 0.", "Mạch bắt đầu đếm từ 0 nên 32 trạng thái đi từ 0 đến 31."],
+          ["(b) Viết theo thứ tự Q4Q3Q2Q1Q0 (Q0 ở bên phải): Q4 = 0, Q3 = 1, Q2 = 1, Q1 = 0, Q0 = 1 ⇒ <span class='mono'>01101</span>.", "Q0 là bit nhẹ nhất nên luôn đặt ở bên phải khi viết số, dù trên sơ đồ nó ở bên trái."],
+          ["Đổi sang thập phân: 0·16 + 1·8 + 1·4 + 0·2 + 1·1 = 13.", "Trọng số của Qi là 2<sup>i</sup>."],
+        ],
+        result: "(a) 32 trạng thái, lớn nhất 31. (b) Mạch đang ở số <span class='mono'>01101</span> = 13.",
+        check: "13 nằm trong khoảng 0…31 ✔. Đổi ngược: 13 = 8 + 4 + 1 nên các bit Q3, Q2, Q0 bằng 1 và Q4, Q1 bằng 0, đúng các số đo ban đầu.",
+        mistake: "Đọc theo thứ tự trên sơ đồ, từ trái sang phải: Q0Q1Q2Q3Q4 = 10110 = 22. Sai, vì viết số phải để Q0 ở bên phải.",
+      }),
       el("h3", { text: "Mạch đếm là mạch chia tần số" }),
       p(
         "<strong>Tần số</strong> f là số chu kỳ trong một giây; chu kỳ T = 1/f. Nhìn Q0: nó đảo ở <em>mỗi</em> cạnh xuống của CK, nên phải qua <strong>2 chu kỳ CK</strong> Q0 mới hoàn thành 1 chu kỳ (lên rồi xuống). Vậy Q0 có tần số bằng một nửa CK. Q1 lại đảo một lần trong mỗi chu kỳ của Q0, nên chậm gấp đôi Q0; và tiếp tục như thế:",
@@ -134,6 +168,17 @@ function render(container) {
       p(
         "Mũ là <strong>i + 1</strong> chứ không phải i, vì ngay Q0 (i = 0) đã chia 2 rồi. Mạch đếm vì thế cũng được dùng như <strong>mạch chia tần số (frequency divider)</strong>.",
       ),
+      exampleCard("Ví dụ minh hoạ 4: tần số và chu kỳ tại Q2 khi f<sub>CK</sub> = 10 kHz", {
+        given: "Xung CK có tần số 10 kHz (10 000 chu kỳ mỗi giây). Tìm chu kỳ của CK, rồi chu kỳ và tần số tại Q2 (i = 2).",
+        steps: [
+          ["Chu kỳ CK: T<sub>CK</sub> = 1 / f<sub>CK</sub> = 1 / 10 000 s = 100 µs.", "Chu kỳ là nghịch đảo của tần số."],
+          ["Q2: T<sub>Q2</sub> = 2<sup>i+1</sup> · T<sub>CK</sub> = 2³ · 100 µs = 800 µs.", "Áp dụng công thức với i = 2: mũ là i + 1 = 3 vì Q0 đã chia 2, Q1 chia thêm 2, Q2 chia thêm 2."],
+          ["Tần số: f<sub>Q2</sub> = 1 / 800 µs = 1250 Hz = 1,25 kHz. Cách khác: 10 000 / 2³ = 1250 Hz.", "Hai cách phải cho cùng kết quả vì f = 1/T."],
+        ],
+        result: "T<sub>Q2</sub> = 800 µs, f<sub>Q2</sub> = <strong>1,25 kHz</strong>.",
+        check: "Đếm số xung CK giữa hai cạnh xuống liên tiếp của Q2 trong mô phỏng: luôn đúng 8 xung, và 8 × 100 µs = 800 µs ✔ (đã kiểm bằng mô phỏng).",
+        mistake: "Dùng 2<sup>i</sup> thay vì 2<sup>i+1</sup> sẽ ra 10 / 4 = 2,5 kHz, gấp đôi giá trị đúng. Chu kỳ Q2 là 8 chu kỳ CK, không phải 4.",
+      }),
       p("<span class='small text-2'>Tóm ý: CK chỉ vào FF0; Q tầng trước làm CK tầng sau; mỗi tầng chia tần số cho 2 so với tầng trước; n bit đếm 0…2ⁿ − 1.</span>"),
     ),
   );
@@ -169,6 +214,19 @@ function render(container) {
       p(
         "Hãy nhìn các hàng Q: Q0 đổi ở mọi cạnh xuống của CK; mỗi cạnh xuống của Q0 là điểm Q1 đổi; mỗi cạnh xuống của Q1 là điểm Q2 đổi; tương tự cho Q3. Mỗi hàng chậm gấp đôi hàng ngay trên nó.",
       ),
+
+      exampleCard("Ví dụ minh hoạ 5: quay vòng 1111 → 0000 và các trạng thái trung gian", {
+        given: "Mạch 4 bit đang ở <span class='mono'>1111</span>. Mỗi flip-flop cũng có <strong>độ trễ truyền</strong> như cổng NOT ở bài 46: thời gian từ lúc có cạnh kích đến lúc Q đổi. Giả sử mỗi flip-flop trễ 20 ns. Cạnh xuống của CK đến tại thời điểm 0. Hãy theo dõi Q3Q2Q1Q0 theo thời gian.",
+        steps: [
+          ["Lúc 20 ns: FF0 đảo Q0 từ 1 thành 0. Trạng thái tạm: <span class='mono'>1110</span>.", "FF0 là tầng duy nhất nhận CK, nên nó lật đầu tiên, sau 1 lần trễ."],
+          ["Q0 đi 1 → 0 là cạnh xuống tại CK1. Lúc 40 ns: FF1 đảo Q1 từ 1 thành 0. Trạng thái tạm: <span class='mono'>1100</span>.", "FF1 chỉ bắt đầu lật sau khi Q0 đã đổi, cộng thêm 20 ns trễ của chính nó."],
+          ["Q1 đi 1 → 0. Lúc 60 ns: FF2 đảo Q2 từ 1 thành 0. Trạng thái tạm: <span class='mono'>1000</span>.", "Cùng lý do: mỗi tầng chờ tầng trước đổi xong rồi mới được kích."],
+          ["Q2 đi 1 → 0. Lúc 80 ns: FF3 đảo Q3 từ 1 thành 0. Trạng thái ổn định: <span class='mono'>0000</span>.", "Q3 là tầng cuối, không còn tầng nào phía sau để kích tiếp."],
+        ],
+        result: "Chuỗi trạng thái theo thời gian: 1111 → 1110 → 1100 → 1000 → <strong>0000</strong>. Mạch chỉ ổn định ở 0000 sau 4 × 20 = 80 ns.",
+        check: "Trạng thái cuối 0000 khớp hàng 16 của bảng 16 xung (15 + 1 = 16 và 4 bit chỉ lưu được 0…15 nên về 0). Chuỗi trung gian khi mô phỏng mạch cũng đúng 1110, 1100, 1000.",
+        mistake: "Nghĩ rằng 1111 nhảy thẳng sang 0000 tức thì. Thực tế từ 20 ns đến 80 ns, ngõ ra từng hiển thị 1110, 1100, 1000: những số không hề nằm giữa 15 và 0 trong dãy đếm. Mạch nào đọc Q đúng lúc đó sẽ đọc sai; bài 56 sẽ quay lại điểm này.",
+      }),
 
       el("h3", { text: "Ví dụ 3: chia tần số" }),
       p("<strong>Đầu vào:</strong> f<sub>CK</sub> = 16 kHz (16000 chu kỳ mỗi giây). Tìm tần số tại Q0…Q3."),
@@ -405,6 +463,25 @@ function tbl(headers, rows, { highlightCol } = {}) {
           }),
         )),
       )),
+    ]),
+  ]);
+}
+
+// Worked-example card: given -> numbered steps (each with a "why valid" line) -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }

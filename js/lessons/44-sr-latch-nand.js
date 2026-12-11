@@ -95,6 +95,18 @@ function render(container) {
         el("strong", { text: "Tính chất NAND dùng để lý luận: " }),
         el("div", { style: { lineHeight: "1.8" }, html: "1) Chỉ cần <strong>một ngõ vào bằng 0</strong> thì ngõ ra NAND bằng <strong>1</strong>, bất kể ngõ vào kia.<br>2) Khi một ngõ vào bằng <strong>1</strong>, NAND chỉ còn là cổng NOT của ngõ vào kia: NAND(1, x) = " + ov("x") + "." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: chạy hai phương trình, từng cổng một", {
+        given: "Mạch đang có Q = 1, " + ov("Q") + " = 0. Bất ngờ ngõ vào đổi thành " + ov("S") + " = 1, " + ov("R") + " = 0. Hãy tính Q và " + ov("Q") + " khi mạch đã yên.",
+        steps: [
+          ["Tính NAND 1: Q = NOT(" + ov("S") + " · " + ov("Q") + ") = NOT(1 · 0) = 1. Q vẫn là 1.", "Ngõ vào " + ov("Q") + " đang là 0, nên theo tính chất 1 của NAND, ngõ ra là 1."],
+          ["Tính NAND 2: " + ov("Q") + " = NOT(" + ov("R") + " · Q) = NOT(0 · 1) = 1. Bây giờ " + ov("Q") + " đổi từ 0 thành 1.", "" + ov("R") + " = 0 nên theo tính chất 1, ngõ ra phải bằng 1, bất kể Q."],
+          ["" + ov("Q") + " đã đổi, nên tính lại NAND 1: Q = NOT(1 · 1) = 0. Q đổi từ 1 thành 0.", "Phương trình của NAND 1 phải đúng với giá trị mới của " + ov("Q") + ", vì hồi tiếp đưa giá trị mới này về ngõ vào."],
+          ["Tính lại NAND 2: " + ov("Q") + " = NOT(0 · 0) = 1. Không đổi, và NAND 1 cũng không đổi nữa: mạch đã yên.", "Khi cả hai phương trình cùng đúng với các giá trị hiện có, không cổng nào còn lý do để đổi."],
+        ],
+        result: "Q = 0, " + ov("Q") + " = 1. Ngõ vào mới đã ghi đè giá trị cũ Q = 1.",
+        check: "Thay ngược vào hai phương trình: NOT(1 · 1) = 0 = Q đúng; NOT(0 · 0) = 1 = " + ov("Q") + " đúng. Thử cả bốn trạng thái ban đầu (Q, " + ov("Q") + ") với cùng ngõ vào (1, 0), mô phỏng hai NAND cả bốn trường hợp đều cho kết quả cuối giống nhau là Q = 0, " + ov("Q") + " = 1.",
+        mistake: "Dừng sau bước 2 và kết luận Q = 1, " + ov("Q") + " = 1 là sai: lúc đó NAND 1 có ngõ vào (1, 1) nên phải cho 0, không thể là 1. Phải tính lại cổng đầu tiên mỗi khi một ngõ hồi tiếp đổi.",
+      }),
       p("<strong>Tóm ý:</strong> mạch tuần tự có ngõ ra phụ thuộc cả trạng thái đã lưu. Hồi tiếp là cách để mạch giữ trạng thái. Flip-flop R'S' là mạch tuần tự đơn giản nhất: hai NAND nối chéo."),
     ),
   );
@@ -126,6 +138,17 @@ function render(container) {
         "Điều nguy hiểm hơn là lúc thoát ra. Nếu cả hai ngõ vào cùng về 1 một lúc, hai cổng đều thấy ngõ hồi tiếp bằng 1 và cùng muốn đổi ra 0. Trên thực tế luôn có một cổng nhanh hơn một chút và thắng. Ta không đoán trước được cổng nào, nên không biết Q sẽ là 0 hay 1. Hiện tượng này gọi là <strong>chạy đua</strong> (race).",
       ], "Q = " + ov("Q") + " = 1: <strong>Cấm</strong>. Ngõ ra vẫn xác định, nhưng sai quy ước, và kết quả sau khi thả ra là không đoán trước được."),
 
+      exampleCard("Ví dụ minh hoạ 2: thoát khỏi trạng thái cấm", {
+        given: "Mạch đang ở (" + ov("S") + ", " + ov("R") + ") = (0, 0), tức Q = " + ov("Q") + " = 1. Sau đó trả về (1, 1) theo ba cách: (a) thả " + ov("S") + " trước, rồi thả " + ov("R") + "; (b) thả " + ov("R") + " trước, rồi thả " + ov("S") + "; (c) thả cả hai cùng lúc. Hãy dự đoán Q cuối cùng cho từng cách.",
+        steps: [
+          ["(a) Thả " + ov("S") + " trước: ngõ vào là (1, 0). NAND 2 có " + ov("R") + " = 0 nên " + ov("Q") + " = 1; NAND 1 có (1, 1) nên Q = NOT(1 · 1) = 0. Rồi thả " + ov("R") + ": ngõ vào (1, 1), mạch giữ nguyên Q = 0, " + ov("Q") + " = 1.", "Bước giữa là ca b (Xóa), một trạng thái bình thường, nên kết quả đoán trước được."],
+          ["(b) Thả " + ov("R") + " trước: ngõ vào là (0, 1). NAND 1 có " + ov("S") + " = 0 nên Q = 1; NAND 2 có (1, 1) nên " + ov("Q") + " = 0. Rồi thả " + ov("S") + ": giữ nguyên Q = 1, " + ov("Q") + " = 0.", "Bước giữa là ca a (Đặt), cũng bình thường."],
+          ["(c) Thả cả hai cùng lúc: cả hai NAND đều thấy (1, 1) ở ngõ vào ngoài và ngõ hồi tiếp bằng 1, nên cả hai cùng muốn ra 0. Nếu NAND 1 đổi trước: Q = 0, rồi NAND 2 có (1, 0) nên " + ov("Q") + " = 1 (kết quả Q = 0). Nếu NAND 2 đổi trước: " + ov("Q") + " = 0, rồi Q = 1 (kết quả Q = 1).", "Hai cổng thực tế không bao giờ nhanh bằng nhau tuyệt đối, nên ta không biết cổng nào đổi trước."],
+        ],
+        result: "(a) Q = 0. (b) Q = 1. (c) Q = 0 hoặc 1, không đoán trước được: đó là chạy đua.",
+        check: "Mô phỏng hai NAND theo hai thứ tự cập nhật cổng khi thả cùng lúc, kết quả cuối lần lượt là Q = 0 và Q = 1, đều là trạng thái yên hợp lệ. Hai cách thả lần lượt luôn cho 0 và 1 như trên.",
+        mistake: "Cho rằng thả cùng lúc “chắc chắn giữ Q = 1 như lúc cấm” là sai: ở (1, 1) không có gì ép Q = 1, và cả hai cổng đang cùng muốn đổi.",
+      }),
       el("h3", { text: "Vì sao ca c giữ được? Nhìn vào số 0 “khóa” cổng" }),
       p("Giả sử vừa Set xong: Q = 1, " + ov("Q") + " = 0. Sau đó " + ov("S") + " trở về 1. NAND 1 vẫn thấy ở ngõ vào hồi tiếp số <strong>0</strong> (chính là " + ov("Q") + "), mà một ngõ vào bằng 0 đủ để ép Q = 1. Còn " + ov("Q") + " = 0 được giữ vì NAND 2 thấy hai ngõ vào 1 và 1. Hai cổng “giữ” nhau: <strong>Q giữ " + ov("Q") + ", " + ov("Q") + " giữ Q</strong>."),
       el("h3", { text: "Bảng chức năng" }),
@@ -151,6 +174,17 @@ function render(container) {
             "Đường hồi tiếp: " + ov("Q") + " = 0 đi vào NAND 1, ép Q = 1. Q = 1 đi vào NAND 2 (cùng " + ov("R") + " = 1) nên " + ov("Q") + " = NOT(1 · 1) = 0. Hai cổng giữ nhau." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: vừa cấp nguồn, chưa biết Q", {
+        given: "Mạch vừa được cấp nguồn, không ai biết Q đang là 0 hay 1. Ngõ vào lần lượt là (" + ov("S") + ", " + ov("R") + ") = (1, 1), (1, 0), (1, 1). Hãy cho biết Q sau mỗi bước, và sau bước nào thì ta biết chắc Q.",
+        steps: [
+          ["Bước 1, (1, 1): hàng giữ nguyên, Q = " + QN + ". Vì " + QN + " chưa biết nên Q cũng chưa biết (0 hoặc 1).", "Bảng chức năng nói ở (1, 1) mạch chỉ chép lại giá trị cũ, nó không tự tạo ra giá trị."],
+          ["Bước 2, (1, 0): hàng Xóa, Q = 0, " + ov("Q") + " = 1, bất kể Q trước đó là gì.", "Với " + ov("R") + " = 0, NAND 2 ra 1 mà không cần biết Q; rồi NAND 1 có (1, 1) nên Q = 0."],
+          ["Bước 3, (1, 1): giữ nguyên, Q = " + QN + " = 0.", "Giá trị cũ bây giờ đã biết (là 0 từ bước 2), nên giữ nguyên cho kết quả chắc chắn."],
+        ],
+        result: "Q sau ba bước: chưa biết, 0, 0. Ta chỉ biết chắc Q từ bước 2, khi gặp một lệnh Đặt hoặc Xóa.",
+        check: "Thử cả hai khả năng ban đầu. Bắt đầu từ Q = 0 ra (0, 0, 0). Bắt đầu từ Q = 1 ra (1, 0, 0). Hai chuỗi giống nhau từ bước 2 trở đi.",
+        mistake: "Kết luận Q = 0 ngay ở bước 1 vì “mặc định” là sai: mạch không có giá trị mặc định. Vì vậy hệ thống thật thường Xóa hoặc Đặt mạch ngay sau khi cấp nguồn.",
+      }),
       p("<strong>Tóm ý:</strong> (0, 1) đặt Q = 1, (1, 0) xóa Q = 0, (1, 1) giữ nguyên, (0, 0) bị cấm. Hàng giữ nguyên là nơi bộ nhớ nằm."),
     ),
   );
@@ -304,6 +338,24 @@ function render(container) {
       ]),
     ),
   );
+}
+
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 function warnCard(title, html) {

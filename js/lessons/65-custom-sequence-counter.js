@@ -71,6 +71,11 @@ function render(container) {
   );
 
   // ===== 3. Khái niệm cốt lõi =====
+  // Các mạch của thẻ "Ví dụ minh hoạ" (mọi bảng, bìa K, sơ đồ hiển thị đều lấy từ cùng các kết quả này).
+  const exA = design([0, 3, 1], 2, "D"); // VDMH 1: 3 trạng thái, 2 FF D, 1 trạng thái không dùng
+  const exB = design([0, 2, 1, 3], 2, "T"); // VDMH 2: dùng hết 4 trạng thái, FF T
+  const exC = design([0, 1, 3, 5, 6], 3, "D"); // VDMH 4: khóa 4 -> 4
+  const exCfix = design([0, 1, 3, 5, 6], 3, "D", { 4: 0 }); // VDMH 5: gán 100 -> 000
   container.appendChild(
     section(
       "Khái niệm cốt lõi",
@@ -87,15 +92,85 @@ function render(container) {
         el("li", { html: "Kiểm tra bằng mô phỏng, kể cả các trạng thái không dùng." }),
       ]),
       p("Chỉ bước 2 và 3 phụ thuộc vào trình tự. Các bước còn lại là cơ học."),
+      exampleCard("Ví dụ minh hoạ 1: chạy đủ 6 bước cho trình tự 3 trạng thái 0 → 3 → 1 → 0 bằng FF D", {
+        given: "Thiết kế mạch đếm đồng bộ đi theo trình tự 0 → 3 → 1 → 0 (viết Q1Q0: 00 → 11 → 01 → 00), dùng FF D. Trình tự này không tăng, không giảm đều.",
+        steps: [
+          ["<strong>Bước 1:</strong> có 3 trạng thái. 2¹ = 2 &lt; 3 ≤ 2² = 4, nên dùng <strong>n = 2</strong> FF D (Q1, Q0). Tổ hợp còn lại <strong>10 (số 2)</strong> là trạng thái không dùng.",
+            "n FF tạo ra 2<sup>n</sup> tổ hợp; mỗi trạng thái của trình tự cần một tổ hợp riêng, nên chọn n nhỏ nhất có 2<sup>n</sup> ≥ 3."],
+          ["<strong>Bước 2–3:</strong> mỗi số trong trình tự có trạng thái kế là số đứng ngay sau nó; số cuối (1) quay về số đầu (0): 00 → 11, 11 → 01, 01 → 00. Hàng 10 ghi X.",
+            "Đây đúng là định nghĩa trình tự đếm: danh sách theo thứ tự xung CK, trạng thái cuối quay về trạng thái đầu."],
+          ["<strong>Bước 4:</strong> với FF D thì D = " + Qn1 + ", nên cột D1D0 chép nguyên cột trạng thái kế (bảng dưới, ô vàng).",
+            "Bảng kích thích FF D: muốn Q thành giá trị nào sau xung CK thì đặt D bằng đúng giá trị đó."],
+          stateTable(exA),
+          ["<strong>Bước 5:</strong> D1 = 1 chỉ ở ô 0; mượn X ở ô 2 được nhóm {0, 2} (các ô có Q0 = 0): <strong>D1 = " + ov("Q0") + "</strong>. D0 = 1 ở ô 0 và ô 3; nhóm {0, 2} cho " + ov("Q0") + ", nhóm {2, 3} cho Q1 (cả hai nhóm đều mượn X ở ô 2): <strong>D0 = " + ov("Q0") + " + Q1</strong>.",
+            "Ô X là don't-care (bài 20): được coi là 1 khi việc đó giúp nhóm lớn hơn, nên một ô X có thể nằm trong nhiều nhóm."],
+          kmapRow(exA),
+          ["<strong>Bước 6:</strong> thay từng tổ hợp Q1Q0 (cả 3 trạng thái dùng và trạng thái 10) vào hai phương trình để tìm trạng thái kế thật của mạch.",
+            "Khi cấp điện, mạch có thể rơi vào bất kỳ tổ hợp nào trong 2² = 4 tổ hợp, nên phải xét đủ."],
+        ],
+        result: "<strong>D1 = " + ov("Q0") + ", D0 = " + ov("Q0") + " + Q1</strong>.",
+        check: "00: D1 = 1, D0 = 1 + 0 = 1 ⇒ 11 ✓. 11: D1 = 0, D0 = 0 + 1 = 1 ⇒ 01 ✓. 01: D1 = 0, D0 = 0 + 0 = 0 ⇒ 00 ✓. Trạng thái không dùng 10: D1 = 1, D0 = 1 + 1 = 1 ⇒ <strong>11</strong>, tức vào chu trình sau 1 xung. Mạch <strong>tự khởi động</strong>.",
+        mistake: "chép nhầm trạng thái <em>hiện tại</em> vào cột D. Khi đó hàng 00 có D1D0 = 00 và mạch đứng yên ở 00 mãi. Cột D phải là trạng thái <em>kế</em> " + Qn1 + ".",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: cùng quy trình với FF T, trình tự dùng hết 4 trạng thái 0 → 2 → 1 → 3 → 0", {
+        given: "Thiết kế mạch đếm 0 → 2 → 1 → 3 → 0 (00 → 10 → 01 → 11 → 00) dùng FF T. Hai điểm khác Ví dụ minh hoạ 1: loại FF là T, và 4 trạng thái dùng hết 2² = 4 tổ hợp.",
+        steps: [
+          ["<strong>Bước 1:</strong> 4 trạng thái, 2² = 4, nên <strong>n = 2</strong> FF T và <strong>không có</strong> trạng thái không dùng.",
+            "n = 2 là số nhỏ nhất có 2<sup>n</sup> ≥ 4; mọi tổ hợp đều nằm trong trình tự."],
+          ["<strong>Bước 2–3:</strong> 00 → 10, 10 → 01, 01 → 11, 11 → 00.",
+            "Lấy số đứng sau trong trình tự; 3 (11) quay về 0 (00)."],
+          ["<strong>Bước 4:</strong> so từng bit của " + Qn + " và " + Qn1 + ": bit đổi thì T = 1, giữ thì T = 0. Hàng 00 → 10: Q1 đổi, Q0 giữ ⇒ T1T0 = 10. Hàng 10 → 01: cả hai bit đổi ⇒ T1T0 = 11.",
+            "Bảng kích thích FF T (bài 50): T = " + Qn + " " + XOR + " " + Qn1 + "; T = 1 làm FF lật, T = 0 giữ nguyên."],
+          stateTable(exB),
+          ["<strong>Bước 5:</strong> T1 = 1 ở cả 4 ô: <strong>T1 = 1</strong> (nối lên mức 1). T0 = 1 ở ô 2 và ô 3 (các ô có Q1 = 1): <strong>T0 = Q1</strong>. Bìa không có ô X nào.",
+            "Nhóm 4 ô phủ kín bìa 2 biến là hằng 1; nhóm {2, 3} là các ô có Q1 = 1 và Q0 thay đổi, nên Q0 bị loại."],
+          kmapRow(exB),
+          ["<strong>Bước 6:</strong> dùng " + Qn1 + " = " + Qn + " " + XOR + " T cho từng FF để chạy lại cả 4 trạng thái.",
+            "Đây là phương trình đặc tính của FF T (bài 50), độc lập với bảng ta đã lập ở bước 4."],
+        ],
+        result: "<strong>T1 = 1, T0 = Q1</strong>.",
+        check: "00: T1T0 = 10 ⇒ Q1 lật thành 1, Q0 giữ 0 ⇒ 10 ✓. 10: T1T0 = 11 ⇒ cả hai lật ⇒ 01 ✓. 01: T1T0 = 10 ⇒ 11 ✓. 11: T1T0 = 11 ⇒ 00 ✓. Không có trạng thái thừa nên không có ô X và mạch không thể bị khóa: tổ hợp nào lúc cấp điện cũng đã nằm trong chu trình.",
+        mistake: "ghi cột T bằng trạng thái kế như với FF D. Hàng 10 → 01 khi đó thành T1T0 = 01: Q1 giữ 1, Q0 lật thành 1, mạch đi tới <strong>11</strong> chứ không phải 01. Với FF T phải so bit cũ và bit mới.",
+      }),
       el("div", { class: "alert alert-warning" }, [
         el("strong", { text: "Một trạng thái chỉ có một trạng thái kế. " }),
         el("span", { html: "Mạch chỉ có CK và Q, không có ngõ vào nào khác, nên trạng thái hiện tại quyết định hoàn toàn trạng thái kế. Vì vậy mỗi trạng thái xuất hiện <strong>đúng một lần</strong> trong trình tự. Danh sách như 0, 1, 2, 1, 0 (trạng thái 1 xuất hiện hai lần, với hai trạng thái kế khác nhau) <em>không</em> thiết kế trực tiếp được; bài tập 4 sẽ giải thích cách xử lý." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: danh sách nào là trình tự đếm hợp lệ cho 3 FF?", {
+        given: "Mạch có 3 FF (trạng thái 0…7). Danh sách nào thiết kế trực tiếp được? (a) 5 → 2 → 7 → 5; (b) 0 → 4 → 6 → 4 → 0; (c) 1 → 3 → 9 → 1.",
+        steps: [
+          ["<strong>Kiểm tra giới hạn số:</strong> 3 FF chỉ có các số 0 đến 2³ − 1 = 7. (a) và (b) đạt. (c) có số 9 = 1001₂ cần 4 bit, nên không dùng được với 3 FF.",
+            "Mỗi trạng thái là một tổ hợp Q2Q1Q0; không có tổ hợp 3 bit nào bằng 9."],
+          ["<strong>Viết trạng thái kế của từng phần tử</strong> ở (b): 0 → 4, 4 → 6, 6 → 4, 4 → 0. Trạng thái 4 có <em>hai</em> trạng thái kế: 6 và 0.",
+            "Mạch chỉ có CK, nên trạng thái kế chỉ phụ thuộc trạng thái hiện tại: một trạng thái hiện tại chỉ cho một trạng thái kế."],
+          ["<strong>Làm tương tự với (a):</strong> 5 → 2, 2 → 7, 7 → 5. Mỗi số xuất hiện đúng một lần, mỗi số có đúng một trạng thái kế.",
+            "Thỏa cả hai điều kiện: số nằm trong 0…7 và không có trạng thái lặp."],
+        ],
+        result: "Chỉ <strong>(a)</strong> hợp lệ với 3 FF; các trạng thái không dùng của nó là 0, 1, 3, 4, 6. (c) hợp lệ nếu dùng 4 FF. (b) không thiết kế trực tiếp được với bất kỳ số FF nào nếu trạng thái chỉ là giá trị Q.",
+        check: "Đếm lại (a): 3 trạng thái dùng + 5 trạng thái không dùng = 8 = 2³ ✓. Thử lập bảng trạng thái cho (b): sẽ có hai hàng cùng " + Qn + " = 100 nhưng " + Qn1 + " khác nhau (110 và 000). Một hàng của bảng chỉ ghi được một trạng thái kế, nên mâu thuẫn ✓.",
+        mistake: "kết luận (b) dùng được vì “chỉ có 3 số khác nhau 0, 4, 6, mà 3 ≤ 8”. Đếm số khác nhau chưa đủ; phải kiểm tra từng số có <em>một</em> trạng thái kế duy nhất.",
+      }),
 
       el("h3", { text: "Sơ đồ chuyển trạng thái" }),
-      defCard("card-soft-sky", "Sơ đồ chuyển trạng thái (state diagram)", "hình vẽ trong đó mỗi <strong>nút</strong> (hình tròn) là một trạng thái và mỗi <strong>mũi tên</strong> là một xung CK đưa mạch từ trạng thái này sang trạng thái kế."),
+      defCard("card-soft-butter", "Sơ đồ chuyển trạng thái (state diagram)", "hình vẽ trong đó mỗi <strong>nút</strong> (hình tròn) là một trạng thái và mỗi <strong>mũi tên</strong> là một xung CK đưa mạch từ trạng thái này sang trạng thái kế."),
       p("Vì sao nên vẽ? Bảng trạng thái cho ta từng hàng; sơ đồ cho ta <em>cả bức tranh</em>: chu trình chính tạo thành một vòng, và các trạng thái không dùng hiện ra ở bên ngoài. Nhìn vào là biết mạch có bị khóa hay không."),
       p("Quy ước màu trong các sơ đồ của bài này: nút xanh lá là trạng thái trong trình tự; nút xám là trạng thái không dùng; nút và mũi tên đỏ là vòng khóa (mạch vào đó thì không ra được)."),
+      exampleCard("Ví dụ minh hoạ 4: vẽ sơ đồ chuyển trạng thái của mạch 0 → 1 → 3 → 5 → 6 → 0", {
+        given: "Một mạch đếm 3 FF D được thiết kế theo quy trình 6 bước cho trình tự 0 → 1 → 3 → 5 → 6 → 0; trạng thái 2, 4, 7 không dùng (ô X, bảng dưới). Bìa K đã chọn: <strong>D2 = Q2 " + XOR + " Q1</strong> (= " + ov("Q2") + "Q1 + Q2" + ov("Q1") + ", nhóm {2, 3} và {4, 5}), <strong>D1 = " + ov("Q1") + "Q0</strong> (nhóm {1, 5}), <strong>D0 = " + ov("Q2") + "</strong> (nhóm {0, 1, 2, 3}). Vẽ sơ đồ chuyển trạng thái đủ 8 trạng thái và cho biết mạch có tự khởi động không.",
+        steps: [
+          stateTable(exC),
+          ["<strong>Tính trạng thái kế của 5 trạng thái trong trình tự từ phương trình:</strong> 000 ⇒ D2D1D0 = 0, 0, 1 ⇒ 001. 001 ⇒ 0, 1, 1 ⇒ 011. 011 ⇒ 0 " + XOR + " 1 = 1, " + ov("Q1") + "Q0 = 0·1 = 0, " + ov("Q2") + " = 1 ⇒ 101. 101 ⇒ 1, 1, 0 ⇒ 110. 110 ⇒ 1 " + XOR + " 1 = 0, 0, 0 ⇒ 000. Vẽ 5 nút xanh nối thành một vòng.",
+            "Sơ đồ phải mô tả mạch thật (theo phương trình), không phải mong muốn ban đầu; nếu phương trình sai, vòng chính sẽ lộ ra sai."],
+          ["<strong>Tính trạng thái kế của 3 trạng thái không dùng:</strong> 010 ⇒ D2 = 0 " + XOR + " 1 = 1, D1 = " + ov("Q1") + "Q0 = 0·0 = 0, D0 = 1 ⇒ <strong>101</strong>. 100 ⇒ D2 = 1 " + XOR + " 0 = 1, D1 = 1·0 = 0, D0 = 0 ⇒ <strong>100</strong>. 111 ⇒ D2 = 0, D1 = 0, D0 = 0 ⇒ <strong>000</strong>.",
+            "Khi rút gọn, bìa K đã biến mỗi ô X thành 0 hoặc 1, nên trạng thái không dùng cũng có trạng thái kế xác định."],
+          ["<strong>Vẽ thêm 3 nút xám:</strong> mũi tên 2 → 5, mũi tên 7 → 0, và ở nút 4 một mũi tên vòng quay về chính nó.",
+            "Mỗi nút có đúng một mũi tên đi ra (một trạng thái chỉ có một trạng thái kế); tổng cộng 8 nút, 8 mũi tên."],
+        ],
+        result: "Chu trình chính 0 → 1 → 3 → 5 → 6 → 0 đúng. Trạng thái 2 và 7 vào chu trình sau 1 xung. Trạng thái <strong>4 tự lặp (4 → 4)</strong>: đó là một vòng khóa chỉ gồm 1 trạng thái, nên mạch <strong>không tự khởi động</strong>.",
+        check: "Vì sao 100 đứng yên? Ở bìa D2, nhóm {4, 5} đã mượn X ở ô 4 thành 1, nên D2 = 1 giữ Q2 = 1; ở bìa D1 và D0, ô 4 nằm ngoài mọi nhóm nên D1 = D0 = 0, giữ Q1 = Q0 = 0. Ba FF đều giữ nguyên ⇒ 100 → 100 ✓. Sơ đồ do chương trình vẽ (bên dưới, chạy phương trình trên cả 8 trạng thái) cho cùng kết quả.",
+        mistake: "chỉ vẽ 5 nút của trình tự: sơ đồ trông hoàn hảo nhưng bỏ sót bẫy ở 4. Một lỗi khác là nghĩ vòng khóa phải có ít nhất 2 trạng thái; một trạng thái tự trỏ về chính nó cũng là khóa.",
+        reveal: [diagramCard(exC, "Mạch 0 → 1 → 3 → 5 → 6 chưa sửa: nút 4 tự lặp (đỏ).")],
+      }),
 
       el("h3", { text: "Sửa khóa" }),
       p("Khi bìa K chọn giá trị cho các ô X, ta không điều khiển được trạng thái không dùng sẽ đi đâu. Nếu có vòng khóa thì sửa theo ba bước:"),
@@ -113,10 +188,48 @@ function render(container) {
           el("li", { html: "Đưa vào trình tự một trạng thái lặp lại. Cách tránh: gạch chân các số đã dùng; mỗi số chỉ được xuất hiện một lần." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 5: sửa khóa 4 → 4 của mạch ở Ví dụ minh hoạ 4", {
+        given: "Ta cố ý dùng tiếp mạch 0 → 1 → 3 → 5 → 6 → 0 (FF D) của Ví dụ minh hoạ 4, đang bị khóa ở 100. Sửa bằng cách gán trạng thái kế của 100 là <strong>000</strong> (về trạng thái đầu), rồi kiểm tra lại cả 8 trạng thái.",
+        steps: [
+          ["<strong>Chọn</strong> một trạng thái trong vòng khóa: 100 (vòng chỉ có mình nó).",
+            "Lối thoát phải bắt đầu từ chính vòng khóa thì mạch mới ra được."],
+          ["<strong>Gán</strong> 100 → 000. Hàng 100 giờ có " + Qn1 + " = 000, nên D2D1D0 = 000 thay cho ba ô X.",
+            "FF D: D = " + Qn1 + "; và 000 thuộc chu trình chính."],
+          ["<strong>Rút gọn lại:</strong> D1 và D0 không đổi, vì ô 4 vốn đã nằm ngoài các nhóm của chúng (giá trị 0). Riêng D2: ô 4 giờ bằng 0 nên nhóm cũ {4, 5} không còn dùng được; ô 5 phải gom với ô X số 7 thành nhóm {5, 7} = Q2Q0. Vậy <strong>D2 = " + ov("Q2") + "Q1 + Q2Q0</strong>.",
+            "Một nhóm chỉ được chứa ô 1 hoặc ô X, không được chứa ô 0."],
+          el("div", { style: { display: "flex", flexWrap: "wrap", gap: "14px", justifyContent: "center" } }, [
+            kmapCard(exC, "D2", "Trước khi sửa: "),
+            kmapCard(exCfix, "D2", "Sau khi sửa: "),
+          ]),
+          ["<strong>Mô phỏng lại toàn bộ</strong> 8 trạng thái với bộ phương trình mới D2 = " + ov("Q2") + "Q1 + Q2Q0, D1 = " + ov("Q1") + "Q0, D0 = " + ov("Q2") + ".",
+            "Bìa D2 mới đã chọn lại ô X số 7 (giờ coi là 1), nên trạng thái kế của 111 có thể đã đổi."],
+        ],
+        result: "<strong>D2 = " + ov("Q2") + "Q1 + Q2Q0, D1 = " + ov("Q1") + "Q0, D0 = " + ov("Q2") + "</strong>. Mạch tự khởi động.",
+        check: "Chu trình: 000 → 001, 001 → 011, 011 ⇒ D2 = 1·1 + 0 = 1, D1 = 0, D0 = 1 ⇒ 101 ✓, 101 ⇒ D2 = 0 + 1·1 = 1, D1 = 1, D0 = 0 ⇒ 110 ✓, 110 ⇒ D2 = 0 + 1·0 = 0 ⇒ 000 ✓. Trạng thái không dùng: 100 ⇒ D2 = 0 + 1·0 = 0, D1 = 0, D0 = 0 ⇒ <strong>000</strong>. 010 ⇒ D2 = 1, D1 = 0, D0 = 1 ⇒ <strong>101</strong>. 111 ⇒ D2 = 0 + 1·1 = 1, D1 = 0, D0 = 0 ⇒ <strong>100</strong> rồi 100 → 000. Mọi trạng thái vào chu trình sau tối đa 2 xung.",
+        mistake: "giữ kết luận cũ “7 → 0 sau 1 xung”. Với phương trình mới, ô 7 của bìa D2 được coi là 1 nên 7 → 4 → 0 (2 xung). Đúng như phần lý thuyết cảnh báo: rút gọn lại có thể đổi đường đi của các trạng thái thừa khác, nên phải mô phỏng lại.",
+        reveal: [diagramCard(exCfix, "Sau khi gán 100 → 000: không còn nút đỏ; 7 đi qua 4 rồi về 0.")],
+      }),
 
       el("h3", { text: "Hướng mở: máy trạng thái hữu hạn (FSM)" }),
       defCard("card-soft-lavender", "Máy trạng thái hữu hạn (FSM, finite state machine)", "mạch tuần tự có một số hữu hạn trạng thái, trong đó trạng thái kế được tính từ <strong>trạng thái hiện tại và các ngõ vào</strong>."),
       p("Mạch đếm là FSM đơn giản nhất: không có ngõ vào nào ngoài CK. Nếu thêm một ngõ vào, ví dụ công tắc lên/xuống ở bài 57, thì mỗi trạng thái có hai mũi tên đi ra tùy công tắc. Đó là FSM đúng nghĩa. Bài này chỉ giới thiệu ý tưởng; ta sẽ học sâu hơn về FSM sau."),
+      exampleCard("Ví dụ minh hoạ 6: mạch đếm lên/xuống 2 bit nhìn như một FSM", {
+        given: "Mạch đếm đồng bộ lên/xuống 2 bit của bài 57 có ngõ vào C = " + ov("U") + "/D (C = 0 đếm lên, C = 1 đếm xuống). Liệt kê các mũi tên đi ra khỏi từng trạng thái Q1Q0.",
+        steps: [
+          ["<strong>C = 0 (đếm lên):</strong> 00 → 01 → 10 → 11 → 00.",
+            "Đếm lên là cộng 1; sau 11 quay về 00."],
+          ["<strong>C = 1 (đếm xuống):</strong> 00 → 11, 01 → 00, 10 → 01, 11 → 10.",
+            "Đếm xuống là trừ 1; sau 00 quay về 11."],
+          ["<strong>Ghép lại:</strong> mỗi trạng thái có <em>hai</em> mũi tên đi ra, ghi nhãn C = 0 và C = 1 (bảng dưới).",
+            "Theo định nghĩa FSM, trạng thái kế tính từ trạng thái hiện tại <em>và</em> ngõ vào; C có 2 giá trị nên mỗi trạng thái có 2 trạng thái kế."],
+          miniTable(["Trạng thái hiện tại Q1Q0", "Trạng thái kế khi C = 0", "Trạng thái kế khi C = 1"], [
+            ["00", "01", "11"], ["01", "10", "00"], ["10", "11", "01"], ["11", "00", "10"],
+          ]),
+        ],
+        result: "8 mũi tên cho 4 trạng thái (2 mũi tên mỗi trạng thái). Ví dụ ở 01: C = 0 đi tới 10, C = 1 đi tới 00. Điều này không mâu thuẫn với quy tắc “một trạng thái chỉ có một trạng thái kế” của mạch đếm, vì quy tắc đó dành cho mạch không có ngõ vào ngoài CK.",
+        check: "Dùng phương trình của bài 57: T0 = 1, T1 = C " + XOR + " Q0. Ở 01 với C = 0: T1 = 0 " + XOR + " 1 = 1, T0 = 1 ⇒ cả hai FF lật ⇒ 10 ✓. Với C = 1: T1 = 1 " + XOR + " 1 = 0, T0 = 1 ⇒ chỉ Q0 lật ⇒ 00 ✓. Nếu giữ cố định C = 0, mỗi nút chỉ còn một mũi tên và ta trở lại mạch đếm lên thường.",
+        mistake: "vẽ mỗi trạng thái một mũi tên như mạch đếm thường. Khi đó sơ đồ chỉ mô tả một chiều đếm và mất hẳn vai trò của C.",
+      }),
       p("<strong>Tóm ý:</strong> mạch đếm tùy ý = quy trình 6 bước + một danh sách trạng thái; sơ đồ chuyển trạng thái cho thấy cả vòng chính và bẫy khóa; mạch đếm là FSM không có ngõ vào ngoài CK."),
     ),
   );
@@ -221,6 +334,7 @@ function render(container) {
           el("li", { html: "<strong>Bước 2–4:</strong> với mỗi hàng, so từng bit của " + Qn + " và " + Qn1 + ": đổi thì T = 1, giữ thì T = 0. Ví dụ hàng 010 → 101: ba bit đều đổi nên T2T1T0 = 111." }),
         ]),
         stateTable(ex3),
+        kmapRow(ex3),
         el("ol", { start: 5, style: { lineHeight: "1.9", margin: "8px 0 0" } }, [
           el("li", { html: "<strong>Bước 5:</strong> T2 = 1 ở ô 2 và 7, nhóm {2, 3, 6, 7}: <strong>T2 = Q1</strong>. T1 = 1 ở cả bốn hàng dùng: <strong>T1 = 1</strong>. T0 giống T2: <strong>T0 = Q1</strong>." }),
           el("li", { html: "<strong>Bước 6:</strong> chu trình đúng: 000 ⇒ T = 0, 1, 0 ⇒ 010; 010 ⇒ T = 1, 1, 1 ⇒ 101; 101 ⇒ T = 0, 1, 0 ⇒ 111; 111 ⇒ T = 1, 1, 1 ⇒ 000. Trạng thái thừa: 001 ⇒ T = 0, 1, 0 ⇒ 011 (1 → 3). 011 ⇒ T = 1, 1, 1 ⇒ 100 (3 → 4). 100 ⇒ T = 0, 1, 0 ⇒ 110 (4 → 6). 110 ⇒ T = 1, 1, 1 ⇒ 001 (6 → 1). Vòng <strong>1 → 3 → 4 → 6 → 1</strong> gồm 4 trạng thái: mạch bị <strong>khóa</strong>." }),
@@ -391,6 +505,37 @@ function defCard(cls, term, html) {
     el("strong", { text: term + ": " }),
     el("span", { html }),
   ]);
+}
+
+// Thẻ "Ví dụ minh hoạ": Đề -> các bước (mỗi bước kèm lý do; phần tử là Node thì chèn nguyên, ví dụ bảng/bìa K)
+// -> Kết quả / Kiểm tra / Lỗi thường gặp giấu trong <details> để học viên dự đoán trước. reveal: Node thêm vào cuối phần giấu.
+function exampleCard(title, { given, steps, result, check, mistake, reveal = [] }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px", padding: "14px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto", maxWidth: "100%" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px", margin: "6px 0" } }, steps.map((s) =>
+        s instanceof Node
+          ? el("li", { style: { listStyle: "none", margin: "6px 0" } }, [s])
+          : el("li", { html: s[0] + "<br><span class='small text-3'>Vì sao hợp lệ: " + s[1] + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Dự đoán trước, rồi xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+      ...reveal,
+    ]),
+  ]);
+}
+
+// Bảng nhỏ đơn giản (tiêu đề + các hàng chuỗi HTML), có cuộn ngang trên di động.
+function miniTable(headers, rows) {
+  return wrapTable(el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto" } }, [
+    el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { style: thStyle, html: h })))]),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", { class: "mono", style: tdStyle, html: String(c) }))))),
+  ]));
 }
 
 // Thiết kế một trình tự: trả { seq, n, ff, eq, map, an }. forced = gán trạng thái kế cho trạng thái không dùng.

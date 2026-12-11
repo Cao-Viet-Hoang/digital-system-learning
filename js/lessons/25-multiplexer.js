@@ -68,6 +68,20 @@ function render(container) {
     ),
   );
 
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 1: MUX 2→1 chọn kênh", {
+      given: "D₀ = 1, D₁ = 0. Tính Y khi S = 0, rồi khi S = 1, bằng công thức Y = " + ov("S") + "·D₀ + S·D₁.",
+      steps: [
+        ["S = 0 ⇒ " + ov("S") + " = 1. Số hạng 1: " + ov("S") + "·D₀ = 1·1 = 1. Số hạng 2: S·D₁ = 0·0 = 0.", "Thay trực tiếp vào hai cổng AND: cổng có " + ov("S") + " = 1 được “mở”, cổng có S = 0 bị khoá."],
+        ["Y = 1 + 0 = 1.", "Cổng OR chỉ gom hai số hạng; số hạng bị khoá luôn bằng 0 nên không ảnh hưởng kết quả."],
+        ["S = 1 ⇒ " + ov("S") + " = 0. Số hạng 1: 0·1 = 0. Số hạng 2: 1·0 = 0. Y = 0 + 0 = 0.", "Lúc này cổng của D₀ bị khoá, cổng của D₁ mở và cho ra đúng D₁ = 0."],
+      ],
+      result: "S = 0 ⇒ Y = 1 (= D₀); S = 1 ⇒ Y = 0 (= D₁).",
+      check: "Đối chiếu bảng chức năng: S = 0 chọn D₀ = 1, S = 1 chọn D₁ = 0. Khớp với hai kết quả trên (thử cả hai giá trị của S đều khớp bảng).",
+      mistake: "Cho S = 1 mà đọc Y = D₀ = 1 là sai: khi S = 1 thì " + ov("S") + " = 0 nên số hạng chứa D₀ bị khoá.",
+    }),
+  );
+
   // ===== 3. MUX 4->1 =====
   container.appendChild(
     section(
@@ -85,6 +99,20 @@ function render(container) {
       p("<strong>Thử nghiệm:</strong> bấm D₀…D₃ để đặt dữ liệu, bấm S₁/S₀ để đổi mã chọn kênh."),
       muxWidget(4),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 2: MUX 4→1 với S₁S₀ = 01", {
+      given: "D₀ = 0, D₁ = 1, D₂ = 0, D₃ = 0 và S₁S₀ = 01. Tìm Y.",
+      steps: [
+        ["Đổi mã chọn sang số thứ tự kênh: S₁S₀ = 01₂ = 1.", "S₁ là bit cao, S₀ là bit thấp (bit 0 bên phải), nên 01₂ = 0·2 + 1·1 = 1."],
+        ["Tính từng số hạng với S₁ = 0, S₀ = 1: " + ov("S₁") + ov("S₀") + "·D₀ = 0, " + ov("S₁") + "S₀·D₁ = 1·1·1 = 1, S₁" + ov("S₀") + "·D₂ = 0, S₁S₀·D₃ = 0.", "Với mỗi mã chọn chỉ đúng một minterm của S₁, S₀ bằng 1; các số hạng còn lại chứa thừa số 0."],
+        ["Y = 0 + 1 + 0 + 0 = 1.", "OR của bốn số hạng: chỉ số hạng của kênh được chọn có thể khác 0."],
+      ],
+      result: "Y = D₁ = 1.",
+      check: "Bảng chức năng: S₁S₀ = 01 chọn D₁, và D₁ = 1. Khớp. Thử cả 4 mã chọn đều khớp bảng.",
+      mistake: "Đọc 01 thành “kênh số 2” (đảo thứ tự bit) sẽ cho Y = D₂ = 0, sai. Bit trái là S₁ (trọng số 2), bit phải là S₀ (trọng số 1).",
+    }),
   );
 
   // ===== 4. Tổng quát hoá + Enable =====
@@ -113,6 +141,20 @@ function render(container) {
     ),
   );
 
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 3: Enable ép ngõ ra về 0", {
+      given: "MUX 2→1 có Enable (active-high), D₀ = 0, D₁ = 1, S = 1. Tính Y khi E = 0 và khi E = 1.",
+      steps: [
+        ["Phần trong ngoặc: " + ov("S") + "·D₀ + S·D₁ = 0·0 + 1·1 = 1.", "Đây là ngõ ra của MUX khi chưa xét Enable: S = 1 chọn D₁ = 1."],
+        ["E = 0: Y = E · 1 = 0·1 = 0.", "AND với 0 luôn cho 0, nên dữ liệu và đường chọn bị bỏ qua."],
+        ["E = 1: Y = 1·1 = 1.", "AND với 1 giữ nguyên giá trị, MUX hoạt động bình thường."],
+      ],
+      result: "E = 0 ⇒ Y = 0; E = 1 ⇒ Y = 1 (= D₁).",
+      check: "Với E = 0, đổi S hoặc D₁ thì Y vẫn bằng 0 (Y = 0·bất kỳ = 0): đúng ý nghĩa “bất chấp dữ liệu và đường chọn”.",
+      mistake: "Thấy Y = 0 khi E = 0 rồi kết luận D₁ = 0 là sai: ngõ ra bị ép, không phản ánh dữ liệu.",
+    }),
+  );
+
   // ===== 5. Ứng dụng =====
   container.appendChild(
     section(
@@ -136,6 +178,33 @@ function render(container) {
         ]),
       ]),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 4: Đổi song song sang nối tiếp bằng MUX 4→1", {
+      given: "Dữ liệu song song 1011₂ (bit 3 … bit 0 = 1, 0, 1, 1). Nối bit 0 vào D₀, bit 1 vào D₁, bit 2 vào D₂, bit 3 vào D₃. Cho S₁S₀ chạy 00 → 01 → 10 → 11. Viết chuỗi Y.",
+      steps: [
+        ["Gán kênh: D₀ = 1, D₁ = 1, D₂ = 0, D₃ = 1.", "Bit i nối vào kênh Dᵢ, với bit 0 ở bên phải của số nhị phân."],
+        ["S₁S₀ = 00 ⇒ Y = D₀ = 1; 01 ⇒ Y = D₁ = 1; 10 ⇒ Y = D₂ = 0; 11 ⇒ Y = D₃ = 1.", "Mỗi mã chọn nối thông đúng một kênh (quy tắc MUX 4→1)."],
+        ["Ghép theo thứ tự thời gian: 1, 1, 0, 1.", "Mỗi lần đổi mã chọn là một nhịp; Y xuất một bit mỗi nhịp."],
+      ],
+      result: "Chuỗi nối tiếp là 1, 1, 0, 1 (bit 0 ra trước, bit 3 ra sau).",
+      check: "Đọc ngược chuỗi (bit 3 trước): 1011 = số ban đầu. Khớp.",
+      mistake: "Quên rằng bit 0 ra trước nên đọc chuỗi theo thứ tự thời gian thành 1101₂ là sai: phải đảo lại mới ra 1011₂.",
+    }),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 5: Dùng MUX 4→1 làm cổng XOR", {
+      given: "Hiện thực F = A ⊕ B, với A nối S₁, B nối S₀. Xác định D₀…D₃.",
+      steps: [
+        ["Lập bảng giá trị của F theo (A, B) = 00, 01, 10, 11: F = 0, 1, 1, 0.", "XOR bằng 1 khi hai ngõ vào khác nhau."],
+        ["Mã chọn S₁S₀ = AB = k nên đặt D<sub>k</sub> bằng F tại hàng k: D₀ = 0, D₁ = 1, D₂ = 1, D₃ = 0.", "Khi AB = k, MUX chọn D<sub>k</sub>, nên Y = D<sub>k</sub> = F(A, B) đúng hàng đó."],
+        ["Thay vào công thức MUX: Y = " + ov("A") + "B·1 + A" + ov("B") + "·1 = " + ov("A") + "B + A" + ov("B") + ".", "Các số hạng có D = 0 biến mất; còn lại đúng dạng của A ⊕ B."],
+      ],
+      result: "D₀ = D₃ = 0, D₁ = D₂ = 1.",
+      check: "Thử AB = 10: S₁S₀ = 10 chọn D₂ = 1, và 1 ⊕ 0 = 1. Thử cả 4 hàng đều khớp bảng.",
+    }),
   );
 
   // ===== 6. Lỗi thường gặp =====
@@ -245,6 +314,25 @@ function render(container) {
 // ============================================================================
 // Helpers
 // ============================================================================
+
+// Worked-example card: given -> steps (action + why) -> result/check hidden in <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
 
 // Functional truth table for a MUX (n = 2 or 4): select combination → Y = D_k.
 function muxSelectTable(n) {

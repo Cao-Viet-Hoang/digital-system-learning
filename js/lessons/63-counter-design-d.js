@@ -68,7 +68,7 @@ function render(container) {
     section(
       "Khái niệm cốt lõi",
       el("h3", { text: "Nhớ lại: bảng kích thích của FF D" }),
-      el("div", { class: "card card-soft-sky", style: { padding: "12px" } }, [
+      el("div", { class: "card card-soft-butter", style: { padding: "12px" } }, [
         el("strong", { text: "Nhớ lại bài 51: " }),
         el("span", { html: "phương trình đặc tính của FF D là " + Qn1 + " = D. <strong>Bảng kích thích</strong> trả lời câu hỏi ngược lại: muốn FF đi từ " + Qn + " sang " + Qn1 + " thì phải đặt ngõ vào D bằng bao nhiêu?" }),
       ]),
@@ -79,9 +79,36 @@ function render(container) {
       el("h3", { text: "Hệ quả 1: bước 4 của quy trình trở nên rất ngắn" }),
       p("Quy trình 6 bước ở bài 60 vẫn giữ nguyên. Nhưng ở bước 4 (điền cột ngõ vào), thay vì tra bảng kích thích cho từng bit, ta chỉ việc <strong>chép cột trạng thái kế</strong>. Với mạch 3 bit, D2D1D0 của mỗi hàng chính là Q2Q1Q0 của hàng kế tiếp."),
 
+      exampleCard("Ví dụ minh hoạ 1: mạch đếm mod 3 (0 → 1 → 2 → 0) dùng FF D, chép cột trạng thái kế", {
+        given: "Thiết kế mạch đếm lên theo chu trình 00 → 01 → 10 → 00 bằng hai FF D (Q1 là bit cao, Q0 là bit thấp). Chọn trạng thái 11 là trạng thái không dùng (ô X).",
+        steps: [
+          ["Bảng trạng thái, cột Qₙ₊₁: 00 → 01, 01 → 10, 10 → 00, còn 11 ghi X.", "Trình tự do đề cho; trạng thái 11 không nằm trong chu trình nên trạng thái kế của nó là “không quan tâm”."],
+          ["Chép cột D: D1D0 = 01, 10, 00 ở ba hàng đầu và XX ở hàng 11.", "FF D có D = Qₙ₊₁ (bảng kích thích), nên không phải tra gì thêm."],
+          ["Bìa K của D1 (ô đánh số theo Q1Q0): ô 0 = 0, ô 1 = 1, ô 2 = 0, ô 3 = X. Gom {1, 3} (mượn X) cho <strong>D1 = Q0</strong>.", "Hai ô kề nhau (chỉ khác Q1) nên được gộp; ô X được phép tính là 1 nếu giúp nhóm to hơn."],
+          ["Bìa K của D0: ô 0 = 1, ô 1 = 0, ô 2 = 0, ô 3 = X. Ô 0 không kề ô 3 (khác cả hai bit), nên ô 0 đứng riêng: <strong>D0 = " + ov("Q1") + ov("Q0") + "</strong>.", "Ô 0 chỉ có thể gộp với ô 1 hoặc ô 2, mà cả hai đều bằng 0."],
+          ["Chạy lại mạch: 00 cho D1D0 = 0, 1 ⇒ 01; 01 cho 1, 0 ⇒ 10; 10 cho 0, 0 ⇒ 00; 11 cho 1, 0 ⇒ 10.", "Mô phỏng tính lại D từ phương trình ở từng trạng thái, kể cả trạng thái thừa."],
+        ],
+        result: "D1 = Q0, D0 = " + ov("Q1") + ov("Q0") + ". Chu trình 0 → 1 → 2 → 0 đúng, và trạng thái thừa 3 → 2 nên mạch tự khởi động.",
+        check: "Cả 4 trạng thái đã được tính lại từ phương trình (không chỉ 3 trạng thái dùng): 0 → 1, 1 → 2, 2 → 0, 3 → 2 ✔.",
+        mistake: "Dùng D0 = " + ov("Q0") + " (như mạch đếm lên 2 bit đủ 4 trạng thái) cho 10 → D1D0 = 0, 1 ⇒ 01, mạch đi 2 → 1 thay vì 2 → 0 và kẹt trong vòng 1 → 2 → 1. Phương trình phải phục vụ <em>đúng trình tự đề cho</em>.",
+      }),
+
       el("h3", { text: "Hệ quả 2: phương trình thường dài hơn FF T" }),
       p("Hãy nhìn bit Q0 của mạch đếm lên. Nó đảo ở <em>mọi</em> xung, nên với FF T chỉ cần T0 = 1 (một dây nối lên mức 1). Với FF D thì D0 phải bằng giá trị mới của Q0: khi Q0 đang là 0 phải đưa D0 = 1, khi Q0 đang là 1 phải đưa D0 = 0. Vậy D0 = " + ov("Q0") + ", cần một cổng NOT nối Q0 về D0."),
       p("Với các bit cao hơn, sự khác biệt rõ hơn. Ở FF T, phần lớn các hàng bảng là “giữ nguyên” nên T = 0, và các số 0 đó dễ gom nhóm. Ở FF D, mỗi FF phải được “nói” giá trị mới của nó ở <strong>mọi</strong> xung, kể cả khi nó giữ nguyên. Khi giữ nguyên, giá trị cần nói chính là giá trị cũ Q<sub>i</sub>, nên Q<sub>i</sub> xuất hiện trong phương trình của chính D<sub>i</sub> và phương trình dài ra."),
+
+      exampleCard("Ví dụ minh hoạ 2: bit Q2 của mạch đếm lên 3 bit, so cột T2 với cột D2", {
+        given: "Với mạch đếm lên 0 → 7 → 0, xét riêng bit Q2 ở 8 trạng thái hiện tại. Với mỗi hàng, tìm T2 (FF T) và D2 (FF D), rồi đếm số ô 1 của mỗi cột.",
+        steps: [
+          ["Q2 hiện tại ở các hàng 0 đến 7 là 0, 0, 0, 0, 1, 1, 1, 1. Q2 kế tiếp (đếm lên) là 0, 0, 0, 1, 1, 1, 1, 0.", "Đếm lên 1 đơn vị: Q2 chỉ đổi từ 3 sang 4 (0 → 1) và từ 7 sang 0 (1 → 0)."],
+          ["T2 = 1 khi Q2 đổi: chỉ ở hàng 3 và 7. Vậy cột T2 có <strong>2</strong> ô 1.", "FF T: T = Q ⊕ Qₙ₊₁, bằng 1 khi bit đổi."],
+          ["D2 = Qₙ₊₁ của Q2 = 1 ở các hàng 3, 4, 5, 6. Cột D2 có <strong>4</strong> ô 1.", "FF D: D chép giá trị mới. Hàng 4, 5, 6 bit giữ nguyên ở 1 nên D2 phải là 1."],
+          ["So sánh: ba hàng 4, 5, 6 là “giữ nguyên”: T2 = 0 (dễ gom thành nhóm 0), còn D2 = 1 = Q2 nên phải được phủ bằng các số hạng chứa Q2.", "Với FF D, bit giữ nguyên vẫn phải được “nói” giá trị cũ ở mỗi xung, nên Q2 xuất hiện trong chính phương trình D2."],
+        ],
+        result: "Cột T2 có 2 ô 1 (hàng 3, 7); cột D2 có 4 ô 1 (hàng 3, 4, 5, 6), nên D2 dài hơn T2.",
+        check: "Đối chiếu: cột D2 (0, 0, 0, 1, 1, 1, 1, 0) trùng cột Q2 kế tiếp ở bước 1. Riêng hàng 7 cả hai FF đều “đổi” nhưng T2 = 1 còn D2 = 0, vì D là giá trị mới chứ không phải “có đổi hay không” ✔.",
+        mistake: "Đặt D2 = 0 ở các hàng giữ nguyên 4, 5, 6 (nghĩ “không đổi nghĩa là 0”). Khi đó D2 chỉ bằng 1 ở hàng 3 và dãy đếm thành 0, 1, 2, 3, 4, 1, 2, 3, 4, … (4 → 1 thay vì 4 → 5): Q2 rơi về 0 ngay sau khi lên 1, và mạch không bao giờ tới 5, 6, 7.",
+      }),
 
       el("h3", { text: "Cầu nối giữa FF T và FF D" }),
       p("Từ bài 50, FF T có " + Qn1 + " = T " + XOR + " " + Qn + ". Từ bài 51, FF D có " + Qn1 + " = D. Muốn hai FF cho cùng một trạng thái kế thì phải có <strong>D = T " + XOR + " Q</strong>. Viết cho từng bit của mạch đếm:"),
@@ -96,6 +123,18 @@ function render(container) {
           el("li", { html: "Quên rằng khi bit giữ nguyên thì D phải bằng <em>giá trị hiện tại</em> của bit (bằng Q), không phải bằng 0. Bit đang là 1 mà đưa D = 0 sẽ làm nó rơi về 0." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: đổi bit cao nhất của mạch đếm lên 4 bit từ FF T sang FF D", {
+        given: "Mạch đếm lên 4 bit (0 → 15 → 0) dùng FF T có bit cao nhất T3 = Q2Q1Q0 (Q3 chỉ đảo khi ba bit thấp hơn đều bằng 1). Dùng D<sub>i</sub> = Q<sub>i</sub> " + XOR + " T<sub>i</sub> để viết D3, rồi kiểm tra ở một số hàng.",
+        steps: [
+          ["Viết công thức cho bit 3: D3 = Q3 " + XOR + " T3 = <strong>Q3 " + XOR + " (Q2Q1Q0)</strong>.", "Thay T3 = Q2Q1Q0 vào D<sub>i</sub> = Q<sub>i</sub> " + XOR + " T<sub>i</sub> (bảng 4 hàng ở trên)."],
+          ["Đọc phép XOR: khi Q2Q1Q0 = 0 thì D3 = Q3 (giữ); khi Q2Q1Q0 = 1 thì D3 = " + ov("Q3") + " (đảo).", "A " + XOR + " 0 = A và A " + XOR + " 1 = " + ov("A") + "."],
+          ["Khai triển thành tổng các tích: <strong>D3 = Q3" + ov("Q2") + " + Q3" + ov("Q1") + " + Q3" + ov("Q0") + " + " + ov("Q3") + "Q2Q1Q0</strong>.", "Q3 " + XOR + " x = Q3·" + ov("x") + " + " + ov("Q3") + "·x với x = Q2Q1Q0; theo De Morgan " + ov("x") + " = " + ov("Q2") + " + " + ov("Q1") + " + " + ov("Q0") + "."],
+          ["Thử hàng 0111 (số 7): Q2Q1Q0 = 111 nên T3 = 1, D3 = 0 " + XOR + " 1 = 1. Thử hàng 1011 (số 11): Q2Q1Q0 = 011 nên T3 = 0, D3 = 1 " + XOR + " 0 = 1. Thử hàng 1111 (số 15): T3 = 1, D3 = 1 " + XOR + " 1 = 0.", "Trạng thái kế của 7 là 8 (Q3 lên 1), của 11 là 12 (Q3 giữ 1), của 15 là 0 (Q3 về 0): đúng các giá trị D3 vừa tính."],
+        ],
+        result: "D3 = Q3 " + XOR + " Q2Q1Q0 = Q3" + ov("Q2") + " + Q3" + ov("Q1") + " + Q3" + ov("Q0") + " + " + ov("Q3") + "Q2Q1Q0.",
+        check: "Đã tính lại cả 16 hàng (0000 đến 1111): D3 = 1 ở các hàng từ 0111 đến 1110 (số 7 đến 14) và D3 = 0 ở các hàng còn lại (số 0 đến 6 và số 15). Cột này trùng bit Q3 của trạng thái kế (số + 1, quay vòng) ở cả 16 hàng ✔.",
+        mistake: "Viết D3 = Q2Q1Q0 (lấy T3 làm D3). Ở hàng 1000, Q2Q1Q0 = 000 nên D3 = 0 và Q3 rơi về 0 ngay (8 → 0 thay vì 8 → 9). Cột T là “có đổi hay không”, còn D là giá trị mới của bit.",
+      }),
       p("<strong>Tóm ý:</strong> bước 4 dễ hơn (chép " + Qn1 + "); bước 5 thường dài hơn vì D phải mang cả giá trị cũ của bit; D<sub>i</sub> = Q<sub>i</sub> " + XOR + " T<sub>i</sub>."),
     ),
   );
@@ -142,6 +181,18 @@ function render(container) {
         el("h3", { text: "So sánh nhanh: FF T và FF D cho cùng mạch đếm lên 3 bit", style: { marginTop: 0 } }),
         compareStatic(),
         p("FF T chỉ cần <strong>1 cổng AND</strong>. FF D cần thêm cổng NOT cho D0 và hai cổng XOR (hoặc dạng tổng các tích với 3 + 2 + 1 số hạng). Sự chênh lệch này đến từ “Hệ quả 2” ở phần khái niệm."),
+        exampleCard("Ví dụ minh hoạ 4: đếm số cổng 2 ngõ vào của mạch đếm lên 3 bit, dạng tổng các tích", {
+          given: "Dùng D0 = " + ov("Q0") + ", D1 = " + ov("Q1") + "Q0 + Q1" + ov("Q0") + ", D2 = " + ov("Q2") + "Q1Q0 + Q2" + ov("Q1") + " + Q2" + ov("Q0") + " và T0 = 1, T1 = Q0, T2 = Q1Q0. Đếm cổng AND, OR 2 ngõ vào (cổng NOT không tính).",
+          steps: [
+            ["D0 = " + ov("Q0") + ": không có cổng AND/OR nào (chỉ một NOT): <strong>0</strong> cổng.", "Một số hạng một biến cần 0 cổng AND và không có OR."],
+            ["D1 có 2 số hạng, mỗi số hạng 2 biến: 2 cổng AND + 1 cổng OR = <strong>3</strong> cổng.", "Số hạng k biến cần k − 1 cổng AND 2 ngõ vào; n số hạng cần n − 1 cổng OR."],
+            ["D2 có 3 số hạng với 3, 2, 2 biến: AND = 2 + 1 + 1 = 4; OR = 3 − 1 = 2; tổng <strong>6</strong> cổng.", "Cùng quy tắc đếm."],
+            ["Tổng FF D: 0 + 3 + 6 = <strong>9</strong> cổng. FF T: chỉ T2 = Q1Q0 cần <strong>1</strong> cổng AND (T0 = 1 là dây nối, T1 = Q0 là dây nối).", "Biểu thức chỉ một biến hoặc hằng số không cần cổng AND/OR."],
+          ],
+          result: "FF D (dạng tổng các tích): 9 cổng; FF T: 1 cổng.",
+          check: "Con số 9 và 1 trùng với bộ so sánh ở phần minh họa (chọn “Đếm lên 3 bit”). Nếu dùng cổng XOR như bảng trên (1 NOT + 1 AND + 2 XOR) thì ít cổng hơn dạng tổng các tích, nhưng vẫn nhiều hơn FF T ✔.",
+          mistake: "Đếm cả cổng NOT hoặc đếm số hạng thay cho số cổng. Quy ước ở đây: cổng NOT không tính, và mỗi số hạng k biến cần k − 1 cổng AND.",
+        }),
       ]),
 
       // Ví dụ 2
@@ -344,6 +395,25 @@ function render(container) {
 const thStyle = { textAlign: "center", padding: "4px 10px" };
 const tdStyle = { textAlign: "center", padding: "3px 10px" };
 const wrapTable = (table) => el("div", { style: { overflowX: "auto", maxWidth: "100%", marginTop: "6px" } }, [table]);
+
+// Thẻ ví dụ minh hoạ: đề, các bước (mỗi bước kèm lý do), đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px", maxWidth: "100%" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
 
 // Thiết kế một trình tự bằng FF D: trả { seq, n, eq }.
 function design(seq, n) {

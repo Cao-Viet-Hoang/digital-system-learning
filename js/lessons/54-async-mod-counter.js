@@ -65,6 +65,17 @@ function render(container) {
           el("p", { class: "small", style: { marginBottom: 0 }, html: "Ví dụ M = 10: 2³ = 8 &lt; 10 ≤ 16 = 2⁴ nên cần 4 FF." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: cần bao nhiêu FF cho M = 3, 16 và 17?", {
+        given: "Tính số FF nhỏ nhất cho ba mạch đếm mod 3, mod 16 và mod 17.",
+        steps: [
+          ["M = 3: thử n = 1 thì 2¹ = 2 &lt; 3 (không đủ); n = 2 thì 2² = 4 ≥ 3. Vậy <strong>2 FF</strong>.", "Quy tắc: chọn n nhỏ nhất sao cho M ≤ 2ⁿ; n FF có 2ⁿ trạng thái, phải chứa đủ M trạng thái."],
+          ["M = 16: 2³ = 8 &lt; 16 và 2⁴ = 16 ≥ 16. Vậy <strong>4 FF</strong>.", "Dấu “≤” cho phép M bằng đúng 2ⁿ: 4 FF vừa đủ 16 trạng thái 0…15."],
+          ["M = 17: 2⁴ = 16 &lt; 17 và 2⁵ = 32 ≥ 17. Vậy <strong>5 FF</strong>.", "Chỉ hơn 16 một đơn vị mà đã cần thêm một FF, vì 4 FF không có trạng thái thứ 17."],
+        ],
+        result: "M = 3 cần 2 FF; M = 16 cần 4 FF (mạch nhị phân đầy đủ, không cần NAND xóa); M = 17 cần 5 FF.",
+        check: "Đã thử bằng mô phỏng: vòng lặp tìm n nhỏ nhất thỏa 2ⁿ ≥ M và công thức ⌈log₂M⌉ cho cùng kết quả (2, 4, 5); mô phỏng mạch 4 FF không có NAND có chu kỳ đúng 16.",
+        mistake: "Với M = 16 mà tính 5 FF (đòi 2ⁿ &gt; M). Chỉ cần 2ⁿ ≥ M. Ngược lại, M = 17 mà dùng 4 FF là sai vì 4 FF chỉ đếm tới 15.",
+      }),
       el("h3", { text: "Trạng thái reset" }),
       p("<strong>Trạng thái reset</strong> (reset state) là trạng thái mà mạch <em>vừa chạm tới</em> thì bị xóa về 0. Nó chính là <strong>số M</strong> — con số đứng ngay sau M − 1 (số lớn nhất mà ta muốn giữ). Mod 10 thì M = 10 = 1010₂ là trạng thái reset."),
       p("<strong>Vì sao là M mà không phải M − 1?</strong> Ta muốn mạch được phép đếm tới M − 1 (ví dụ 9). Chỉ khi nó định bước sang số M (10) thì mới phải xóa. Nếu xóa ngay tại 9, mạch sẽ không bao giờ hiện số 9 và chỉ đếm 0…8."),
@@ -76,6 +87,19 @@ function render(container) {
         el("li", { html: "Ngõ " + CLR + " tác động <em>ngay</em>, không chờ CK: mọi FF bị ép về 0. Các Q về 0 làm NAND trở lại 1 và " + CLR + " = 1 — mạch lại đếm tiếp từ 0000." }),
       ]),
       p("<strong>Vì sao dùng NAND mà không phải AND?</strong> Vì " + CLR + " tích cực ở <em>mức 0</em>. Ta cần " + CLR + " = 0 đúng lúc “tất cả các bit chọn đều bằng 1” — đó đúng là bảng chân trị của NAND. Cổng NAND này phải nối vào " + CLR + " của <strong>tất cả</strong> các FF."),
+      exampleCard("Ví dụ minh hoạ 2: theo dõi từng xung của mạch mod 3", {
+        given: "Mạch đếm không đồng bộ lên mod 3 (FF T cạnh xuống, T = 1). Theo dõi Q1Q0 qua 3 xung CK đầu, bắt đầu từ 00; ghi rõ tầng nào lật và lúc nào NAND xóa.",
+        steps: [
+          ["Số FF: 2¹ = 2 &lt; 3 ≤ 4 ⇒ 2 FF. Trạng thái reset M = 3 = 11₂, cả hai bit đều bằng 1 nên " + CLR + " = NAND(Q1, Q0).", "Trạng thái reset là số M; NAND nhận các Q ứng với bit 1 của M."],
+          ["Xung 1: 00. FF0 lật 0→1 ⇒ <span class='mono'>01</span>. Q0 đi 0→1 là cạnh lên nên FF1 không lật. NAND(Q1, Q0) = NAND(0, 1) = 1.", "Chỉ cạnh xuống của Q tầng trước mới kích tầng sau (bài 52). " + CLR + " = 1 nên không xóa."],
+          ["Xung 2: 01. FF0 lật 1→0 (cạnh xuống) nên FF1 lật 0→1 ⇒ <span class='mono'>10</span>. NAND(1, 0) = 1.", "Q0 vừa đi xuống, đúng cạnh kích của FF1. Chưa có đủ hai bit 1 nên NAND vẫn ra 1."],
+          ["Xung 3: 10. FF0 lật 0→1 ⇒ <span class='mono'>11</span> (cạnh lên, FF1 không lật). Lúc này NAND(1, 1) = 0 ⇒ " + CLR + " = 0 ⇒ cả hai FF về <span class='mono'>00</span>. Q về 0 thì NAND trở lại 1.", "Trạng thái 11 = M chính là trạng thái reset; " + CLR + " = 0 xóa ngay, không chờ CK (bài 48)."],
+          ["Xung 4: lại giống xung 1: 00 → 01.", "Mạch đã quay về 00 nên cả chu kỳ lặp lại."],
+        ],
+        result: "Chuỗi 00 → 01 → 10 → (11 thoáng qua) → 00: ba trạng thái ổn định 0, 1, 2, tức mod 3.",
+        check: "Đã mô phỏng mạch qua 7 xung: chu kỳ đo được là 3, tập trạng thái ổn định {0, 1, 2}, trạng thái xóa duy nhất là 3 (11).",
+        mistake: "Đặt trạng thái reset ở M − 1 = 2 = 10₂. Mô phỏng cho thấy mạch xóa ngay khi vừa tới 10 nên chỉ còn 00, 01: mod 2, mất hẳn trạng thái 2.",
+      }),
       el("h3", { text: "Chọn Q nào đưa vào NAND?" }),
       p("Cách đầy đủ: NAND của <em>cả 4 bit</em> theo đúng mẫu của M — bit 1 thì lấy Q, bit 0 thì lấy " + ov("Q") + ". Với mod 10 = 1010: <span class='mono'>NAND(Q3, " + ov("Q2") + ", Q1, " + ov("Q0") + ")</span>. Cách này đúng nhưng tốn cổng NOT."),
       p("<strong>Cách rút gọn:</strong> chỉ đưa vào NAND các Q ứng với <strong>bit 1 của M</strong>. Mod 10 = 1010 có hai bit 1 (Q3 và Q1) nên <span class='mono'>" + CLR + " = NAND(Q3, Q1)</span>."),
@@ -83,14 +107,40 @@ function render(container) {
         el("strong", { text: "Vì sao rút gọn vẫn an toàn? " }),
         el("span", { html: "Một số mà <em>có đủ các bit 1 của M</em> thì luôn <strong>≥ M</strong> (giá trị chỉ có thể bằng hoặc lớn hơn khi thêm bit 1). Vậy trong các trạng thái 0 … M − 1, không trạng thái nào có đủ các bit ấy, NAND luôn ra 1 và không xóa nhầm. Lần đầu tiên NAND ra 0 chính là khi mạch chạm M." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: mod 5 — NAND đầy đủ hay rút gọn?", {
+        given: "Thiết kế mạch đếm KĐB lên mod 5 với cổng NAND rút gọn, rồi chứng minh nó không xóa nhầm trong 0…4 và kiểm tra hai cách chọn sai.",
+        steps: [
+          ["Số FF: 2² = 4 &lt; 5 ≤ 8 ⇒ 3 FF (Q2Q1Q0). Trạng thái reset 5 = 101₂.", "Quy tắc số FF và trạng thái reset = M."],
+          ["Cách đầy đủ: " + CLR + " = NAND(Q2, " + ov("Q1") + ", Q0) (bit 0 của M lấy " + ov("Q") + "). Cách rút gọn: bỏ Q1 vì bit đó của M bằng 0 ⇒ " + CLR + " = NAND(Q2, Q0).", "Chỉ đưa vào NAND các Q ứng với bit 1 của M."],
+          ["Duyệt 0…4 = 000, 001, 010, 011, 100: chỉ 100 có Q2 = 1 mà Q0 = 0. Không trạng thái nào có đồng thời Q2 = 1 và Q0 = 1 nên NAND luôn ra 1.", "Số có đủ các bit 1 của M thì ≥ M; 0…4 đều &lt; 5 nên không số nào có đủ."],
+          ["Xung 4: 011 → FF0 lật 1→0 (010), FF1 lật 1→0 (000), FF2 lật 0→1 ⇒ <span class='mono'>100</span>. Q2 = 1 nhưng Q0 = 0 nên NAND vẫn ra 1.", "Các trạng thái trung gian 010, 000 có Q2 = 0 nên cũng không kích NAND."],
+          ["Xung 5: 100 → FF0 lật 0→1 ⇒ <span class='mono'>101</span>. Q2 = Q0 = 1 ⇒ NAND = 0 ⇒ " + CLR + " = 0 ⇒ <span class='mono'>000</span>. Q0 là cạnh lên nên FF1 không lật.", "Lần đầu tiên có đủ hai bit 1 chính là lúc chạm M = 5."],
+        ],
+        result: "Chu kỳ 000, 001, 010, 011, 100, rồi (101 thoáng qua) → 000: mod 5 đúng.",
+        check: "Đã chạy mô phỏng 11 xung: chu kỳ 5. Duyệt cả 8 giá trị 0…7: mẫu đầy đủ (101) và mẫu rút gọn (Q2 = Q0 = 1) trùng nhau ở 5; mẫu rút gọn còn khớp ở 7 (111) nhưng 7 không bao giờ tới được vì mạch đã bị xóa ở 5. Thử chọn sai: chỉ Q2 ⇒ chu kỳ 4; thêm Q1 (Q2, Q1, Q0) ⇒ chu kỳ 7.",
+        mistake: "Chỉ nối Q2 (bit 1 cao nhất) vào NAND: Q2 lên 1 lần đầu ở 100 = 4 nên xóa quá sớm, mạch thành mod 4. Phải đưa đủ <em>mọi</em> bit 1 của M (cả Q0).",
+      }),
       el("div", { class: "card", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Trạng thái reset chỉ thoáng qua. " }),
         el("span", { html: "Ở mod 10, trạng thái 1010 có xuất hiện, nhưng chỉ trong thời gian trễ của cổng NAND và các FF (cỡ vài nano giây) rồi bị xóa. Một trạng thái chỉ được tính khi nó giữ nguyên suốt một chu kỳ CK, nên chu kỳ vẫn có <strong>đúng M trạng thái ổn định</strong>." }),
       ]),
       el("div", { class: "card card-soft-mint", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Hệ quả về tần số: " }),
-        el("span", { html: "mạch mod M cứ M xung CK thì lặp lại một lần, nên Q cao nhất có tần số <span class='mono'>f<sub>CK</sub> / M</span>. Nhưng chu kỳ đó <em>không còn đối xứng 50%</em> (xem ví dụ 4)." }),
+        el("span", { html: "mạch mod M cứ M xung CK thì lặp lại một lần, nên Q cao nhất có tần số <span class='mono'>f<sub>CK</sub> / M</span>. Nhưng chu kỳ đó <em>không còn đối xứng 50%</em> (xem Ví dụ minh hoạ 4 ngay bên dưới và Ví dụ 4 ở phần “Ví dụ từng bước”)." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: chia tần số 36 kHz xuống 4 kHz", {
+        given: "Có xung CK 36 kHz. Dùng mạch đếm KĐB mod M để lấy ở Q3 một tín hiệu 4 kHz. Tìm M, số FF, cổng NAND và độ rộng mức 1 của Q3.",
+        steps: [
+          ["Mạch mod M chia tần cho M nên M = 36 kHz / 4 kHz = <strong>9</strong>.", "Cứ M xung CK thì Q cao nhất lặp lại một chu kỳ: f = f<sub>CK</sub> / M."],
+          ["Số FF: 2³ = 8 &lt; 9 ≤ 16 ⇒ 4 FF. Trạng thái reset 9 = 1001₂ ⇒ " + CLR + " = NAND(Q3, Q0).", "Quy tắc số FF; bit 1 của M là Q3 và Q0."],
+          ["Chu kỳ CK: 1 / 36 kHz ≈ 27,78 µs. Chu kỳ Q3: 9 × 27,78 µs = 250 µs = 1 / 4 kHz.", "Chu kỳ của Q3 bằng M lần chu kỳ CK."],
+          ["Q3 = 1 ở trạng thái nào? Đếm 0…8: chỉ 1000 (số 8) có Q3 = 1. Xung 8 đưa mạch từ 0111 sang 1000 (cả bốn tầng lật), xung 9 làm Q0 lật lên 1001 ⇒ NAND(Q3, Q0) = 0 ⇒ xóa về 0000.", "Q3 chỉ lên 1 ở xung 8 và bị xóa ở xung 9, nên mức 1 kéo dài đúng một chu kỳ CK."],
+          ["Độ rộng mức 1: 1 chu kỳ CK ≈ 27,78 µs, chiếm 1/9 ≈ 11,1% chu kỳ 250 µs.", "Tỉ lệ = số trạng thái có Q3 = 1 chia M."],
+        ],
+        result: "M = 9, 4 FF, " + CLR + " = NAND(Q3, Q0). Q3 là sóng 4 kHz (250 µs) với mức 1 chỉ ≈ 11,1% chu kỳ, không phải 50%.",
+        check: "Đã mô phỏng: f = 36000 / 9 = 4000 Hz; chu kỳ mô phỏng của mạch là 9 với tập trạng thái ổn định 0…8, Q3 = 1 duy nhất ở trạng thái 8. Nếu giả sử trạng thái 1001 tồn tại khoảng 20 ns thì nó chỉ bằng ≈ 0,07% chu kỳ CK, nhỏ hơn rất nhiều so với một chu kỳ.",
+        mistake: "Cho rằng sóng chia tần luôn đối xứng 50%. Ở mạch mod M không phải lũy thừa của 2, mức 1 của bit cao nhất thường ngắn hơn mức 0 (ở đây 1 chu kỳ so với 8), vì mạch bị cắt bớt trước khi đếm hết dải nhị phân.",
+      }),
       p("<strong>Tóm ý:</strong> mod M = M trạng thái; số FF = ⌈log₂M⌉; trạng thái reset = M; NAND các bit 1 của M rồi nối vào " + CLR + " của mọi FF."),
     ),
   );
@@ -298,9 +348,27 @@ function render(container) {
   );
 }
 
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function mistake(title, html) {
   return el("div", { class: "card card-soft-peach" }, [
-    el("h3", { text: title, style: { marginTop: 0 } }),
+    el("h3", { html: title, style: { marginTop: 0 } }),
     el("p", { html }),
   ]);
 }

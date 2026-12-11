@@ -57,6 +57,18 @@ function render(container) {
       p(
         "Nhưng FF T cạnh xuống chỉ “nhìn thấy” cạnh xuống. Làm sao cho nó thấy một cạnh <em>lên</em> của Q0? Mẹo: đưa vào nó <strong>" + ov("Q0") + "</strong> (đọc là “Q0 gạch”, bù của Q0, luôn ngược với Q0). Khi Q0 đi lên thì " + ov("Q0") + " đi xuống, đúng cạnh mà FF cạnh xuống chờ.",
       ),
+      exampleCard("Ví dụ minh hoạ 1: trừ 1 từ 0110 (6) và xem bit nào phải đổi", {
+        given: "Số nhị phân Q3Q2Q1Q0 = <span class='mono'>0110</span>. Dùng quy tắc “bit cao đảo khi bit thấp đi từ 0 lên 1” để tìm số sau khi trừ 1.",
+        steps: [
+          ["Q0 = 0 luôn đảo: Q0 đi 0 → 1.", "Bit thấp nhất đảo sau mỗi lần trừ 1, không cần điều kiện."],
+          ["Q0 vừa đi 0 → 1 (đã mượn) nên Q1 đảo: Q1 đi 1 → 0.", "Quy tắc mượn: bit kế bên trái đảo đúng khi bit bên phải đi từ 0 lên 1."],
+          ["Q1 đi 1 → 0 (đi xuống, không phải đi lên) nên Q2 giữ nguyên = 1, và Q3 cũng giữ nguyên = 0.", "Không có bit nào đi lên ở Q1, nên không có mượn tiếp; chuỗi dừng."],
+          ["Với FF cạnh xuống, tầng 2 nhận " + ov("Q1") + ": Q1 đi xuống thì " + ov("Q1") + " đi lên, FF cạnh xuống không phản ứng.", "Đây chính là mẹo dùng " + ov("Q") + " ở trên, áp dụng cho bước trước."],
+        ],
+        result: "Q3Q2Q1Q0 = <span class='mono'>0101</span>; chỉ Q0 và Q1 đổi.",
+        check: "Đổi sang thập phân: 0110 = 6, 0101 = 5, và 6 − 1 = 5 ✔.",
+        mistake: "Cho rằng Q1 giữ nguyên vì “chỉ bit thấp nhất đổi” sẽ ra 0111 (7), sai: Q0 đi 0 → 1 nghĩa là đã mượn từ Q1.",
+      }),
       el("div", { class: "alert alert-info" }, [
         el("strong", { text: "Chỗ phép ví von khác thực tế: " }),
         el("span", {
@@ -88,6 +100,18 @@ function render(container) {
       ),
       downWave(),
       p("<span class='small text-3'>Giản đồ trên vẽ gọn: coi các FF đổi cùng lúc tại mỗi cạnh xuống của CK. Thực tế các tầng lật <em>nối đuôi nhau</em> (xem phần trạng thái trung gian ở dưới). Muốn đưa mạch về 1111 để bắt đầu thì dùng " + ov("PRE") + "; đưa về 0000 thì dùng " + ov("CLR") + ".</span>"),
+      exampleCard("Ví dụ minh hoạ 2: mạch đếm xuống 2 bit, một vòng đủ 4 trạng thái", {
+        given: "Mạch 2 bit (FF0, FF1) cạnh xuống, nối " + ov("Q0") + " → CK1, đang ở Q1Q0 = <span class='mono'>11</span>. Theo dõi 4 xung CK liên tiếp.",
+        steps: [
+          ["Xung 1: FF0 nhận CK nên Q0 đi 1 → 0. " + ov("Q0") + " đi 0 → 1 (cạnh lên) nên FF1 không lật. Trạng thái <span class='mono'>10</span> (2).", "FF cạnh xuống chỉ phản ứng với cạnh xuống ở CK1."],
+          ["Xung 2: Q0 đi 0 → 1, " + ov("Q0") + " đi 1 → 0 (cạnh xuống) nên FF1 lật: Q1 đi 1 → 0. Trạng thái <span class='mono'>01</span> (1).", "Có cạnh xuống ở CK1, FF1 (T = 1) đảo Q."],
+          ["Xung 3: Q0 đi 1 → 0, " + ov("Q0") + " đi lên nên FF1 không lật. Trạng thái <span class='mono'>00</span> (0).", "Giống xung 1: Q0 đi xuống thì không mượn."],
+          ["Xung 4: Q0 đi 0 → 1, " + ov("Q0") + " đi xuống nên FF1 lật: Q1 đi 0 → 1. Trạng thái <span class='mono'>11</span> (3): quay vòng.", "0 − 1 không đủ nên “mượn” tràn, về giá trị lớn nhất."],
+        ],
+        result: "Chuỗi 11 → 10 → 01 → 00 → 11, tức 3 → 2 → 1 → 0 → 3.",
+        check: "Mỗi bước trừ 1 theo thập phân (3, 2, 1, 0), riêng 0 − 1 quay vòng về 3 ✔; FF1 lật ở xung 2 và 4, đúng lúc Q0 đi lên.",
+        mistake: "Cho FF1 lật ở xung 1 và 3 (lúc Q0 đi xuống) là chuỗi của mạch đếm lên 00 → 01 → 10 → 11, không phải đếm xuống.",
+      }),
       el("h3", { text: "Quy tắc gốc và bảng 4 quy tắc" }),
       p("Mấu chốt chỉ có một câu. Hãy học thuộc câu này, bảng bên dưới chỉ là hệ quả của nó:"),
       el("div", { class: "card card-soft-butter", style: { padding: "12px", lineHeight: "1.8" } }, [
@@ -101,6 +125,17 @@ function render(container) {
         el("strong", { text: "Kết luận: " }),
         el("span", { html: "ở mạch không đồng bộ, <strong>chiều đếm phụ thuộc vào hai thứ cùng lúc</strong>: loại cạnh tích cực của FF và việc nối " + Qi + " hay " + QiBar + ". Đổi một trong hai là đổi chiều; đổi cả hai thì chiều đếm giữ nguyên." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: cùng trạng thái 0010, bốn cách nối cho hai chiều đếm", {
+        given: "Mạch 4 bit đang ở Q3Q2Q1Q0 = <span class='mono'>0010</span> (2). Với mỗi hàng của bảng 4 quy tắc, tìm trạng thái sau một xung CK: (a) FF cạnh xuống nối " + QiBar + ", (b) FF cạnh lên nối " + Qi + ", (c) FF cạnh xuống nối " + Qi + ", (d) FF cạnh lên nối " + QiBar + ".",
+        steps: [
+          ["(c) và (d): Q0 đi 0 → 1. Với (c), tín hiệu nối là Q0 vừa đi lên, FF cạnh xuống không lật. Với (d), " + ov("Q0") + " đi xuống, FF cạnh lên không lật. Cả hai dừng ở <span class='mono'>0011</span> (3).", "FF chỉ lật khi cạnh ở CK đúng loại; cả hai trường hợp này sai loại."],
+          ["(a): Q0 đi 0 → 1 nên " + ov("Q0") + " đi 1 → 0, là cạnh xuống nên FF1 lật: Q1 đi 1 → 0. " + ov("Q1") + " đi lên nên FF2 không lật. Dừng ở <span class='mono'>0001</span> (1).", "FF cạnh xuống gặp cạnh xuống ở CK1. Q1 đi xuống làm " + ov("Q1") + " đi lên nên chuỗi dừng."],
+          ["(b): Q0 đi 0 → 1 là cạnh lên đúng loại, nên FF1 lật: Q1 đi 1 → 0. Q1 đi xuống, FF2 (cạnh lên) không lật. Dừng ở <span class='mono'>0001</span> (1).", "FF cạnh lên gặp cạnh lên ở CK1."],
+        ],
+        result: "(a) và (b) cho 0010 → 0001 (đếm xuống, mượn từ Q1); (c) và (d) cho 0010 → 0011 (đếm lên).",
+        check: "Theo bảng 4 quy tắc: (a) và (b) nằm cột “Đếm xuống”, (c) và (d) nằm cột “Đếm lên”; thập phân 2 − 1 = 1 và 2 + 1 = 3 ✔. Ở (a) và (b), mạch còn ghé qua trạng thái trung gian 0011 trước khi về 0001.",
+        mistake: "Cho rằng “nối " + ov("Q") + " luôn là đếm xuống”: hàng (d) nối " + ov("Q") + " nhưng vì FF kích cạnh lên nên lại đếm lên.",
+      }),
       p("<span class='small text-2'>Tóm ý: quy tắc gốc là “lên ⇔ lật khi Qi đi 1→0; xuống ⇔ lật khi Qi đi 0→1”. Bảng 4 ô chỉ cho biết cách nối Q hay Q̄ để cạnh đó khớp với loại cạnh của FF.</span>"),
     ),
   );
@@ -475,5 +510,24 @@ function downLab() {
     ]),
     lab,
     el("div", { style: { marginTop: "8px" } }, [rules.node]),
+  ]);
+}
+
+// Worked-example card: Đề -> từng bước (kèm lý do) -> kết quả/kiểm tra/lỗi thường gặp (giấu trong <details>).
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
   ]);
 }

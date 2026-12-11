@@ -63,6 +63,7 @@ function render(container) {
         el("strong", { text: "Mẹo nhớ: " }),
         el("span", { html: "“Chung anode → ngõ ra 0 thì sáng”. Vì anode đã sẵn ở mức cao, chỉ cần kéo đầu kia xuống thấp là dòng chạy qua LED." }),
       ]),
+      exampleCa1(),
     ),
   );
 
@@ -86,6 +87,7 @@ function render(container) {
       p("<strong>Cách hiển thị 10 chữ số 0–9 (mỗi số bật những đoạn cụ thể):</strong>"),
       digitsRow(),
       p("Ví dụ: số <strong>0</strong> bật các đoạn a, b, c, d, e, f và <em>tắt</em> g. Số <strong>1</strong> chỉ bật b và c. Số <strong>8</strong> bật cả 7 đoạn."),
+      exampleDigits(),
     ),
   );
 
@@ -103,7 +105,8 @@ function render(container) {
       ]),
       p("<strong>Bảng chân trị</strong> cho 10 số 0–9 (các tổ hợp 1010…1111 là <em>don't-care</em> vì BCD chỉ tới 9):"),
       bcdSevenSegTable(),
-      p("<strong>Cách rút biểu thức cho từng đoạn:</strong> với mỗi đoạn, liệt kê các giá trị D C B A mà đoạn đó <em>sáng</em> (ngõ ra = 0) — đây chính là tập <em>maxterm</em>. Dùng bìa Karnaugh 4 biến (với 6 ô don't-care từ 10–15) để rút gọn:"),
+      exampleTable(),
+      p("<strong>Cách rút biểu thức cho từng đoạn:</strong> với mỗi đoạn, liệt kê các giá trị D C B A mà ngõ ra = 1 (đoạn <em>tắt</em>) — đó là các <em>minterm</em> của ngõ ra, viết được dạng tổng các tích (SOP). Nếu liệt kê các giá trị làm ngõ ra = 0 (đoạn sáng) thì được các <em>maxterm</em> (dạng POS). Sau đó dùng bìa Karnaugh 4 biến (với 6 ô don't-care từ 10–15) để rút gọn. Dưới đây là dạng <em>chưa rút gọn</em> (mỗi tích chứa đủ 4 biến) của ba đoạn đầu:"),
       el("div", { class: "card mono", style: { padding: "14px", textAlign: "center", lineHeight: "2.0", fontSize: "14px" } }, [
         el("div", { html: segOv("a") + " = " + ov("D") + "·" + ov("B") + "·" + ov("C") + "·A + " + ov("D") + "·C·" + ov("B") + "·" + ov("A") }),
         el("div", { html: segOv("b") + " = " + ov("D") + "·C·" + ov("B") + "·A + " + ov("D") + "·C·B·" + ov("A") }),
@@ -111,6 +114,7 @@ function render(container) {
         el("div", { html: "…" }),
         el("div", { class: "small text-3", style: { marginTop: "6px" }, html: "Biểu thức đầy đủ cho 7 đoạn khá dài — nên trong thực tế người ta dùng <strong>vi mạch tích hợp</strong> sẵn thay vì lắp cổng rời." }),
       ]),
+      exampleKmap(),
     ),
   );
 
@@ -137,6 +141,7 @@ function render(container) {
       ]),
       p("<strong>Sơ đồ ghép đơn giản (1 chữ số):</strong>"),
       circuit74LS47(),
+      exampleIC(),
     ),
   );
 
@@ -449,3 +454,132 @@ function circuit74LS47() {
 function segOv(name) {
   return ov(name);
 }
+
+// ============================================================================
+// Worked examples (all values computed from DIGIT_SEGMENTS)
+// ============================================================================
+
+const SEG_NAMES = ["a", "b", "c", "d", "e", "f", "g"];
+const litList = (n) => SEG_NAMES.filter((s) => DIGIT_SEGMENTS[n][s]).join(", ");
+// Common-anode output code (a..g): 0 = segment lit.
+const caCode = (n) => SEG_NAMES.map((s) => (DIGIT_SEGMENTS[n][s] ? 0 : 1)).join("");
+
+function exCard(title, children) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    ...children,
+  ]);
+}
+
+function exTable(headers, rows) {
+  return el("div", { style: { overflowX: "auto" } }, [
+    el("table", { class: "tbl tbl-bordered", style: { fontSize: "13px", margin: "6px auto" } }, [
+      el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { html: h })))]),
+      el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", { class: "mono", style: { textAlign: "center" }, html: String(c) }))))),
+    ]),
+  ]);
+}
+
+function exampleCa1() {
+  // Pattern: light a, b, g only.
+  const lit = { a: 1, b: 1, c: 0, d: 0, e: 0, f: 0, g: 1 };
+  const caMask = SEG_NAMES.map((s) => (lit[s] ? 0 : 1)).join("");
+  const ccMask = SEG_NAMES.map((s) => (lit[s] ? 1 : 0)).join("");
+  const rows = SEG_NAMES.map((s) => [s, lit[s] ? "sáng" : "tắt", lit[s] ? 0 : 1, lit[s] ? 1 : 0]);
+  return exCard("Ví dụ minh hoạ 1: Mức logic cần cấp cho từng chân", [
+    p("<strong>Đề:</strong> ta muốn LED chỉ sáng ba đoạn <strong>a, b, g</strong> và tắt bốn đoạn còn lại. Hỏi mức logic ở chân của mỗi đoạn nếu dùng LED Anode chung (CA) và LED Cathode chung (CC)?"),
+    p("<strong>Giải từng bước:</strong>"),
+    el("ol", { style: { lineHeight: "1.8" } }, [
+      el("li", { html: "Với <strong>CA</strong>, anode đã nối V<sub>CC</sub>. Đoạn sáng cần có dòng chạy qua → cathode phải ở <strong>mức 0</strong>; đoạn tắt → cathode ở <strong>mức 1</strong>. (Vì: quy tắc “CA sáng khi ngõ ra = 0” ở trên.)" }),
+      el("li", { html: "Với <strong>CC</strong>, cathode đã nối GND. Đoạn sáng cần anode ở <strong>mức 1</strong>; đoạn tắt → anode ở <strong>mức 0</strong>. (Vì: quy tắc “CC sáng khi ngõ ra = 1”.)" }),
+      el("li", { html: "Điền từng đoạn vào bảng:" }),
+    ]),
+    exTable(["Đoạn", "Trạng thái", "Chân CA (cathode)", "Chân CC (anode)"], rows),
+    p("<strong>Kết quả:</strong> mã a…g cho CA = <span class='mono'>" + caMask + "</span>; mã cho CC = <span class='mono'>" + ccMask + "</span>."),
+    p("<strong>Kiểm tra:</strong> hai mã là <em>bù</em> của nhau (đổi 0 ↔ 1 từng bit): " + caMask + " ↔ " + ccMask + ". Điều này đúng vì cùng một hình, hai loại LED chỉ khác nhau ở mức tích cực."),
+    p("<strong>Lỗi thường gặp:</strong> đưa mã CC (" + ccMask + ") vào LED CA. Khi đó đoạn c, d, e, f sáng còn a, b, g tắt — ra hình ngược với ý định."),
+  ]);
+}
+
+function exampleDigits() {
+  return exCard("Ví dụ minh hoạ 2: Đọc hình số thành tập đoạn sáng", [
+    p("<strong>Đề:</strong> viết tập các đoạn sáng của số <strong>7</strong> và số <strong>2</strong>."),
+    p("<strong>Giải từng bước:</strong>"),
+    el("ol", { style: { lineHeight: "1.8" } }, [
+      el("li", { html: "Số 7 gồm một nét ngang trên và một nét dọc bên phải: đoạn <strong>a</strong>, rồi hai đoạn dọc phải <strong>b</strong>, <strong>c</strong>. (Vì: theo quy ước tên, a là ngang trên, b và c là hai đoạn bên phải.)" }),
+      el("li", { html: "Số 2 đi theo hình chữ “Z” uốn: ngang trên <strong>a</strong> → dọc phải trên <strong>b</strong> → ngang giữa <strong>g</strong> → dọc trái dưới <strong>e</strong> → ngang dưới <strong>d</strong>." }),
+    ]),
+    p("<strong>Kết quả:</strong> số 7 = {" + litList(7) + "} (" + litList(7).split(", ").length + " đoạn); số 2 = {" + litList(2) + "} (" + litList(2).split(", ").length + " đoạn)."),
+    p("<strong>Kiểm tra:</strong> hình vẽ ở trên cho số 7 có 3 đoạn sáng và số 2 có 5 đoạn sáng — khớp với hai tập vừa viết."),
+    p("<strong>Lỗi thường gặp:</strong> nhầm số 2 với số 5. Số 5 sáng {" + litList(5) + "}: có f (trái trên) và c (phải dưới) thay cho b (phải trên) và e (trái dưới) của số 2. Hãy theo dõi nét dọc nằm bên nào."),
+  ]);
+}
+
+function exampleTable() {
+  const n = 2;
+  const code = caCode(n);
+  const inv = code.split("").map((x) => (x === "0" ? "1" : "0")).join("");
+  const offs = SEG_NAMES.filter((s) => !DIGIT_SEGMENTS[n][s]).join(", ");
+  return exCard("Ví dụ minh hoạ 3: Đọc một hàng của bảng chân trị (số 2)", [
+    p("<strong>Đề:</strong> BCD vào là <span class='mono'>D C B A = 0010</span>, LED Anode chung. Tìm bảy ngõ ra " + SEG_NAMES.map(segOv).join(" ") + "."),
+    p("<strong>Giải từng bước:</strong>"),
+    el("ol", { style: { lineHeight: "1.8" } }, [
+      el("li", { html: "Đổi BCD sang số: 0010₂ = 0·8 + 0·4 + 1·2 + 0·1 = <strong>2</strong>. (Vì: bit D nặng 8, C nặng 4, B nặng 2, A nặng 1.)" }),
+      el("li", { html: "Số 2 sáng các đoạn {" + litList(n) + "}, tắt {" + offs + "} (xem Ví dụ minh hoạ 2)." }),
+      el("li", { html: "LED CA: đoạn sáng → ngõ ra 0, đoạn tắt → ngõ ra 1. Ghép theo thứ tự a…g." }),
+    ]),
+    p("<strong>Kết quả:</strong> " + SEG_NAMES.map(segOv).join("") + " = <span class='mono'>" + code + "</span> (cũng là hàng của số 2 trong bảng trên)."),
+    p("<strong>Kiểm tra:</strong> đảo từng bit " + code + " được " + inv + "; các vị trí bằng 1 là a, b, d, e, g — đúng tập đoạn sáng của số 2."),
+    p("<strong>Lỗi thường gặp:</strong> đọc cột ngõ ra như “1 = sáng” (thói quen của LED CC). Đọc " + code + " theo kiểu đó sẽ chỉ bật c và f, hiện ra hình không phải số 2."),
+    p("<strong>Trường hợp đặc biệt:</strong> với <span class='mono'>D C B A = 1100</span> (số 12) bảng không có hàng nào — đó là don't-care, ta tự do chọn ngõ ra khi rút gọn, và IC thật có thể hiện hình lạ."),
+  ]);
+}
+
+function exampleKmap() {
+  // c-bar: output 1 only where segment c is off (digit 2); don't-care 10..15.
+  const rows = [];
+  for (let n = 0; n <= 9; n++) {
+    const D = (n >> 3) & 1, C = (n >> 2) & 1, B = (n >> 1) & 1, A = n & 1;
+    const need = DIGIT_SEGMENTS[n].c ? 0 : 1;
+    const got = !C && B && !A ? 1 : 0;
+    rows.push([n, String(D) + C + B + A, need, got, need === got ? "✓" : "✗"]);
+  }
+  return exCard("Ví dụ minh hoạ 4: Rút gọn đoạn c bằng don't-care", [
+    p("<strong>Đề:</strong> rút gọn " + segOv("c") + " (ngõ ra điều khiển đoạn c, LED Anode chung) theo D, C, B, A."),
+    p("<strong>Giải từng bước:</strong>"),
+    el("ol", { style: { lineHeight: "1.8" } }, [
+      el("li", { html: "Đoạn c tắt ở những số nào? Chỉ ở số <strong>2</strong> (mọi số 0–9 còn lại đều dùng đoạn c). Ngõ ra " + segOv("c") + " = 1 khi đoạn tắt → <strong>" + segOv("c") + " = 1 chỉ tại tổ hợp 0010</strong>; ở các số khác bằng 0." }),
+      el("li", { html: "Chưa rút gọn: " + segOv("c") + " = " + ov("D") + "·" + ov("C") + "·B·" + ov("A") + " (4 biến, 1 ô trên bìa K)." }),
+      el("li", { html: "Các ô don't-care là 1010…1111. Ô 1010 (số 10) nằm cạnh ô 0010 vì hai ô chỉ khác nhau bit D. Ta được phép coi ô 1010 bằng 1 để gộp thành nhóm 2 ô." }),
+      el("li", { html: "Nhóm {0010, 1010}: biến D đổi (0 → 1) nên bị loại; C = 0, B = 1, A = 0 giữ nguyên. Nhóm này chỉ chứa ô 1 cần phủ và ô don't-care; không chạm ô 0 nào. (Vì: nhóm hợp lệ không được chứa ô bằng 0.)" }),
+    ]),
+    p("<strong>Kết quả:</strong> " + segOv("c") + " = " + ov("C") + "·B·" + ov("A") + " (3 literal, ít hơn 4 literal ban đầu)."),
+    p("<strong>Kiểm tra</strong> (thay vào từng số 0–9, bảng này sinh ra từ cùng dữ liệu của bài):"),
+    exTable(["Số", "D C B A", "Cần", ov("C") + "·B·" + ov("A"), "Khớp"], rows),
+    p("<strong>Lỗi thường gặp:</strong> bỏ luôn " + ov("A") + " để được " + ov("C") + "·B. Biểu thức này bằng 1 cả ở số 3 (0011), khiến đoạn c bị tắt sai ở số 3. Chỉ được loại biến nào đổi giá trị trong nhóm gồm toàn ô 1 hoặc don't-care."),
+    el("details", {}, [
+      el("summary", { text: "Tự thử: đoạn b (b tắt ở số 5 và 6)" }),
+      p("Đáp án: " + segOv("b") + " = C·" + ov("B") + "·A + C·B·" + ov("A") + ". Nhóm {0101, 1101} bỏ D và nhóm {0110, 1110} bỏ D; hai nhóm không gộp được thêm vì 0101 và 0110 khác nhau hai bit."),
+    ]),
+  ]);
+}
+
+function exampleIC() {
+  const code5 = caCode(5);
+  const rows = [
+    ["0101", 1, 1, 1, code5, "hiện số 5 (vì " + litList(5) + " sáng)"],
+    ["0101", 0, 1, 1, "0000000", "<em>thử đèn</em>: cả 7 đoạn sáng, bất kể mã vào"],
+    ["0000", 1, 1, 0, "1111111", "xoá số 0: cả 7 đoạn tắt (RBI = 0 và mã = 0)"],
+    ["0101", 1, 1, 0, code5, "vẫn hiện số 5 (RBI chỉ ảnh hưởng mã 0)"],
+    ["0000", 1, 1, 1, caCode(0), "hiện số 0 bình thường"],
+  ].map((r) => [r[0], r[1], r[2], r[3], r[4], r[5]]);
+  return exCard("Ví dụ minh hoạ 5: Dự đoán ngõ ra 74LS47 với các chân điều khiển", [
+    p("<strong>Đề:</strong> cho IC 74LS47 nối LED Anode chung. Xác định bảy ngõ ra " + SEG_NAMES.map(segOv).join("") + " (viết theo thứ tự a…g) trong năm tình huống sau (cột “LT”, “BI”, “RBI” là mức logic của " + ov("LT") + ", " + ov("BI") + ", " + ov("RBI") + ")."),
+    p("<strong>Giải từng bước:</strong> với mỗi hàng, ta kiểm tra theo thứ tự (1) " + ov("BI") + " = 0? → mọi ngõ ra 1 (tắt hết, bất kể các ngõ vào khác); (2) " + ov("LT") + " = 0? → mọi ngõ ra 0 (thử đèn); (3) " + ov("RBI") + " = 0 và mã = 0000? → mọi ngõ ra 1; (4) nếu không, giải mã bình thường như trong bảng chân trị."),
+    exTable(["D C B A", ov("LT"), ov("BI"), ov("RBI"), "a…g", "Ý nghĩa"], rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5]])),
+    p("<strong>Kết quả:</strong> hàng 1 cho a…g = <span class='mono'>" + code5 + "</span> (số 5); hàng 2 là 0000000; hàng 3 là 1111111; hàng 4 là " + code5 + "; hàng 5 là " + caCode(0) + "."),
+    p("<strong>Kiểm tra:</strong> hàng 1 và hàng 4 cho cùng một mã vì mã vào khác 0000 nên RBI không có tác dụng; hàng 5 trùng hàng số 0 của bảng chân trị."),
+    p("<strong>Lỗi thường gặp:</strong> tưởng " + ov("RBI") + " = 0 làm tắt mọi chữ số. Thực tế chỉ số <em>0</em> bị ẩn, nên mới dùng để xoá các số 0 đầu như “007” → “7”."),
+  ]);
+}
+

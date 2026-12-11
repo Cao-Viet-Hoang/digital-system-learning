@@ -49,6 +49,26 @@ function tryIt(promptHtml, answerHtml) {
   ]);
 }
 
+// Worked-example card: Đề -> từng bước (kèm lý do) -> [bảng tuỳ chọn] -> đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, table, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, why]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + why + "</span>" }),
+      )),
+    ]),
+    ...(table ? [table] : []),
+    el("details", { style: { marginTop: "8px" } }, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function render(container) {
   resetSectionCounter();
   clear(container);
@@ -103,6 +123,17 @@ function render(container) {
       p("Ở bài 10, bạn đã biết BCD dùng 4 bit cho <em>mỗi chữ số thập phân</em>. Bài toán hôm nay: cho số nhị phân n bit, tìm các nhóm BCD của nó. Trước hết cần biết có bao nhiêu nhóm. Số n bit lớn nhất là 2ⁿ − 1 (bài 30), đếm xem số đó có mấy chữ số thập phân:"),
       digitsNeededTable(),
       keyIdea("số nhị phân 8 bit (tối đa 255) cần <strong>3</strong> nhóm BCD; 10 bit (tối đa 1023) cần <strong>4</strong> nhóm."),
+      exampleCard("Ví dụ minh hoạ 1: cần mấy nhóm BCD cho số 6 bit " + "000101" + "?", {
+        given: "Số nhị phân 6 bit " + b("000101") + " (giá trị 5). Hỏi cần mấy nhóm BCD và BCD của nó là gì?",
+        steps: [
+          ["Giá trị lớn nhất của 6 bit: 2⁶ − 1 = 63.", "Số nhóm phải đủ cho <em>mọi</em> số 6 bit, nên tính theo giá trị lớn nhất."],
+          ["63 có 2 chữ số thập phân ⇒ cần <strong>2 nhóm</strong> (chục | đơn vị).", "Mỗi chữ số thập phân dùng đúng một nhóm 4 bit."],
+          ["Giá trị 5: chục = 0, đơn vị = 5 ⇒ " + b("0000") + " | " + b("0101") + ".", "Chữ số hàng chục là 0 vẫn phải có nhóm riêng " + b("0000") + "."],
+        ],
+        result: "2 nhóm: BCD <strong>0000 0101</strong>.",
+        check: "Đọc ngược: 0 | 5 ⇒ 05 = 5 ✔ (khớp " + b("000101") + " = 4 + 1 = 5).",
+        mistake: "Bỏ nhóm " + b("0000") + " vì “số 5 chỉ có một chữ số”. Mạch có độ rộng cố định cho số 6 bit, và số 63 vẫn cần đủ 2 nhóm, nên nhóm đầu phải giữ (bằng 0).",
+      }),
 
       el("h3", { text: "Cách 1: chia liên tiếp cho 10 (1010₂)" }),
       p("Mọi số nguyên N đều viết được là <span class='mono'>N = 10 × thương + số dư</span>, với số dư từ 0 đến 9. Ví dụ 156 = 10 × 15 + 6. Ý nghĩa: 156 gồm 15 chục và 6 đơn vị lẻ, nên <strong>số dư chính là chữ số hàng đơn vị</strong>. Đem thương 15 chia tiếp cho 10: 15 = 10 × 1 + 5, số dư 5 là chữ số hàng chục. Thương 1 đã nhỏ hơn 10 nên chính là chữ số cuối cùng (hàng trăm)."),
@@ -113,6 +144,28 @@ function render(container) {
         el("li", { html: "Lặp lại đến khi thương nhỏ hơn 10. Thương cuối là nhóm cao nhất." }),
       ]),
       warnBox("Lỗi hay gặp:", "số dư <strong>đầu tiên</strong> là hàng đơn vị (bên phải nhất), không phải hàng cao nhất. Nếu ghi các số dư theo thứ tự tính ra, bạn sẽ viết ngược số."),
+      exampleCard("Ví dụ minh hoạ 2: chia cho 10, số nhỏ " + "100101", {
+        given: "Đổi " + b("100101") + " (6 bit) sang BCD bằng cách chia liên tiếp cho " + b("1010") + ". Hãy dự đoán thương và số dư trước.",
+        steps: [
+          ["Lần chia 1: " + b("100101") + " ÷ " + b("1010") + " = " + b("11") + " (3), dư " + b("0111") + " (7).", "37 = 10 × 3 + 7, nên 7 là phần lẻ không đủ một chục: đó là hàng đơn vị."],
+          ["Thương " + b("11") + " = 3 &lt; 10 nên dừng, chữ số hàng chục là " + b("0011") + ".", "Thương nhỏ hơn 10 đã vừa một nhóm BCD, không cần chia tiếp."],
+          ["Ghép từ cao xuống thấp: " + b("0011") + " | " + b("0111") + ".", "Thương cuối là chữ số cao nhất, số dư đầu tiên là chữ số thấp nhất."],
+        ],
+        result: "BCD <strong>0011 0111</strong> (3 | 7).",
+        check: "3 × 10 + 7 = 37 và " + b("100101") + " = 32 + 4 + 1 = 37 ✔.",
+        mistake: "Ghép theo thứ tự tính (" + b("0111") + " rồi " + b("0011") + ") được 0111 0011 = 73, sai: số dư đầu tiên phải nằm bên phải.",
+      }),
+      exampleCard("Ví dụ minh hoạ 3: chia cho 10, có chữ số 0 ở giữa " + "11001101", {
+        given: "Đổi " + b("1100 1101") + " (205) sang BCD bằng cách chia liên tiếp cho " + b("1010") + ".",
+        steps: [
+          ["Lần chia 1: " + b("1100 1101") + " ÷ " + b("1010") + " = " + b("1 0100") + " (20), dư " + b("0101") + " (5).", "205 = 10 × 20 + 5, nên đơn vị là 5."],
+          ["Lần chia 2: " + b("1 0100") + " ÷ " + b("1010") + " = " + b("10") + " (2), dư " + b("0000") + " (0).", "20 = 10 × 2 + 0. Số dư bằng 0 vẫn là một chữ số thật (hàng chục = 0)."],
+          ["Thương " + b("10") + " = 2 &lt; 10 nên dừng, hàng trăm là " + b("0010") + ".", "Thương cuối nhỏ hơn 10 là chữ số cao nhất."],
+        ],
+        result: "BCD <strong>0010 0000 0101</strong> (2 | 0 | 5).",
+        check: "2 × 100 + 0 × 10 + 5 = 205 và " + b("1100 1101") + " = 128 + 64 + 8 + 4 + 1 = 205 ✔.",
+        mistake: "Thấy dư 0 rồi bỏ nhóm " + b("0000") + " sẽ ra 0010 0101 = 25, sai: nhóm chục bằng 0 vẫn phải có mặt.",
+      }),
 
       el("h3", { text: "Cách 2: dịch trái – cộng 3 (double dabble)" }),
       p("Cách 1 cần mạch chia. Cách 2 dựa vào một nhận xét: bạn có thể đọc số nhị phân <strong>từ bit cao xuống</strong>, và mỗi lần thêm một bit thì giá trị cũ <em>nhân đôi rồi cộng bit mới</em>. Với 1001 1100:"),
@@ -128,9 +181,21 @@ function render(container) {
         ]),
       ]),
       p("<span class='small text-2'>Một số sách viết “kiểm tra trước, rồi mới dịch”. Cùng các phép toán, cùng kết quả, chỉ khác chỗ ta tính “kiểm tra” thuộc lần nào. Bài này dịch trước, kiểm tra sau; lần dịch cuối không kiểm tra nữa.</span>"),
+      exampleCard("Ví dụ minh hoạ 4: chạy quy trình dịch – cộng 3 trên số 4 bit " + "1101", {
+        given: "Đổi " + b("1101") + " sang BCD. Số 4 bit (tối đa 15) cần 2 nhóm (chục | đơn vị) và <strong>4 lần dịch</strong>. Bảng bên dưới do máy sinh ra: nhóm ≥ 5 tô vàng, nhóm vừa cộng 3 tô cam. Hãy dự đoán trước, nhóm nào cần cộng 3?",
+        steps: [
+          ["Dịch 1: đưa bit 1 vào đơn vị ⇒ " + b("0000 0001") + ". Dịch 2: đưa bit 1 ⇒ " + b("0000 0011") + ".", "Nhân đôi rồi cộng bit mới: 0 × 2 + 1 = 1, 1 × 2 + 1 = 3. Cả hai nhóm đều &lt; 5 nên không sửa."],
+          ["Dịch 3: đưa bit 0 ⇒ " + b("0000 0110") + ". Đơn vị = 6 ≥ 5 ⇒ cộng 3 thành " + b("1001") + " (9).", "Bước 3 của quy trình: chưa phải lần dịch cuối và nhóm ≥ 5 thì cộng 3. Cộng trước để lần dịch kế nhân đôi cho đúng."],
+          ["Dịch 4 (cuối): đưa bit 1: " + b("1001") + " × 2 + 1 = 19 = 16 + 3 ⇒ nhớ 1 sang chục, đơn vị còn " + b("0011") + ".", "Số 19 vượt 15 nên 4 bit tự nhớ 1 (trọng số 16) và còn lại 3. Đó chính là “1 chục + 3 đơn vị” = 13."],
+        ],
+        table: el("div", { style: { marginTop: "8px" } }, [dabbleTable(13, 4)]),
+        result: "BCD <strong>0001 0011</strong> (1 | 3), cộng 3 đúng một lần (ở dịch 3).",
+        check: "1 × 10 + 3 = 13 và " + b("1101") + " = 8 + 4 + 1 = 13 ✔. Các nhóm sau mỗi lần dịch (trừ lần có nhóm “tạm” sau khi cộng 3) khớp giá trị các bit đã đọc: 1, 3, 6, 13.",
+        mistake: "Quên cộng 3 ở dịch 3: dịch 4 ra " + b("0110") + " × 2 + 1 = 13 = " + b("1101") + ", tức nhóm " + b("0000 1101") + ", không phải chữ số BCD hợp lệ (1101 = 13 > 9, là nibble không hợp lệ như bài 10).",
+      }),
 
       el("h3", { text: "Vì sao phải cộng 3 khi nhóm ≥ 5?" }),
-      p("Nhóm BCD giữ một chữ số d từ 0 đến 9. Khi nhân đôi, ta cần được <em>2d</em>, và nếu 2d ≥ 10 thì phải ghi chữ số (2d − 10) rồi <strong>nhớ 1</strong> sang nhóm kế. Nhưng nhóm 4 bit chỉ “tự nhớ” khi vượt quá 15, không phải 10. Từ 10 đến 15, nhóm sẽ hiện các giá trị 1010…1111: đó là sáu trạng thái bỏ của BCD (tổ hợp 4 bit từ 1010 đến 1111, không phải chữ số BCD nào, như đã thấy ở bài 10)."),
+      p("Nhóm BCD giữ một chữ số d từ 0 đến 9. Khi nhân đôi, ta cần được <em>2d</em>, và nếu 2d ≥ 10 thì phải ghi chữ số (2d − 10) rồi <strong>nhớ 1</strong> sang nhóm kế. Nhưng nhóm 4 bit chỉ “tự nhớ” khi vượt quá 15, không phải 10. Từ 10 đến 15, nhóm sẽ hiện các giá trị 1010…1111: đó là sáu trạng thái bỏ của BCD (tổ hợp 4 bit từ 1010 đến 1111, không phải chữ số BCD nào, như đã thấy ở bài 10, nơi gọi là nibble không hợp lệ)."),
       p("Do đó với d ≥ 5 (2d ≥ 10), nhóm phải <em>nhảy qua</em> sáu trạng thái bỏ đó. Muốn vậy, cộng thêm 6 vào kết quả sau khi nhân đôi. Mà 2d + 6 = 2 × (d + 3), nên ta có thể cộng 3 <em>trước</em> khi dịch, rồi dịch (nhân đôi) là xong. Xem bảng để thấy từng trường hợp:"),
       whyAdd3Table(),
       el("ul", { style: { lineHeight: "1.8" } }, [
@@ -139,6 +204,29 @@ function render(container) {
       ]),
       p("<span class='small text-2'><strong>Vì sao số nhớ sang nhóm chục lại đúng?</strong> Một đơn vị của nhóm chục có giá trị 10. Số nhớ vừa ra khỏi nhóm đơn vị chính là “một nhóm 10” vừa đủ, nên dịch vào bit thấp nhất của nhóm chục là chính xác.</span>"),
       warnBox("Vì sao ngưỡng là “≥ 5” chứ không phải “> 5”?", "với d = 5 thì 2d = 10, đã là một chục nên đã phải nhớ. Nếu chỉ sửa khi d > 5, số 5 sẽ bị bỏ sót."),
+      exampleCard("Ví dụ minh hoạ 5: nhóm đơn vị 0111, bit kế tiếp là 1", {
+        given: "Một nhóm đơn vị đang giữ chữ số 7 (" + b("0111") + ") và bit mới đưa vào là 1. Giá trị đúng sau lần dịch là 7 × 2 + 1 = 15, tức BCD " + b("0001 0101") + ". So sánh hai cách làm.",
+        steps: [
+          ["<strong>Chỉ dịch:</strong> " + b("0111") + " dịch trái, đưa 1 vào ⇒ " + b("1111") + ", không có số nhớ.", "Dịch chỉ nhân đôi theo cơ số 2 của nhóm 4 bit, nên 4 bit chưa tràn (14 + 1 = 15 ≤ 15)."],
+          ["Kết quả " + b("0000 1111") + " có nhóm " + b("1111") + " là trạng thái bỏ, và chục = 0, đều sai.", "Cần được chục = 1, đơn vị = 5, nhưng ta chỉ có “0 | 15”."],
+          ["<strong>Cộng 3 trước:</strong> 7 ≥ 5 nên " + b("0111") + " + " + b("0011") + " = " + b("1010") + " (10).", "Quy tắc: nhóm ≥ 5 cộng 3 trước khi dịch."],
+          ["Dịch trái, đưa 1 vào: " + b("1010") + " × 2 + 1 = 21 = 16 + 5 ⇒ số nhớ 1 sang chục, đơn vị " + b("0101") + ".", "Vượt 15 nên bit thứ 5 tràn sang nhóm chục (nhớ 1 = một chục), phần còn lại 5 là đơn vị."],
+        ],
+        result: "BCD <strong>0001 0101</strong> (1 | 5), đúng bằng 15.",
+        check: "1 × 10 + 5 = 15 = 7 × 2 + 1 ✔. Cũng kiểm bằng bảng ở trên: dòng d = 7 cho thấy cột “chỉ dịch” sai (2d = 14, thêm bit vào 1 thành 15), cột “cộng 3 rồi dịch” đúng.",
+        mistake: "Cộng 6 <em>trước</em> khi dịch (" + b("0111") + " + " + b("0110") + " = " + b("1101") + ") rồi dịch ra " + b("1 1011") + " ⇒ đơn vị 11, sai. Cộng trước khi dịch thì chỉ cộng 3 vì phép dịch sẽ nhân đôi nó thành 6.",
+      }),
+      exampleCard("Ví dụ minh hoạ 6: ngưỡng 4 và 5, nhóm nào phải cộng 3?", {
+        given: "Hai nhóm đơn vị: " + b("0100") + " (4) với bit kế tiếp 1, và " + b("0101") + " (5) với bit kế tiếp 0. Tính cả hai mà <em>không</em> cộng 3 rồi so sánh.",
+        steps: [
+          ["Nhóm 4, bit 1: " + b("0100") + " dịch, đưa 1 vào ⇒ " + b("1001") + " (9).", "4 × 2 + 1 = 9 ≤ 9, vẫn là một chữ số BCD hợp lệ, không nhớ ⇒ <strong>không cần cộng 3</strong>."],
+          ["Nhóm 5, bit 0: " + b("0101") + " dịch, đưa 0 vào ⇒ " + b("1010") + " (10).", "5 × 2 + 0 = 10 đã là một chục, nhưng nhóm hiện " + b("1010") + " là trạng thái bỏ ⇒ <strong>phải cộng 3 trước</strong>."],
+          ["Nhóm 5 sửa lại: " + b("0101") + " + " + b("0011") + " = " + b("1000") + "; dịch, đưa 0 vào ⇒ " + b("1 0000") + ".", "8 × 2 = 16: nhớ 1 sang chục, đơn vị " + b("0000") + ", tức “1 chục 0 đơn vị” = 10."],
+        ],
+        result: "Nhóm 4 giữ nguyên ra 9; nhóm 5 cộng 3 ra BCD <strong>0001 0000</strong> (10).",
+        check: "4 × 2 + 1 = 9 ✔ và 5 × 2 + 0 = 10 ✔. Ngưỡng nằm giữa 4 và 5: dùng điều kiện “≥ 5” là đúng, “> 5” sẽ bỏ sót đúng trường hợp nhóm bằng 5.",
+        mistake: "Dùng điều kiện “> 5”: nhóm 5 không được sửa nên sau khi dịch ra " + b("0000 1010") + ", chứa trạng thái bỏ " + b("1010") + ".",
+      }),
       keyIdea("mỗi lần dịch = nhân đôi và đưa thêm một bit vào. Nhóm ≥ 5 nhân đôi sẽ vượt 9, nên cộng 3 <em>trước</em> khi dịch (3 × 2 = 6, vừa đủ nhảy qua sáu trạng thái bỏ)."),
 
       el("h3", { text: "Chiều ngược lại: BCD sang nhị phân" }),
@@ -148,6 +236,17 @@ function render(container) {
         el("div", { html: "3 chữ số:&nbsp; N = (trăm × 1010₂ + chục) × 1010₂ + đơn vị" }),
       ]),
       p("Mẹo nhớ: lần lượt đi từ chữ số <em>cao</em> xuống thấp, mỗi bước “nhân 10 rồi cộng chữ số mới”. Đây cũng là kiểu đọc từng bit ở phần trên, chỉ khác là hệ số nhân là 10 thay vì 2."),
+      exampleCard("Ví dụ minh hoạ 7: đổi BCD " + "0010 0111" + " sang nhị phân", {
+        given: "BCD " + b("0010 0111") + ". Mục tiêu: số nhị phân thuần tương ứng.",
+        steps: [
+          ["Đọc từng nhóm: " + b("0010") + " = 2 (chục), " + b("0111") + " = 7 (đơn vị).", "Mỗi nhóm 4 bit của BCD là một chữ số thập phân."],
+          ["Nhân chữ số cao với 10: " + b("0010") + " × " + b("1010") + " = " + b("1 0100") + " (20).", "2 chục là 20 đơn vị, và 10 viết nhị phân là " + b("1010") + "."],
+          ["Cộng chữ số kế: " + b("1 0100") + " + " + b("0111") + " = " + b("1 1011") + " (27).", "Phép cộng nhị phân có nhớ thông thường: 20 + 7 = 27."],
+        ],
+        result: "Nhị phân <strong>1 1011</strong> (27).",
+        check: "16 + 8 + 2 + 1 = 27 ✔, và chữ số thập phân 27 trùng với 2 | 7.",
+        mistake: "Đọc thẳng 8 bit " + b("0010 0111") + " như số nhị phân thuần: 32 + 4 + 2 + 1 = 39, sai. Đó là BCD, mỗi nhóm 4 bit là một chữ số thập phân.",
+      }),
       keyIdea("nhị phân → BCD: <strong>chia 10 lấy dư</strong> hoặc <strong>dịch trái – cộng 3</strong>. BCD → nhị phân: <strong>nhân 10 rồi cộng</strong> chữ số kế."),
     ),
   );

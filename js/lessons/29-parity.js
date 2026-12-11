@@ -73,6 +73,35 @@ function render(container) {
     ),
   );
 
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 1: Tìm P chẵn và P lẻ cho dữ liệu 0100", {
+      given: "Dữ liệu D₃D₂D₁D₀ = 0100. Tìm bit P để khung gửi đi có parity chẵn, rồi parity lẻ.",
+      steps: [
+        ["Đếm số bit 1 của dữ liệu: 0100 chỉ có một bit 1 ⇒ số bit 1 là <strong>lẻ</strong>.", "Quy ước parity dựa trên tổng số bit 1, nên việc đầu tiên là đếm số bit 1 của dữ liệu."],
+        ["Parity chẵn: cần tổng (dữ liệu + P) chẵn. Đang là 1 (lẻ) nên phải thêm 1 ⇒ P<sub>chẵn</sub> = 1.", "Thêm bit 1 làm tổng thành 2 (chẵn); thêm bit 0 thì tổng vẫn là 1 (lẻ) nên không đạt yêu cầu."],
+        ["Parity lẻ: cần tổng lẻ. Tổng hiện tại đã lẻ nên không thêm bit 1 ⇒ P<sub>lẻ</sub> = 0.", "P<sub>lẻ</sub> luôn đảo của P<sub>chẵn</sub>: đảo của 1 là 0."],
+      ],
+      result: "Khung parity chẵn: <span class='mono'>0100 1</span>. Khung parity lẻ: <span class='mono'>0100 0</span>.",
+      check: "Đếm lại tổng số bit 1: khung 01001 có 2 bit 1 (chẵn ✔); khung 01000 có 1 bit 1 (lẻ ✔).",
+      mistake: "Viết P<sub>chẵn</sub> = 0 vì nghĩ “chẵn là 0” cho khung 01000: tổng số bit 1 là 1, lẻ, nên khung này <em>không</em> có parity chẵn.",
+    }),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 2: Dùng XOR để tính P (và đảo bằng XNOR cho parity lẻ)", {
+      given: "Dữ liệu D₃D₂D₁D₀ = 0011. Tính P<sub>chẵn</sub> bằng phép XOR, rồi suy ra P<sub>lẻ</sub>.",
+      steps: [
+        ["Ghép cặp thứ nhất: D₃ ⊕ D₂ = 0 ⊕ 0 = 0.", "XOR của hai bit bằng 0 khi chúng giống nhau (số bit 1 là chẵn: 0 hoặc 2)."],
+        ["Ghép cặp thứ hai: D₁ ⊕ D₀ = 1 ⊕ 1 = 0.", "Hai bit 1 giống nhau nên XOR bằng 0; vẫn là số bit 1 chẵn."],
+        ["P<sub>chẵn</sub> = 0 ⊕ 0 = 0.", "XOR có tính kết hợp nên ghép cặp hay gộp lần lượt đều cho cùng kết quả."],
+        ["P<sub>lẻ</sub>: thay cổng XOR cuối bằng XNOR ⇒ XNOR(0, 0) = 1.", "XNOR là đảo của XOR, và P<sub>lẻ</sub> là đảo của P<sub>chẵn</sub>."],
+      ],
+      result: "P<sub>chẵn</sub> = 0 (khung 0011 0); P<sub>lẻ</sub> = 1 (khung 0011 1).",
+      check: "0011 có hai bit 1 (chẵn). Khung 00110 có 2 bit 1 (chẵn ✔); khung 00111 có 3 bit 1 (lẻ ✔).",
+      mistake: "Nhầm XOR với OR: 1 OR 1 = 1 nhưng 1 ⊕ 1 = 0. Nếu dùng OR thì ra P = 1 cho dữ liệu 0011, khung 00111 có 3 bit 1 (lẻ) là sai với parity chẵn.",
+    }),
+  );
+
   // ===== 3. Máy phát =====
   container.appendChild(
     section(
@@ -93,9 +122,9 @@ function render(container) {
       el("div", { class: "card card-soft-lavender", style: { padding: "14px", marginTop: "10px" } }, [
         el("h3", { text: "Ví dụ từng bước: dữ liệu 1011", style: { marginTop: 0 } }),
         el("ol", { style: { lineHeight: "1.9", margin: 0 } }, [
-          el("li", { html: "Cổng XOR thứ nhất: D₃ ⊕ D₂ = 1 ⊕ 0 = 1." }),
-          el("li", { html: "Cổng XOR thứ hai: D₁ ⊕ D₀ = 1 ⊕ 1 = 0." }),
-          el("li", { html: "Cổng XOR thứ ba: P = 1 ⊕ 0 = <strong>1</strong>." }),
+          el("li", { html: "Cổng XOR thứ nhất: D₃ ⊕ D₂ = 1 ⊕ 0 = 1. <span class='small text-3'>(Hai bit khác nhau nên XOR bằng 1.)</span>" }),
+          el("li", { html: "Cổng XOR thứ hai: D₁ ⊕ D₀ = 1 ⊕ 1 = 0. <span class='small text-3'>(Hai bit giống nhau nên XOR bằng 0.)</span>" }),
+          el("li", { html: "Cổng XOR thứ ba: P = 1 ⊕ 0 = <strong>1</strong>. <span class='small text-3'>(Gộp kết quả hai cặp, vì XOR có tính kết hợp.)</span>" }),
           el("li", { html: "Kiểm tra bằng cách đếm: 1011 có ba bit 1 (lẻ) ⇒ cần P = 1 để tổng thành 4 (chẵn). ✔ Máy tính gửi đi <span class='mono'>1011 1</span>." }),
         ]),
         el("p", { class: "small text-2", style: { marginBottom: 0 }, html: "<strong>Tự thử:</strong> tính P cho dữ liệu 0110 trước, rồi kiểm tra trên mô phỏng." }),
@@ -105,6 +134,35 @@ function render(container) {
         el("span", { html: "máy tính thường gửi ký tự ASCII 7 bit + 1 bit parity = 8 bit (1 byte). Mạch tạo parity chỉ cần thêm cổng XOR: n bit dữ liệu cần <strong>n − 1</strong> cổng XOR 2 ngõ vào (7 bit ⇒ 6 cổng). Ví dụ chữ <span class='mono'>'C' = 1000011</span> có ba bit 1 ⇒ P<sub>chẵn</sub> = 1." }),
       ]),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 3: Mạch 3 cổng XOR với dữ liệu 1000", {
+      given: "Dữ liệu D₃D₂D₁D₀ = 1000. Cho biết ngõ ra của từng cổng XOR trong mạch 3 cổng và bit P.",
+      steps: [
+        ["Cổng XOR thứ nhất: D₃ ⊕ D₂ = 1 ⊕ 0 = 1.", "Hai bit khác nhau ⇒ XOR bằng 1."],
+        ["Cổng XOR thứ hai: D₁ ⊕ D₀ = 0 ⊕ 0 = 0.", "Hai bit giống nhau ⇒ XOR bằng 0."],
+        ["Cổng XOR thứ ba: P = 1 ⊕ 0 = 1.", "Hai bit khác nhau ⇒ XOR bằng 1."],
+      ],
+      result: "P = 1, khung gửi đi <span class='mono'>1000 1</span>.",
+      check: "1000 có 1 bit 1 (lẻ) nên cần thêm bit 1: P = 1, khung có 2 bit 1 (chẵn ✔). Đối chiếu hàng 1000 của bảng chân trị: P = 1 ✔.",
+      mistake: "Cho rằng chỉ có một bit 1 thì “gần như không có gì” nên P = 0. Điều quyết định là số bit 1 chẵn hay lẻ: một bit 1 là lẻ nên P phải bằng 1.",
+    }),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 4: Mở rộng cho ký tự ASCII 7 bit", {
+      given: "Ký tự <span class='mono'>'A'</span> có mã ASCII 7 bit là 1000001 (D₆ là bit cao nhất, D₀ là bit thấp nhất). Tìm P<sub>chẵn</sub> và số cổng XOR cần dùng.",
+      steps: [
+        ["Ghép cặp: D₆ ⊕ D₅ = 1 ⊕ 0 = 1; D₄ ⊕ D₃ = 0 ⊕ 0 = 0; D₂ ⊕ D₁ = 0 ⊕ 0 = 0; D₀ = 1 đi tiếp.", "7 bit là số lẻ nên còn dư một bit chưa có cặp, ta đưa thẳng nó xuống tầng sau."],
+        ["Tầng hai: 1 ⊕ 0 = 1 và 0 ⊕ 1 = 1.", "Mỗi cổng XOR gộp hai tín hiệu thành một."],
+        ["Tầng ba: 1 ⊕ 1 = 0 ⇒ P<sub>chẵn</sub> = 0.", "Gộp nốt hai tín hiệu cuối cùng thành P."],
+        ["Đếm cổng: tầng một 3 cổng, tầng hai 2 cổng, tầng ba 1 cổng ⇒ 6 cổng.", "Mỗi cổng giảm số tín hiệu đi 1; từ 7 tín hiệu về 1 tín hiệu cần 7 − 1 = 6 cổng."],
+      ],
+      result: "P<sub>chẵn</sub> = 0, khung 8 bit gửi đi: <span class='mono'>1000001 0</span>; dùng 6 cổng XOR.",
+      check: "1000001 có hai bit 1 (chẵn) nên P = 0 ✔. Với 'C' = 1000011 (ba bit 1) thì P = 1, khác với 'A'.",
+      mistake: "Đếm 7 cổng XOR vì có 7 bit. Số cổng là n − 1 = 6, không phải n.",
+    }),
   );
 
   // ===== 4. Máy thu =====
@@ -146,6 +204,34 @@ function render(container) {
         el("span", { html: "khi <strong>hai</strong> bit cùng bị lật, số bit 1 vẫn chẵn ⇒ E = 0 ⇒ máy thu <em>tưởng</em> dữ liệu đúng. Parity chỉ phát hiện được số bit lỗi <strong>lẻ</strong> (1, 3, 5…)." }),
       ]),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 5: Máy thu phát hiện lỗi 1 bit", {
+      given: "Máy phát có dữ liệu 0101, P chẵn = 0, gửi khung <span class='mono'>01010</span>. Trên đường truyền, D₂ bị lật nên máy thu nhận <span class='mono'>00010</span> (D₃D₂D₁D₀P). Máy thu cho kết luận gì?",
+      steps: [
+        ["Cách 1 — tạo lại P′ từ 4 bit dữ liệu nhận được 0001: P′ = 0 ⊕ 0 ⊕ 0 ⊕ 1 = 1.", "Máy thu dùng đúng mạch của máy phát, nên P′ là bit parity mà dữ liệu <em>nhận được</em> đáng lẽ phải có."],
+        ["So sánh với P nhận được = 0: E = P′ ⊕ P = 1 ⊕ 0 = 1.", "XOR của hai bit bằng 1 khi chúng khác nhau, tức là P′ và P không khớp."],
+        ["Cách 2 — XOR cả 5 bit: 0 ⊕ 0 ⊕ 0 ⊕ 1 ⊕ 0 = 1.", "Cách 2 chính là cách 1 viết gọn: P′ ⊕ P = (D₃ ⊕ D₂ ⊕ D₁ ⊕ D₀) ⊕ P."],
+      ],
+      result: "E = 1 ⇒ máy thu phát hiện lỗi và yêu cầu gửi lại.",
+      check: "Khung 00010 có đúng 1 bit 1 (lẻ) ⇒ vi phạm parity chẵn ⇒ có lỗi ✔. Hai cách cho cùng E = 1.",
+      mistake: "Chỉ đếm 4 bit dữ liệu 0001 (1 bit 1) mà không xét P: máy thu không có gì để so sánh nên không kết luận được.",
+    }),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 6: Lỗi 2 bit lọt qua máy thu", {
+      given: "Vẫn khung gửi <span class='mono'>01010</span> (dữ liệu 0101). Lần này D₃ và P cùng bị lật nên máy thu nhận <span class='mono'>11011</span>. Máy thu báo gì? Dữ liệu nhận được có đúng không?",
+      steps: [
+        ["Tạo lại P′ từ 4 bit dữ liệu nhận được 1101: P′ = 1 ⊕ 1 ⊕ 0 ⊕ 1 = 1.", "Dùng cùng mạch XOR như ở máy phát."],
+        ["Bit P nhận được là 1 (đã bị lật từ 0). E = P′ ⊕ P = 1 ⊕ 1 = 0.", "P′ và P giống nhau nên XOR bằng 0."],
+        ["Kết luận của máy thu: E = 0 ⇒ không phát hiện lỗi.", "Máy thu chỉ biết số bit 1 của khung nhận được; khung 11011 có 4 bit 1 (chẵn) nên trông hợp lệ."],
+      ],
+      result: "E = 0, máy thu nhận dữ liệu 1101, nhưng dữ liệu gửi đi là 0101: <strong>lỗi đã lọt qua</strong>.",
+      check: "Lật 2 bit làm số bit 1 đổi lượng chẵn: 2 bit 1 ban đầu (01010) thành 4 bit 1 (11011), vẫn chẵn. So sánh khung gửi và khung nhận (khác nhau ở 2 vị trí) xác nhận có lỗi thật.",
+      mistake: "Kết luận “E = 0 nên dữ liệu chắc chắn đúng”. E = 0 chỉ có nghĩa là không phát hiện lỗi.",
+    }),
   );
 
   // ===== 5. Mô phỏng toàn hệ thống =====
@@ -619,6 +705,25 @@ function exercise(title, question, hints, answer) {
     el("details", { style: { marginTop: "8px" } }, [
       el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2, fontWeight: "600" }, text: "Đáp án" }),
       el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: answer }),
+    ]),
+  ]);
+}
+
+// Worked-example card: given -> steps (action + why) -> result/check hidden in <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }

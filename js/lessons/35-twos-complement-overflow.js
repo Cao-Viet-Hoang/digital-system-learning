@@ -100,6 +100,30 @@ function render(container) {
         el("strong", { text: "Ghi nhớ: " }),
         el("span", { html: "nếu kết quả thật nằm trong phạm vi của n bit thì n bit tổng (sau khi bỏ số nhớ cuối) <strong>đúng</strong>, bất kể hai số hạng dương hay âm." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: (−3) + 5 với số bù 2 4 bit", {
+        given: "Tính <span class='mono'>(−3) + 5</span> bằng mạch cộng 4 bit, theo Quy tắc 1.",
+        steps: [
+          ["Viết mã bù 2 4 bit: −3 = <span class='mono'>1101</span> (−8 + 4 + 1), +5 = <span class='mono'>0101</span>.", "Mạch chỉ nhận dãy bit, nên trước hết phải đổi cả hai số sang bù 2 cùng số bit (bài trước)."],
+          ["Cộng từng cột từ bit 0: bit 0: 1 + 1 = 10 ⇒ ghi 0, C₀ = 1; bit 1: 0 + 0 + 1 = 1 ⇒ ghi 1, C₁ = 0; bit 2: 1 + 1 + 0 = 10 ⇒ ghi 0, C₂ = 1; bit 3: 1 + 0 + 1 = 10 ⇒ ghi 0, C₃ = 1.", "Quy tắc 1: cộng y như số không dấu, dùng đúng bảng cộng một cột đã học."],
+          ["Kết quả có 5 chữ số <span class='mono'>1 0010</span>. Bỏ số nhớ ra khỏi bit dấu (C₃ = 1), còn 4 bit <span class='mono'>0010</span>.", "Mạch chỉ có 4 bit kết quả; số nhớ cuối là phần 2<sup>4</sup> = 16 thừa ra."],
+          ["Đọc theo bù 2: bit dấu = 0 nên là số dương, <span class='mono'>0010</span> = +2.", "Bit dấu 0 nghĩa là đọc như nhị phân bình thường."],
+        ],
+        result: "(−3) + 5 = <span class='mono'>0010</span> = <strong>+2</strong>.",
+        check: "Thập phân: −3 + 5 = 2 ✔. Cách nhìn “2<sup>n</sup> − x”: 1101 đọc không dấu là 13 = 16 − 3, và 13 + 5 = 18 = 16 + 2; bỏ phần 16 còn 2 ✔.",
+        mistake: "Giữ cả số nhớ cuối và đọc <span class='mono'>1 0010</span> = 18 là sai: bit thứ 5 không tồn tại trong mạch 4 bit.",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: hai số âm (−1) + (−2)", {
+        given: "Tính <span class='mono'>(−1) + (−2)</span> với số bù 2 4 bit. Kết quả lần này phải là số âm.",
+        steps: [
+          ["Mã bù 2: −1 = <span class='mono'>1111</span>, −2 = <span class='mono'>1110</span>.", "Đổi sang bù 2 4 bit như bài trước (−1 = −8 + 4 + 2 + 1, −2 = −8 + 4 + 2)."],
+          ["Cộng từng cột: bit 0: 1 + 0 = 1 ⇒ ghi 1, C₀ = 0; bit 1: 1 + 1 = 10 ⇒ ghi 0, C₁ = 1; bit 2: 1 + 1 + 1 = 11 ⇒ ghi 1, C₂ = 1; bit 3: 1 + 1 + 1 = 11 ⇒ ghi 1, C₃ = 1.", "Vẫn là cộng không dấu (Quy tắc 1); cột có ba bit 1 thì ghi 1 nhớ 1."],
+          ["Kết quả <span class='mono'>1 1101</span>; bỏ C₃ = 1, còn <span class='mono'>1101</span>.", "Bỏ số nhớ ra khỏi bit dấu, giữ đúng 4 bit."],
+          ["Bit dấu = 1 nên là số âm: <span class='mono'>1101</span> = −8 + 4 + 1 = −3.", "Bit dấu có trọng số −8 trong số 4 bit."],
+        ],
+        result: "(−1) + (−2) = <span class='mono'>1101</span> = <strong>−3</strong>.",
+        check: "Thập phân: −1 + (−2) = −3 ✔. Đọc không dấu: 15 + 14 = 29 = 16 + 13, và 13 = 16 − 3 chính là mã của −3 ✔.",
+        mistake: "Thấy số nhớ cuối bằng 1 rồi kết luận “tràn” là sai: số nhớ cuối luôn bị bỏ, còn tràn hay không là chuyện của mục tiếp theo.",
+      }),
 
       // --- 3b: tràn số ---
       el("h3", { text: "Tràn số có dấu là gì?" }),
@@ -109,6 +133,18 @@ function render(container) {
       p(
         "V là một <strong>cờ</strong> (flag): tín hiệu 1 bit cho biết một tính chất của kết quả vừa tính. V = 1 nghĩa là “kết quả có dấu đang sai vì tràn”, V = 0 nghĩa là “kết quả có dấu đáng tin”. (Giáo trình viết cờ này là OV.)",
       ),
+      exampleCard("Ví dụ minh hoạ 3: sát biên phạm vi, 6 + 1 và 6 + 2 (4 bit)", {
+        given: "Với số bù 2 4 bit, phép nào bị tràn: <span class='mono'>6 + 1</span> hay <span class='mono'>6 + 2</span>? Dùng đúng định nghĩa (so kết quả thật với phạm vi).",
+        steps: [
+          ["Phạm vi 4 bit: −2<sup>3</sup> … 2<sup>3</sup> − 1 = −8 … +7.", "Công thức phạm vi n bit với n = 4."],
+          ["Kết quả thật: 6 + 1 = 7 nằm trong phạm vi; 6 + 2 = 8 lớn hơn +7, nằm ngoài.", "Định nghĩa: tràn khi kết quả thật nằm ngoài phạm vi."],
+          ["Cộng bit để xem máy ra gì: <span class='mono'>0110 + 0001 = 0111</span>; <span class='mono'>0110 + 0010 = 1000</span>.", "Quy tắc 1: cộng như số không dấu (cả hai phép đều không có số nhớ cuối)."],
+          ["Đọc theo bù 2: <span class='mono'>0111</span> = +7; <span class='mono'>1000</span> = −8.", "Bit dấu 1 có trọng số −8."],
+        ],
+        result: "6 + 1 = +7: <strong>không tràn</strong> (V = 0). 6 + 2 đọc ra −8: <strong>tràn</strong> (V = 1).",
+        check: "Kết quả máy khớp với kết quả thật ở phép đầu (7 = 7), lệch ở phép sau (−8 ≠ 8). Lệch đúng 16 = 2<sup>4</sup>: kết quả bị quấn đúng một vòng.",
+        mistake: "Nghĩ rằng +7 “chạm biên” nên đã tràn là sai: +7 vẫn thuộc phạm vi. Tràn chỉ khi vượt <em>qua</em> biên.",
+      }),
 
       // --- 3c: quy tắc dấu ---
       el("h3", { text: "Cách 1 phát hiện tràn: nhìn dấu" }),
@@ -124,6 +160,19 @@ function render(container) {
       p(
         "<em>Quy tắc:</em> chỉ tràn khi <strong>hai số hạng cùng dấu</strong> mà <strong>kết quả khác dấu</strong>. Trực giác: cộng hai số cùng phía thì tổng đi <em>xa hơn</em> về phía đó; nếu đi quá xa sẽ vượt biên và quấn sang phía bên kia. Cộng hai số khác phía thì tổng nằm giữa chúng nên luôn an toàn.",
       ),
+      exampleCard("Ví dụ minh hoạ 4: dùng quy tắc dấu cho hai phép cộng 4 bit", {
+        given: "Không đổi kết quả ra thập phân, chỉ nhìn dấu, cho biết phép nào tràn: (a) <span class='mono'>1100 + 1011</span>; (b) <span class='mono'>0011 + 1001</span>.",
+        steps: [
+          ["(a) Bit dấu hai số hạng: 1 và 1 ⇒ âm + âm.", "Dấu là bit ngoài cùng bên trái."],
+          ["(a) Cộng: <span class='mono'>1100 + 1011 = 1 0111</span>, bỏ số nhớ cuối còn <span class='mono'>0111</span>. Bit dấu kết quả = 0 ⇒ dương.", "Quy tắc 1 (cộng không dấu, bỏ số nhớ cuối)."],
+          ["(a) Cùng âm mà kết quả dương ⇒ <strong>tràn</strong>.", "Hàng “âm + âm” của bảng quy tắc dấu."],
+          ["(b) Bit dấu hai số hạng: 0 và 1 ⇒ khác dấu ⇒ <strong>không tràn</strong>, chưa cần cộng.", "Hàng “dương + âm” của bảng: không bao giờ tràn."],
+          ["(b) Cộng để lấy kết quả: <span class='mono'>0011 + 1001 = 1100</span> (không có số nhớ cuối).", "Quy tắc 1."],
+        ],
+        result: "(a) tràn; (b) không tràn, kết quả <span class='mono'>1100</span>.",
+        check: "Đổi ra thập phân: (a) −4 + (−5) = −9 &lt; −8, nằm ngoài phạm vi, và máy đọc ra <span class='mono'>0111</span> = +7 (sai) ✔. (b) 3 + (−7) = −4, và <span class='mono'>1100</span> = −8 + 4 = −4 ✔.",
+        mistake: "Thấy kết quả (b) là số âm rồi nói “tràn” là sai: một số dương cộng một số âm lớn hơn thì kết quả âm là đúng.",
+      }),
 
       // --- 3d: công thức V ---
       el("h3", { text: "Cách 2 phát hiện tràn: nhìn số nhớ trong mạch" }),
@@ -150,6 +199,30 @@ function render(container) {
         { fontSize: "13px" },
       ),
       p("Ba hàng này trùng khít với quy tắc dấu ở trên. Như vậy cổng XOR làm đúng việc “so dấu” mà không cần so sánh gì cả."),
+      exampleCard("Ví dụ minh hoạ 5: tính V từ số nhớ, 0111 + 0011 (4 bit)", {
+        given: "Mạch cộng 4 bit nhận <span class='mono'>0111 + 0011</span>. Hãy ghi lại C₀ … C₃ rồi tính V = C₃ " + XOR + " C₂.",
+        steps: [
+          ["Bit 0: 1 + 1 + 0 = 10 ⇒ ghi 0, C₀ = 1.", "Cột đầu tiên không có số nhớ vào."],
+          ["Bit 1: 1 + 1 + 1 = 11 ⇒ ghi 1, C₁ = 1.", "Cộng cả số nhớ C₀ từ cột bên phải."],
+          ["Bit 2: 1 + 0 + 1 = 10 ⇒ ghi 0, C₂ = 1. Đây là số nhớ <em>đi vào</em> bit dấu.", "Với n = 4, C<sub>n−2</sub> = C₂."],
+          ["Bit 3 (bit dấu): 0 + 0 + 1 = 1 ⇒ ghi 1, C₃ = 0. Đây là số nhớ <em>ra khỏi</em> bit dấu.", "Với n = 4, C<sub>n−1</sub> = C₃."],
+          ["V = C₃ " + XOR + " C₂ = 0 " + XOR + " 1 = <strong>1</strong>.", "XOR cho 1 khi hai bit khác nhau."],
+        ],
+        result: "Tổng 4 bit <span class='mono'>1010</span>, C₃C₂C₁C₀ = <span class='mono'>0111</span>, <strong>V = 1: tràn</strong>.",
+        check: "Thập phân: 7 + 3 = 10 &gt; +7, nằm ngoài phạm vi ✔. Máy đọc <span class='mono'>1010</span> = −8 + 2 = −6. Quy tắc dấu: dương + dương ra âm ⇒ tràn, khớp với V ✔. Đây là hàng “0 và 0” của bảng trên: bit dấu kết quả bằng C₂ = 1.",
+        mistake: "Lấy V = C₃ = 0 (chỉ nhìn số nhớ cuối) sẽ kết luận “không tràn”, sai. Phải so cả số nhớ vào bit dấu.",
+      }),
+      exampleCard("Ví dụ minh hoạ 6: nhánh âm + âm, 1100 + 1011 (4 bit)", {
+        given: "Tính V = C₃ " + XOR + " C₂ cho phép <span class='mono'>1100 + 1011</span> (phép (a) ở Ví dụ minh hoạ 4) và so với kết luận của quy tắc dấu.",
+        steps: [
+          ["Bit 0: 0 + 1 = 1 ⇒ C₀ = 0. Bit 1: 0 + 1 + 0 = 1 ⇒ C₁ = 0. Bit 2: 1 + 0 + 0 = 1 ⇒ C₂ = 0.", "Cộng từng cột như mạch cộng nhiều bit; không cột nào đủ hai bit 1."],
+          ["Bit 3 (bit dấu): 1 + 1 + 0 = 10 ⇒ ghi 0, C₃ = 1.", "Hai bit dấu đều 1 nên cột này luôn nhớ ra (hàng “1 và 1” của bảng trên)."],
+          ["V = C₃ " + XOR + " C₂ = 1 " + XOR + " 0 = <strong>1</strong>.", "Số nhớ vào và ra bit dấu khác nhau."],
+        ],
+        result: "C₃C₂C₁C₀ = <span class='mono'>1000</span>, tổng 4 bit <span class='mono'>0111</span>, <strong>V = 1: tràn</strong>.",
+        check: "Trùng với Ví dụ minh hoạ 4 (a): âm + âm ra dương ⇒ tràn; −4 + (−5) = −9 &lt; −8 ✔. Đối chiếu một phép âm + âm <em>không</em> tràn: ở Ví dụ minh hoạ 2, (−1) + (−2) có C₃ = 1, C₂ = 1 ⇒ V = 0 ✔.",
+        mistake: "Thấy C₃ = 1 ở cả Ví dụ minh hoạ 2 và 6 rồi nghĩ cả hai đều tràn là sai: chỉ ở Ví dụ minh hoạ 6 thì C₂ khác C₃.",
+      }),
 
       // --- 3e: C và V ---
       el("h3", { text: "Cờ nhớ C và cờ tràn V: hai cờ cho hai cách đọc" }),
@@ -161,6 +234,18 @@ function render(container) {
         el("strong", { text: "Điều cần nhớ: " }),
         el("span", { html: "với số <strong>có dấu</strong>, chỉ nhìn <strong>V</strong>. C = 1 <em>không</em> có nghĩa là tràn (hàng 3: −2 + 5 có C = 1 nhưng kết quả 3 hoàn toàn đúng). Với số <strong>không dấu</strong>, chỉ nhìn <strong>C</strong>." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 7: một phép cộng bit, hai cách đọc", {
+        given: "Mạch cộng 4 bit nhận <span class='mono'>1010 + 0111</span>. Tính C và V, rồi cho biết kết quả đúng hay sai nếu (a) đây là số không dấu, (b) đây là số bù 2.",
+        steps: [
+          ["Cộng từng cột: bit 0: 0 + 1 = 1, C₀ = 0; bit 1: 1 + 1 = 10, C₁ = 1; bit 2: 0 + 1 + 1 = 10, C₂ = 1; bit 3: 1 + 0 + 1 = 10, C₃ = 1. Tổng 4 bit <span class='mono'>0001</span>.", "Mạch cộng không biết cách đọc, nên phép cộng bit chỉ làm một lần."],
+          ["C = C₃ = 1. V = C₃ " + XOR + " C₂ = 1 " + XOR + " 1 = 0.", "Định nghĩa cờ nhớ C và công thức V."],
+          ["(a) Không dấu: 1010 = 10, 0111 = 7. C = 1 ⇒ tràn không dấu: 4 bit <span class='mono'>0001</span> = 1 là sai.", "Với số không dấu chỉ nhìn C."],
+          ["(b) Bù 2: 1010 = −8 + 2 = −6, 0111 = +7. V = 0 ⇒ kết quả <span class='mono'>0001</span> = +1 đáng tin.", "Với số có dấu chỉ nhìn V."],
+        ],
+        result: "C = 1, V = 0. Không dấu: <strong>sai</strong> (tràn). Có dấu: <strong>đúng</strong>, bằng +1.",
+        check: "Thập phân: 10 + 7 = 17 &gt; 15 nên 4 bit không đủ (17 = 16 + 1, đúng phần 16 bị đẩy ra C) ✔. −6 + 7 = 1 ✔. Quy tắc dấu: âm + dương không bao giờ tràn, khớp V = 0 ✔.",
+        mistake: "Kết luận “C = 1 nên kết quả có dấu sai” là nhầm cờ: C chỉ báo cho cách đọc không dấu.",
+      }),
       el("div", { class: "card card-soft-mint", style: { padding: "10px 12px", marginTop: "8px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "cộng bù 2 = cộng không dấu rồi bỏ số nhớ cuối; tràn khi hai số cùng dấu mà kết quả khác dấu; mạch phát hiện bằng V = " + Cn1 + " " + XOR + " " + Cn2 + "." }),
@@ -203,6 +288,18 @@ function render(container) {
           el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: caseSummary(70, 70, 8) }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 8: sửa tràn khi hai số đều âm (mở rộng dấu 4 → 5 bit)", {
+        given: "Ở Ví dụ minh hoạ 4 và 6, phép <span class='mono'>1100 + 1011</span> (−4 + (−5)) bị tràn trong 4 bit. Hãy mở rộng dấu lên 5 bit rồi cộng lại.",
+        steps: [
+          ["Mở rộng dấu: <span class='mono'>1100 → 11100</span>, <span class='mono'>1011 → 11011</span>.", "Số âm thì chép bit dấu 1 sang trái; giá trị không đổi (11100 = −16 + 8 + 4 = −4; 11011 = −16 + 8 + 2 + 1 = −5)."],
+          ["Cộng 5 bit: bit 0–2 giống hệt lúc trước (C₀ = C₁ = C₂ = 0); bit 3: 1 + 1 + 0 = 10 ⇒ ghi 0, C₃ = 1; bit 4: 1 + 1 + 1 = 11 ⇒ ghi 1, C₄ = 1.", "Quy tắc 1, cộng như số không dấu; bây giờ bit dấu là bit 4."],
+          ["Kết quả <span class='mono'>1 10111</span>; bỏ số nhớ cuối C₄, còn <span class='mono'>10111</span>.", "Mạch 5 bit giữ đúng 5 bit kết quả."],
+          ["V = C₄ " + XOR + " C₃ = 1 " + XOR + " 1 = 0.", "Với n = 5: V = C<sub>n−1</sub> " + XOR + " C<sub>n−2</sub> = C₄ " + XOR + " C₃."],
+        ],
+        result: "<span class='mono'>10111</span> = −16 + 4 + 2 + 1 = <strong>−9</strong>, V = 0: hết tràn.",
+        check: "−4 + (−5) = −9, nằm trong phạm vi 5 bit −16 … +15 ✔. Quy tắc dấu: âm + âm ra âm (bit dấu 1) ⇒ không tràn, khớp V = 0 ✔.",
+        mistake: "Thêm bit 0 cho số âm (<span class='mono'>01100</span>, <span class='mono'>01011</span>) là sai: hai mã này là +12 và +11, không còn là −4 và −5.",
+      }),
 
       el("h3", { text: "Sáu trường hợp cần nhận biết", style: { marginTop: "18px" } }),
       p("Hai số hạng có thể là dương hay âm, kết quả có thể đúng hay tràn: có sáu tình huống tiêu biểu. Chọn từng tình huống. <strong>Trước khi bấm “Bước tiếp”</strong>, hãy dùng quy tắc dấu để đoán xem phép cộng có tràn không."),
@@ -385,6 +482,25 @@ function tbl(headers, rows, opts = {}) {
     el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: opts.fontSize || "14px" } }, [
       el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { html: h })))]),
       el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", { html: String(c) }))))),
+    ]),
+  ]);
+}
+
+// Worked-example card: Đề -> steps (each with a reason) -> hidden result / check / common mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }

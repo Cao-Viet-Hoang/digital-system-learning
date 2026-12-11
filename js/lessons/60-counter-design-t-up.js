@@ -64,6 +64,18 @@ function render(container) {
     section(
       "Khái niệm cốt lõi: quy trình 6 bước",
       recallBox(),
+      exampleCard("Ví dụ minh hoạ 1: đọc T từ bảng kích thích cho từng bit", {
+        given: "Một mạch đếm lên 3 bit đang ở trạng thái Q2Q1Q0 = 101 (5) và phải chuyển sang 110 (6) ở xung CK kế tiếp. Tìm T2, T1, T0.",
+        steps: [
+          ["Viết hai trạng thái thẳng hàng theo từng bit: Qₙ = 1 0 1 và Qₙ₊₁ = 1 1 0.", "Mỗi bit có một FF T riêng, nên ta xét từng bit một, độc lập với nhau."],
+          ["Q2: 1 → 1, không đổi nên T2 = 1 ⊕ 1 = <strong>0</strong>.", "Dòng (Qₙ = 1, Qₙ₊₁ = 1) của bảng kích thích là “giữ”, T = 0."],
+          ["Q1: 0 → 1, có đổi nên T1 = 0 ⊕ 1 = <strong>1</strong>.", "Dòng (0, 1) là “đổi”, T = 1."],
+          ["Q0: 1 → 0, có đổi nên T0 = 1 ⊕ 0 = <strong>1</strong>.", "Dòng (1, 0) cũng là “đổi”: FF T chỉ quan tâm đổi hay không, không quan tâm hướng đổi."],
+        ],
+        result: "T2T1T0 = <strong>011</strong>.",
+        check: "Đã thử cả 8 trạng thái của mạch đếm lên 3 bit (cột T lấy từ bảng kích thích, so với Qₙ ⊕ Qₙ₊₁): hàng 101 → 110 cho T2T1T0 = 011. Kiểm ngược: lật Q1 và Q0 của 101 (tức 101 ⊕ 011) ra 110, đúng trạng thái kế.",
+        mistake: "Ghi T2T1T0 = 110 (chép luôn trạng thái kế) là nhầm cột Qₙ₊₁ với cột T. Hai cột này chỉ trùng nhau khi Qₙ = 000.",
+      }),
       el("h3", { text: "Điểm mới: bảng trạng thái của mạch đếm" }),
       p("<strong>Bảng trạng thái của mạch đếm</strong> (state table) liệt kê <em>mọi</em> trạng thái hiện tại của mạch, kèm trạng thái kế mà mạch phải chuyển sang ở xung CK tiếp theo. Mỗi hàng là một cặp “từ đâu → đến đâu”."),
       p("Ta thêm vào bên phải bảng các <strong>cột ngõ vào FF</strong> (ở bài này là T2, T1, T0): giá trị mỗi ngõ vào phải bằng bao nhiêu <em>trong hàng đó</em> để FF chuyển đúng như bảng yêu cầu. Mỗi cột T là một hàm logic của các biến Q hiện tại. Đã là hàm logic thì ta đặt lên bìa Karnaugh, rút gọn, và được <strong>phương trình ngõ vào FF</strong> (input equation): công thức cho biết cổng nào nối vào chân T."),
@@ -73,6 +85,24 @@ function render(container) {
         el("strong", { text: "Vì sao phải theo đúng thứ tự? " }),
         el("span", { html: "Mỗi bước dùng kết quả của bước trước làm nguyên liệu. Nhảy thẳng đến bìa Karnaugh khi chưa có cột T thì không có gì để đặt lên bìa." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: chạy trọn 6 bước cho mạch đếm lên 2 bit", {
+        given: "Thiết kế mạch đếm lên 2 bit dùng FF T: 0 → 1 → 2 → 3 → rồi về 0.",
+        steps: [
+          ["Bước 1: có 4 trạng thái, 2² = 4 nên n = 2: FF1 (bit cao), FF0 (bit thấp), CK chung.", "n nhỏ nhất để 2ⁿ ≥ 4 là 2, và 4 = 2² nên không có trạng thái thừa."],
+          ["Bước 2: trình tự 00 → 01 → 10 → 11 → 00.", "Đây là đúng thứ tự đếm đề yêu cầu; hàng cuối quay về hàng đầu."],
+          ["Bước 3–4: lập bảng và điền T = Qₙ ⊕ Qₙ₊₁ cho từng bit (bảng ngay dưới).", "Mỗi bit chỉ hỏi “có đổi không?”, như ở Ví dụ minh hoạ 1."],
+          ["Bước 5: bìa K 2 biến (hàng Q1, cột Q0). T0 = 1 ở cả 4 ô ⇒ T0 = 1. T1 = 1 ở ô 1 và 3, tức Q0 = 1 ⇒ T1 = Q0.", "Gom cả 4 ô thì hai biến đều biến mất; gom 2 ô cùng Q0 = 1 thì Q1 biến mất vì trong nhóm nó nhận cả 0 lẫn 1."],
+          ["Bước 6: mô phỏng từ 00 với T1 = Q0, T0 = 1 (kết quả ngay dưới bìa K).", "Ở mỗi trạng thái, tính T từ phương trình rồi lật các FF có T = 1."],
+        ],
+        extra: [
+          stateTableEl(2, 1),
+          el("div", { class: "grid grid-2", style: { gap: "10px", margin: "8px 0" } }, ["T1", "T0"].map((nm) => tKmap(eqsOf(2), nm, 2, 46))),
+          simulateStrip(2, eqsOf(2)),
+        ],
+        result: "<strong>T1 = Q0, T0 = 1</strong>. Chuỗi mô phỏng: 00 → 01 → 10 → 11 → 00.",
+        check: "Đã mô phỏng cả 4 trạng thái: chuỗi ra đúng 0, 1, 2, 3 rồi về 0. Bảng, bìa K và chuỗi ở trên được sinh tự động từ cùng một quy trình thiết kế, không gõ tay.",
+        mistake: "Coi 11 là trạng thái cuối nên không cho nó quay về 00 (điền hàng 11 → 11, T1T0 = 00) thì mạch đứng yên ở 11. Bảng của mạch đếm vòng luôn cần hàng cuối trỏ về hàng đầu.",
+      }),
       p("<strong>Tóm ý:</strong> thiết kế = bảng trạng thái, rồi cột T (dùng bảng kích thích), rồi bìa K, rồi phương trình, rồi vẽ mạch và kiểm tra."),
     ),
   );
@@ -165,6 +195,24 @@ function tKmap(eqs, name, n, cellSize = 46) {
   return kmapView({ vars: qNames(n), cells: e.cells, groups: e.groups, title: `Bìa K của ${name}`, cellSize });
 }
 
+// Worked-example card: given, numbered steps (each with the reason it is valid), optional extra visuals,
+// then the answer (result / check / common mistake) hidden in <details> so learners predict first.
+function exampleCard(title, { given, steps, extra = [], result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+      el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }))),
+    ...extra,
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function stepCard(title, kids, extra = {}) {
   return el("div", { class: "card card-soft-lavender", style: { padding: "14px", marginTop: "10px", ...extra } }, [
     el("h3", { text: title, style: { marginTop: 0 } }), ...kids,
@@ -210,8 +258,8 @@ function renderExamples(container) {
     ]),
     el("p", { html: "<strong>Bước 6 – Vẽ mạch và kiểm tra.</strong> Nối T0 vào mức 1, T1 vào Q0, T2 vào ngõ ra của cổng AND(Q1, Q0). Rồi mô phỏng lại: bắt đầu từ 000, tính T từ Q hiện tại, lật các FF có T = 1." }),
     simulateStrip(3, e3),
-    selfTry("làm lại toàn bộ quy trình cho mạch đếm lên <strong>2 bit</strong>. Dự đoán T1 và T0 trước.",
-      "Bảng: 00 → 01 (T1T0 = 01), 01 → 10 (T1T0 = 11), 10 → 11 (T1T0 = 01), 11 → 00 (T1T0 = 11). Bìa K 2 biến: T1 = 1 ở các ô 1 và 3 (Q0 = 1) ⇒ <strong>T1 = Q0</strong>; T0 = 1 ở cả 4 ô ⇒ <strong>T0 = 1</strong>."),
+    selfTry("điền T2T1T0 cho hàng 001 → 010 và hàng 111 → 000 rồi so với bảng. Dự đoán trước hàng nào có nhiều FF lật hơn.",
+      "001 ⊕ 010 = <strong>011</strong> (Q1 và Q0 đổi, Q2 giữ). 111 ⊕ 000 = <strong>111</strong> (cả ba bit đổi). Hàng 111 → 000 có nhiều FF lật nhất."),
   ];
 
   // Ví dụ 2: 4 bit
@@ -234,8 +282,21 @@ function renderExamples(container) {
       el("strong", { text: "Vì sao quy luật lại như vậy? " }),
       el("span", { html: "Đếm lên nghĩa là cộng thêm 1. Khi cộng 1 vào số nhị phân, bit thấp nhất luôn đổi; một bit chỉ đổi nếu có <em>nhớ</em> truyền lên từ mọi bit thấp hơn, tức là các bit đó đều là 1 (1 + 1 = 10, nhớ 1). Ví dụ 0111 + 1 = 1000: ba bit thấp đều là 1 nên nhớ truyền lên tận bit 3." }),
     ]),
-    selfTry("điền cột T3T2T1T0 cho hàng 0111, 1011 và 1111 rồi so với bảng.",
-      "0111 → 1000 đổi cả bốn bit: <strong>1111</strong>. 1011 → 1100: Q3 giữ, Q2, Q1, Q0 đổi: <strong>0111</strong>. 1111 → 0000 đổi cả bốn: <strong>1111</strong>."),
+    exampleCard("Ví dụ minh hoạ 3: dùng quy luật cho mạch đếm lên 5 bit, không cần lập bảng", {
+      given: "Mạch đếm lên 5 bit (FF4 … FF0) có T0 = 1 và T<sub>i</sub> = Q<sub>i−1</sub>…Q1Q0 (tích của mọi bit thấp hơn). Tìm T4T3T2T1T0 và trạng thái kế khi mạch đang ở 10110, rồi ở 11011.",
+      steps: [
+        ["Trạng thái 10110: Q4Q3Q2Q1Q0 = 1 0 1 1 0, nên Q0 = 0. T0 = 1 (luôn luôn).", "Quy luật cho T0 = 1 ở mọi trạng thái."],
+        ["Mọi T1, T2, T3, T4 đều có thừa số Q0 = 0 trong tích nên bằng 0. Vậy T4T3T2T1T0 = 00001.", "Một tích có thừa số 0 thì bằng 0 (luật AND với 0); cũng đúng với trực giác: bit 0 chưa là 1 thì không có nhớ."],
+        ["Trạng thái kế: Q ⊕ T = 10110 ⊕ 00001 = <strong>10111</strong>.", "FF có T = 1 thì đảo, T = 0 thì giữ, tức Qₙ₊₁ = Qₙ ⊕ T."],
+        ["Trạng thái 11011: Q1 = Q0 = 1, Q2 = 0. T1 = Q0 = 1; T2 = Q1Q0 = 1; T3 = Q2Q1Q0 = 0·1·1 = 0; T4 = Q3Q2Q1Q0 = 1·0·1·1 = 0; T0 = 1. Vậy T4T3T2T1T0 = 00111.", "Thay giá trị từng bit vào đúng tích của quy luật."],
+        ["Trạng thái kế: 11011 ⊕ 00111 = <strong>11100</strong>.", "Ba bit thấp 011 + 1 = 100 (nhớ dừng lại ở Q2 vì Q2 = 0 hấp thụ chuỗi nhớ), hai bit cao giữ nguyên."],
+      ],
+      result: "10110 → 10111 (T = 00001) và 11011 → 11100 (T = 00111).",
+      check: "Đã thử cả 32 trạng thái của mạch 5 bit: T<sub>i</sub> theo quy luật trùng đúng cột T lấy từ bảng kích thích (Qₙ ⊕ Qₙ₊₁), và (Q ⊕ T) bằng Q + 1 (mod 32) ở mọi hàng. Hai ví dụ trên: 22 → 23 và 27 → 28.",
+      mistake: "Bỏ sót Q0 khi viết T3 = Q2Q1 (thiếu một thừa số). Ở trạng thái 00110 khi đó T3 = Q2Q1 = 1 nên T4T3T2T1T0 = 01001 và mạch nhảy 00110 → 01111 thay vì 00111, sai dãy đếm. T<sub>i</sub> phải chứa mọi bit thấp hơn i, kể cả Q0.",
+    }),
+    selfTry("điền cột T3T2T1T0 cho hàng 0011, 1001 và 1101 rồi so với bảng.",
+      "0011 → 0100: Q2, Q1, Q0 đổi, Q3 giữ: <strong>0111</strong>. 1001 → 1010: chỉ Q1 và Q0 đổi: <strong>0011</strong>. 1101 → 1110: chỉ Q1 và Q0 đổi: <strong>0011</strong>."),
   ];
 
   container.appendChild(
@@ -446,9 +507,9 @@ function renderQuizAndPractice(container) {
       p("Làm từ dễ đến khó. Hãy tự giải trước rồi mới mở gợi ý và đáp án."),
       exercise(
         "Bài 1 (cơ bản)",
-        "Thiết kế mạch đếm lên 2 bit dùng FF T. Viết bảng trạng thái, cột T1, T0 và phương trình ngõ vào.",
-        ["Dãy đếm: 00 → 01 → 10 → 11 → 00. Với từng hàng, bit nào đổi?", "Bìa K 2 biến có 4 ô (số ô = giá trị thập phân của Q1Q0). T1 bằng 1 ở những ô nào?"],
-        "Bảng: 00 → 01 (T1T0 = 01); 01 → 10 (T1T0 = 11); 10 → 11 (T1T0 = 01); 11 → 00 (T1T0 = 11). T1 = 1 ở ô 1 và 3 (Q0 = 1) ⇒ <strong>T1 = Q0</strong>; T0 = 1 ở cả 4 ô ⇒ <strong>T0 = 1</strong>.",
+        "Mạch đếm 2 bit dùng FF T có T0 = 1 nhưng nối nhầm T1 = " + ov("Q0") + ". (a) Lập bảng Qₙ → Qₙ₊₁ bắt đầu từ 00. (b) Mạch đếm theo dãy nào? (c) Để mạch đếm lên thì T1 phải nối vào đâu?",
+        ["Với mỗi trạng thái Q1Q0, tính T1 = " + ov("Q0") + " và T0 = 1, rồi lật các FF có T = 1 (Qₙ₊₁ = Qₙ ⊕ T).", "Bắt đầu từ 00: Q0 = 0 nên T1 = 1, T0 = 1, cả hai FF cùng lật. Tiếp tục tương tự cho đến khi gặp lại 00, rồi đọc dãy trạng thái.", "Mạch đếm lên cần T1 = Q0 (bài này đã rút ra ở Ví dụ minh hoạ 2)."],
+        "(a) 00 → 11 (T1T0 = 11); 11 → 10 (T1 = " + ov("Q0") + " = 0, T0 = 1); 10 → 01 (T1T0 = 11); 01 → 00 (T1 = 0, T0 = 1). (b) Dãy 00 → 11 → 10 → 01 → 00: mạch <strong>đếm xuống</strong> (3, 2, 1, 0), không phải đếm lên. (c) Muốn đếm lên thì nối <strong>T1 = Q0</strong> (không đảo).",
       ),
       exercise(
         "Bài 2 (vừa)",

@@ -93,6 +93,29 @@ function render(container) {
         warnCard("Quên trừ số mượn ở cột kế", "Khi cột bên phải đã mượn, cột này luôn phải trừ thêm 1 (đó là " + BI + "). Quên bước này thì mọi cột bên trái sai theo, giống như quên “nhớ 1” khi cộng."),
         warnCard("Mượn mà quên cộng 2", "Ghi <span class='mono'>0 − 1 = 1</span> là đúng chỉ vì ta đã cộng 2 sau khi mượn. Nếu chỉ ghi 1 mà không nhớ ghi “mượn ra = 1” thì cột kế bên trái sẽ không biết phải trừ thêm."),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: phép trừ 2 bit 10 − 01 (2 − 1)", {
+        given: "X = <span class='mono'>10</span>, Y = <span class='mono'>01</span>. Áp dụng quy tắc cho từng cột, bắt đầu từ cột 0 (bên phải). Cột 0 chưa bị ai mượn nên " + BI + " = 0.",
+        steps: [
+          ["Cột 0: X = 0, Y = 1, " + BI + " = 0. Tính t = 0 − 1 − 0 = −1.", "Đây là công thức t = X − Y − " + BI + " với số liệu của cột 0."],
+          ["t = −1 &lt; 0 nên mượn: ghi D = t + 2 = 1, mượn ra " + BO + " = 1.", "Quy tắc nhánh t &lt; 0: mượn 1 từ cột trái thì cột này được cộng 2."],
+          ["Cột 1: X = 1, Y = 0. Cột 0 vừa mượn nên " + BI + " = 1. Tính t = 1 − 0 − 1 = 0.", "Mượn ra của cột 0 chính là mượn vào của cột 1."],
+          ["t = 0 ≥ 0 nên ghi D = 0, mượn ra " + BO + " = 0.", "Quy tắc nhánh t ≥ 0: ghi luôn t, không mượn. Đây là trường hợp 1 − 0 − 1 chưa có trong bảng trên."],
+        ],
+        result: "Hiệu D₁D₀ = <span class='mono'>01</span>, cột trái nhất không mượn.",
+        check: "Đổi về thập phân: 10₂ = 2, 01₂ = 1, và 2 − 1 = 1 = 01₂ ✔.",
+        mistake: "Quên " + BI + " ở cột 1 và tính 1 − 0 = 1 sẽ ra <span class='mono'>11</span> = 3, sai: cột 1 đã cho cột 0 mượn mất 1 nên phải trừ thêm 1.",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: mượn lan qua cột có 0 − 0, phép 100 − 001 (4 − 1)", {
+        given: "X = <span class='mono'>100</span>, Y = <span class='mono'>001</span>. Cột 0 có " + BI + " = 0.",
+        steps: [
+          ["Cột 0: t = 0 − 1 − 0 = −1 &lt; 0 ⇒ ghi D = −1 + 2 = 1, " + BO + " = 1.", "Nhánh t &lt; 0: cộng 2 và mượn ra 1."],
+          ["Cột 1: " + BI + " = 1, t = 0 − 0 − 1 = −1 &lt; 0 ⇒ ghi D = 1, " + BO + " = 1.", "Dù X và Y của cột này đều là 0, cột vẫn phải trừ " + BI + " = 1 nên t âm và phải mượn tiếp. Đây là trường hợp 0 − 0 − 1."],
+          ["Cột 2: " + BI + " = 1, t = 1 − 0 − 1 = 0 ≥ 0 ⇒ ghi D = 0, " + BO + " = 0.", "Nhánh t ≥ 0: ghi t, dừng mượn."],
+        ],
+        result: "Hiệu D₂D₁D₀ = <span class='mono'>011</span>, mượn ra từng cột (cột 2, 1, 0) = 0 1 1.",
+        check: "100₂ = 4, 001₂ = 1, 4 − 1 = 3 = 011₂ ✔.",
+        mistake: "Thấy cột 1 là “0 − 0” rồi ghi 0, không mượn, sẽ được <span class='mono'>101</span> = 5, sai. Cột 1 còn phải trừ " + BI + " = 1 mà nó không có gì để trừ, nên phải mượn.",
+      }),
       p("<strong>Tóm ý:</strong> mỗi cột tính <span class='mono'>t = X − Y − " + BI + "</span>; nếu t âm thì cộng 2 và mượn ra 1."),
     ),
   );
@@ -107,6 +130,18 @@ function render(container) {
       halfSubTable(),
       p("Nhìn cột D: nó bằng 1 khi X và Y <em>khác nhau</em>, nên <strong>D = X " + XOR + " Y</strong> (giống hệt bit tổng của mạch cộng bán phần). Nhìn cột " + BO + ": nó chỉ bằng 1 ở hàng <span class='mono'>0 − 1</span>, tức khi X = 0 <em>và</em> Y = 1, nên <strong>" + BO + " = " + ov("X") + "·Y</strong>. Chỗ khác với bài cộng: số nhớ là XY, còn số mượn là " + ov("X") + "Y (X bị đảo)."),
       el("div", { class: "small text-2", style: { marginBottom: "10px" }, html: "Giáo trình không có mạch trừ bán phần; bài này thêm vào để song song với mạch cộng bán phần, và sẽ dùng nó để lắp mạch toàn phần." }),
+      exampleCard("Ví dụ minh hoạ 3: mạch trừ bán phần với (X, Y) = (0, 1) và (1, 0)", {
+        given: "Đưa lần lượt hai cặp vào mạch trừ bán phần: (X, Y) = (0, 1), rồi (X, Y) = (1, 0). Tính D và " + BO + " bằng hai biểu thức vừa rút ra.",
+        steps: [
+          ["Cặp (0, 1): D = 0 " + XOR + " 1 = 1.", "XOR cho 1 khi hai bit khác nhau."],
+          ["Cặp (0, 1): " + ov("X") + " = 1, nên " + BO + " = " + ov("X") + "·Y = 1·1 = 1.", "Đảo X trước, rồi AND với Y."],
+          ["Cặp (1, 0): D = 1 " + XOR + " 0 = 1.", "Hai bit vẫn khác nhau nên XOR vẫn cho 1."],
+          ["Cặp (1, 0): " + ov("X") + " = 0, nên " + BO + " = 0·0 = 0.", "AND có một ngõ vào bằng 0 thì ngõ ra bằng 0."],
+        ],
+        result: "(0, 1) cho D = 1, " + BO + " = 1. (1, 0) cho D = 1, " + BO + " = 0. Bit hiệu giống nhau, chỉ số mượn khác.",
+        check: "Trừ thật: 0 − 1 &lt; 0 nên mượn, 2 + 0 − 1 = 1 (ghi 1, mượn 1) ✔. 1 − 0 = 1, không mượn ✔. Cả hai khớp hàng tương ứng của bảng trên (thử cả 4 hàng đều khớp bảng).",
+        mistake: "Dùng X·" + ov("Y") + " thay cho " + ov("X") + "·Y sẽ cho (1, 0) mượn và (0, 1) không mượn, ngược hẳn. Phép trừ không giao hoán: 0 − 1 khác 1 − 0.",
+      }),
 
       el("h3", { text: "Mạch trừ toàn phần (full subtractor)", style: { fontSize: "16px", margin: "14px 0 4px" } }),
       p("<strong>Mạch trừ toàn phần</strong> có ba ngõ vào: X (số bị trừ), Y (số trừ), " + BI + " (mượn vào); và hai ngõ ra: D (hiệu), " + BO + " (mượn ra). Phương trình viết gọn là <span class='mono'>" + BO + " D = X − Y − " + BI + "</span>."),
@@ -116,6 +151,17 @@ function render(container) {
         el("strong", { text: "Về ký hiệu: " }),
         el("span", { html: "giáo trình gọi bit hiệu là S. Bài này dùng <strong>D</strong> (difference) để khỏi nhầm với bit tổng S của mạch cộng. Thứ tự cột X, Y, " + BI + " giống bảng của giáo trình." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: một hàng có kết quả −2, X Y " + BI + " = 0 1 1", {
+        given: "Mạch trừ toàn phần nhận X = 0, Y = 1, " + BI + " = 1. Tìm " + BO + " D bằng phương trình " + BO + " D = X − Y − " + BI + ".",
+        steps: [
+          ["Tính X − Y − " + BI + " = 0 − 1 − 1 = −2.", "Đây là phép trừ thường của ba số nguyên."],
+          ["Viết −2 thành số bù 2 hai bit: −2 = −2·1 + 1·0, nên " + BO + " D = <span class='mono'>10</span>.", "Trong số bù 2 hai bit, bit trái có trọng số −2, bit phải có trọng số 1 (bài 34)."],
+          ["Tách ra: " + BO + " = 1, D = 0.", BO + " là bit trái, D là bit phải của cặp " + BO + " D."],
+        ],
+        result: BO + " = 1, D = 0.",
+        check: "Theo quy tắc cột: t = −2 &lt; 0 nên mượn, D = t + 2 = 0 và " + BO + " = 1 ✔. Hàng 0 1 1 của bảng cũng ghi D = 0, " + BO + " = 1.",
+        mistake: "Đọc <span class='mono'>10</span> như số không dấu (= 2) rồi nghĩ “0 − 1 − 1 = 2” là sai. Cặp " + BO + " D phải đọc theo bù 2, vì " + BO + " = 1 báo kết quả âm.",
+      }),
       p("<strong>Tóm ý:</strong> mạch trừ bán phần có 2 ngõ vào (X, Y), mạch trừ toàn phần có 3 (X, Y, " + BI + "); cả hai cho ra hiệu D và số mượn ra " + BO + "."),
     ),
   );
@@ -143,6 +189,17 @@ function render(container) {
           why: "X + Y + " + BI + " lẻ đúng khi số bit 1 là lẻ, và đó chính là XOR của ba bit. Đây là cùng biểu thức với bit tổng S của mạch cộng toàn phần.",
         },
       ]),
+      exampleCard("Ví dụ minh hoạ 5: tính D cho X Y " + BI + " = 1 1 1 theo hai cách", {
+        given: "X = 1, Y = 1, " + BI + " = 1. Tìm D bằng lập luận chẵn lẻ, rồi bằng công thức XOR.",
+        steps: [
+          ["t = 1 − 1 − 1 = −1. Tổng X + Y + " + BI + " = 1 + 1 + 1 = 3.", "Bước 1 ở trên: t và X + Y + " + BI + " có cùng tính chẵn lẻ (−1 và 3 đều lẻ)."],
+          ["t lẻ nên D = 1. Cụ thể t &lt; 0 nên D = t + 2 = −1 + 2 = 1.", "Bước 2: cộng 2 không đổi chẵn lẻ, nên D chỉ cần biết t lẻ hay chẵn."],
+          ["Công thức: D = 1 " + XOR + " 1 " + XOR + " 1 = (1 " + XOR + " 1) " + XOR + " 1 = 0 " + XOR + " 1 = 1.", "XOR làm lần lượt từng cặp; 1 " + XOR + " 1 = 0 vì hai bit giống nhau."],
+        ],
+        result: "D = 1.",
+        check: "Hai cách cho cùng kết quả, và hàng 1 1 1 của bảng chân trị ghi D = 1 ✔ (đã kiểm D = X " + XOR + " Y " + XOR + " " + BI + " trên đủ 8 hàng đều khớp bảng).",
+        mistake: "Nghĩ “X − Y = 0 rồi trừ 1, không trừ được nên D = 0” là sai: không trừ được thì mượn, cột được cộng 2, nên D = 2 + 1 − 1 − 1 = 1.",
+      }),
       el("h3", { html: "Số mượn ra " + BO, style: { fontSize: "16px", margin: "14px 0 4px" } }),
       p("Cột " + BO + " bằng 1 ở bốn hàng <span class='mono'>001, 010, 011, 111</span>, đúng những hàng mà <span class='mono'>t = X − Y − " + BI + "</span> âm. Ta tìm biểu thức bằng một mẹo đếm:"),
       stepList([
@@ -168,6 +225,17 @@ function render(container) {
         },
       ]),
       p("Kiểm tra hàng <span class='mono'>X Y " + BI + " = 0 1 1</span>: " + ov("X") + " = 1, Y = 1, " + BI + " = 1, có ba bit 1 nên " + BO + " = 1 ✔ (0 − 1 − 1 = −2, phải mượn). Kiểm tra hàng <span class='mono'>1 0 1</span>: " + ov("X") + " = 0, Y = 0, " + BI + " = 1, chỉ có một bit 1 nên " + BO + " = 0 ✔ (1 − 0 − 1 = 0)."),
+      exampleCard("Ví dụ minh hoạ 6: tính " + BO + " cho X Y " + BI + " = 1 1 0", {
+        given: "X = 1, Y = 1, " + BI + " = 0. Tính " + BO + " bằng mẹo đếm, rồi bằng biểu thức " + ov("X") + "Y + " + ov("X") + BI + " + Y" + BI + ".",
+        steps: [
+          ["Ba bit cần đếm: " + ov("X") + " = 0, Y = 1, " + BI + " = 0. Có đúng 1 bit bằng 1.", "Bước 3 ở trên: " + BO + " = 1 khi có ít nhất hai trong ba bit (" + ov("X") + ", Y, " + BI + ") bằng 1."],
+          ["Một bit 1 thì chưa đủ hai, nên " + BO + " = 0.", "Mẹo đếm: số bit 1 bằng 1 − t, ở đây 1 − t = 1 &lt; 2."],
+          ["Biểu thức: " + ov("X") + "Y = 0·1 = 0; " + ov("X") + BI + " = 0·0 = 0; Y" + BI + " = 1·0 = 0. OR ba số hạng: 0 + 0 + 0 = 0.", "Thay từng giá trị vào biểu thức tổng các tích."],
+        ],
+        result: BO + " = 0.",
+        check: "Trừ thật: t = 1 − 1 − 0 = 0, không âm nên không mượn ✔. Hàng 1 1 0 của bảng chân trị ghi " + BO + " = 0.",
+        mistake: "Dùng nhầm số nhớ của mạch cộng XY + X" + BI + " + Y" + BI + " sẽ ra XY = 1·1 = 1, tức báo mượn. Sai, vì 1 − 1 trừ được bình thường; phải đảo X trước khi đếm.",
+      }),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "So với mạch cộng toàn phần: " }),
         el("span", { html: "D = X " + XOR + " Y " + XOR + " " + BI + " <strong>giống hệt</strong> S = X " + XOR + " Y " + XOR + " C<sub>I</sub>. Còn " + BO + " chỉ khác C<sub>O</sub> = XY + C<sub>I</sub>X + C<sub>I</sub>Y ở một chỗ: biến X được thay bằng " + ov("X") + "." }),
@@ -204,13 +272,49 @@ function render(container) {
       ]),
       p("Cách nối cũng giống mạch cộng: HS₂ nhận D₁ từ HS₁; cổng NOT đảo X (ở HS₁) và D₁ (ở HS₂) trước khi vào cổng AND. Tổng cộng cần <strong>2 cổng XOR + 2 cổng NOT + 2 cổng AND + 1 cổng OR</strong>, mọi cổng có tối đa 2 ngõ vào."),
       p("Dạng này cho cùng giá trị với biểu thức " + ov("X") + "Y + " + ov("X") + BI + " + Y" + BI + " trên cả 8 hàng của bảng chân trị. Ví dụ hàng <span class='mono'>0 0 1</span>: B₁ = 1·0 = 0; D₁ = 0 nên " + ov("D<sub>1</sub>") + " = 1 và B₂ = 1·1 = 1; vậy " + BO + " = 0 + 1 = 1, khớp bảng."),
+      exampleCard("Ví dụ minh hoạ 7: cho X Y " + BI + " = 0 1 1 đi qua hai mạch trừ bán phần", {
+        given: "X = 0, Y = 1, " + BI + " = 1. Tính D₁, B₁, D, B₂ và " + BO + " theo đúng thứ tự tín hiệu đi trong mạch.",
+        steps: [
+          ["HS₁: D₁ = 0 " + XOR + " 1 = 1; B₁ = " + ov("X") + "·Y = 1·1 = 1.", "HS₁ chỉ nhìn X và Y, dùng hai phương trình mạch trừ bán phần."],
+          ["HS₂: D = D₁ " + XOR + " " + BI + " = 1 " + XOR + " 1 = 0.", "HS₂ nhận D₁ từ HS₁ và " + BI + " từ bên ngoài."],
+          ["HS₂: " + ov("D<sub>1</sub>") + " = 0, nên B₂ = 0·1 = 0.", "D₁ = 1 nên trừ " + BI + " = 1 không cần mượn thêm."],
+          ["OR: " + BO + " = B₁ + B₂ = 1 + 0 = 1.", "Một lần trừ đã mượn thì cả phép trừ phải mượn."],
+        ],
+        result: "D = 0, " + BO + " = 1.",
+        check: "Bảng chân trị hàng 0 1 1: 0 − 1 − 1 = −2, D = 0, " + BO + " = 1 ✔. Biểu thức gọn: " + ov("X") + "Y + " + ov("X") + BI + " + Y" + BI + " = 1 + 1 + 1 = 1 ✔ (thử cả 8 hàng, hai dạng mạch đều khớp bảng).",
+        mistake: "Gom hai số mượn bằng cổng AND (B₁·B₂ = 1·0 = 0) sẽ báo không mượn, sai. Vì B₁ và B₂ không bao giờ cùng bằng 1, cổng AND luôn cho 0; phải dùng OR.",
+      }),
       el("div", { class: "card card-soft-butter", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Lưu ý khi đối chiếu giáo trình" }),
         el("div", { class: "small", style: { marginTop: "4px" }, html: "Bài này tự vẽ mạch trừ toàn phần theo hai biểu thức D và " + BO + " đã chứng minh ở trên. Nếu sơ đồ trong sách khác cách nối cổng, hãy so lại bằng bảng chân trị: hai mạch đúng thì cho cùng kết quả trên cả 8 hàng." }),
       ]),
       el("h3", { text: "Nối chuỗi thành mạch trừ 4 bit", style: { fontSize: "16px", margin: "16px 0 4px" } }),
       p("Giống như mạch cộng 4 bit: dùng 4 mạch trừ toàn phần (viết tắt FS), mỗi cột một mạch. Nối " + BO + " của tầng i vào " + BI + " của tầng i + 1. Tầng 0 chưa bị ai mượn nên " + BI + " = 0 (nối GND). Ta gọi <strong>B<sub>i</sub></strong> là số mượn <em>ra</em> của tầng i, giống C<sub>i</sub> ở bài trước; <strong>B<sub>3</sub> là số mượn cuối</strong>."),
-      p("<strong>Số mượn cuối B₃ = 1 nói lên điều gì?</strong> Cột trái nhất vẫn phải mượn, mà bên trái nó không còn cột nào để mượn. Nghĩa là <strong>số bị trừ nhỏ hơn số trừ</strong> (X &lt; Y) và hiệu thật là số âm. Khi đó 4 bit D₃D₂D₁D₀ cho giá trị <span class='mono'>X − Y + 2⁴ = X − Y + 16</span>, vì mượn cột thứ năm (không có) tương đương cộng thêm 16. Nếu hiệu nằm trong khoảng −8 … −1 thì dãy bit đó cũng chính là dạng bù 2 của hiệu âm (bài 34); chi tiết xem ở ví dụ 3."),
+      p("<strong>Số mượn cuối B₃ = 1 nói lên điều gì?</strong> Cột trái nhất vẫn phải mượn, mà bên trái nó không còn cột nào để mượn. Nghĩa là <strong>số bị trừ nhỏ hơn số trừ</strong> (X &lt; Y) và hiệu thật là số âm. Khi đó 4 bit D₃D₂D₁D₀ cho giá trị <span class='mono'>X − Y + 2⁴ = X − Y + 16</span>, vì mượn cột thứ năm (không có) tương đương cộng thêm 16. Nếu hiệu nằm trong khoảng −8 … −1 thì dãy bit đó cũng chính là dạng bù 2 của hiệu âm (bài 34); xem Ví dụ minh hoạ 8 và 9 ngay dưới."),
+      exampleCard("Ví dụ minh hoạ 8: mạch trừ 4 bit với X = 0011, Y = 0101 (3 − 5)", {
+        given: "X₃X₂X₁X₀ = <span class='mono'>0011</span>, Y₃Y₂Y₁Y₀ = <span class='mono'>0101</span>, " + BI + " tầng 0 = 0. Tính D và số mượn ra B<sub>i</sub> của từng tầng FS.",
+        steps: [
+          ["Tầng 0: X = 1, Y = 1, " + BI + " = 0 ⇒ t = 0 ⇒ D₀ = 0, B₀ = 0.", "Mỗi tầng là một mạch trừ toàn phần: tính t = X − Y − " + BI + ", âm thì cộng 2 và mượn."],
+          ["Tầng 1: X = 1, Y = 0, " + BI + " = B₀ = 0 ⇒ t = 1 ⇒ D₁ = 1, B₁ = 0.", BI + " của tầng 1 được nối với B₀."],
+          ["Tầng 2: X = 0, Y = 1, " + BI + " = B₁ = 0 ⇒ t = −1 ⇒ D₂ = 1, B₂ = 1.", "t âm nên tầng 2 mượn từ tầng 3."],
+          ["Tầng 3: X = 0, Y = 0, " + BI + " = B₂ = 1 ⇒ t = −1 ⇒ D₃ = 1, B₃ = 1.", "Tầng 3 không có gì để trừ ngoài số mượn, nên lại phải mượn; bên trái không còn tầng nào."],
+        ],
+        result: "D₃D₂D₁D₀ = <span class='mono'>1110</span>, số mượn cuối B₃ = 1.",
+        check: "B₃ = 1 báo X &lt; Y, đúng vì 3 &lt; 5. Không dấu: 1110₂ = 14 = 3 − 5 + 16 ✔. Hiệu −2 nằm trong −8 … −1 nên đọc bù 2: 1110 = −8 + 4 + 2 = −2 = 3 − 5 ✔.",
+        mistake: "Tính từng tầng với " + BI + " = 0 (quên nối B<sub>i</sub> sang tầng kế) sẽ ra <span class='mono'>0110</span> = 6, sai: tầng 3 không biết tầng 2 đã mượn.",
+      }),
+      exampleCard("Ví dụ minh hoạ 9: hiệu âm quá −8, X = 0001, Y = 1100 (1 − 12)", {
+        given: "X = <span class='mono'>0001</span>, Y = <span class='mono'>1100</span>, " + BI + " tầng 0 = 0. Tìm 4 bit D, số mượn cuối, rồi tìm hiệu thật.",
+        steps: [
+          ["Tầng 0: t = 1 − 0 − 0 = 1 ⇒ D₀ = 1, B₀ = 0. Tầng 1: t = 0 − 0 − 0 = 0 ⇒ D₁ = 0, B₁ = 0.", "Hai tầng đầu trừ được, không mượn."],
+          ["Tầng 2: t = 0 − 1 − 0 = −1 ⇒ D₂ = 1, B₂ = 1.", "t âm: cộng 2 và mượn ra 1."],
+          ["Tầng 3: t = 0 − 1 − 1 = −2 ⇒ D₃ = 0, B₃ = 1.", "t = −2: cộng 2 được 0, vẫn mượn ra 1."],
+          ["4 bit là <span class='mono'>0101</span> = 5, và 5 = X − Y + 16. Vậy hiệu thật X − Y = 5 − 16 = −11.", "Khi B₃ = 1, bốn bit bằng X − Y + 16 (đã giải thích ở trên), nên trừ lại 16."],
+        ],
+        result: "D₃D₂D₁D₀ = <span class='mono'>0101</span>, B₃ = 1, hiệu thật −11.",
+        check: "Thập phân: 1 − 12 = −11 ✔.",
+        mistake: "Đọc <span class='mono'>0101</span> theo bù 2 ra +5 là sai. Hiệu −11 nhỏ hơn −8 nên 4 bit bù 2 không chứa nổi; chỉ khi hiệu nằm trong −8 … −1 mới đọc thẳng 4 bit theo bù 2 được. Ở đây phải dùng thêm B₃.",
+      }),
       p("<strong>Tóm ý:</strong> mạch trừ toàn phần = 2 mạch trừ bán phần + 1 cổng OR; nối n tầng thành mạch trừ n bit; số mượn cuối = 1 báo X &lt; Y."),
     ),
   );
@@ -238,11 +342,11 @@ function render(container) {
       ),
 
       el("h3", { html: "Ví dụ 2: 1010 − 0011 (10 − 3), mượn lan qua nhiều cột", style: { fontSize: "16px", margin: "18px 0 4px" } }),
-      el("ul", { style: { lineHeight: "1.8" } }, [
-        el("li", { html: "Cột 0: 0 − 1 &lt; 0 ⇒ 2 + 0 − 1 = 1, ghi 1, mượn ra 1." }),
-        el("li", { html: "Cột 1: 1 − 1 − 1 = −1 ⇒ 2 + 1 − 1 − 1 = 1, ghi 1, mượn ra 1." }),
-        el("li", { html: "Cột 2: 0 − 0 − 1 = −1 ⇒ 2 + 0 − 0 − 1 = 1, ghi 1, mượn ra 1." }),
-        el("li", { html: "Cột 3: 1 − 0 − 1 = 0, ghi 0, mượn ra 0." }),
+      stepList([
+        { title: "Cột 0", body: "0 − 1 &lt; 0 ⇒ 2 + 0 − 1 = 1 &nbsp;⇒&nbsp; ghi 1, mượn ra 1", why: "Cột 0 chưa bị mượn; 0 nhỏ hơn 1 nên mượn và được cộng 2." },
+        { title: "Cột 1", body: "1 − 1 − 1 = −1 ⇒ 2 + 1 − 1 − 1 = 1 &nbsp;⇒&nbsp; ghi 1, mượn ra 1", why: "Cột 0 đã mượn nên cột 1 phải trừ thêm 1 (" + BI + " = 1); t âm nên mượn tiếp." },
+        { title: "Cột 2", body: "0 − 0 − 1 = −1 ⇒ 2 + 0 − 0 − 1 = 1 &nbsp;⇒&nbsp; ghi 1, mượn ra 1", why: "Bit X và Y đều 0 nhưng vẫn còn " + BI + " = 1 phải trừ, nên lại mượn." },
+        { title: "Cột 3", body: "1 − 0 − 1 = 0 &nbsp;⇒&nbsp; ghi 0, mượn ra 0", why: "Cột 3 có 1, trừ đi số mượn còn 0; không âm nên chuỗi mượn dừng ở đây." },
       ]),
       subTable("1010", "0011", 4),
       p("<strong>Kết quả:</strong> <span class='mono'>0111</span> = 7 ✔ (10 − 3). Mượn ra B₃…B₀ = <span class='mono'>0 1 1 1</span>. Ba cột liên tiếp cùng mượn: số mượn cũng “lan” từ phải sang trái giống số nhớ ở mạch cộng nối tiếp."),
@@ -422,7 +526,7 @@ function render(container) {
         "Mỗi cột tính <strong>t = X − Y − " + BI + "</strong>; nếu t âm thì <strong>mượn 1 từ cột trái, cột này được cộng thêm 2</strong>, ghi t + 2 và " + BO + " = 1.",
         "<strong>Mạch trừ bán phần:</strong> D = X " + XOR + " Y, " + BO + " = " + ov("X") + "Y. <strong>Mạch trừ toàn phần:</strong> D = X " + XOR + " Y " + XOR + " " + BI + ", " + BO + " = " + ov("X") + "Y + " + ov("X") + BI + " + Y" + BI + " (giống mạch cộng, chỉ khác X bị đảo ở số mượn).",
         "Mạch trừ toàn phần = <strong>2 mạch trừ bán phần + 1 cổng OR</strong>; mạch trừ n bit là n mạch nối chuỗi, " + BO + " tầng này vào " + BI + " tầng sau, " + BI + " tầng 0 = 0.",
-        "<strong>Số mượn cuối = 1</strong> báo số bị trừ nhỏ hơn số trừ; bốn bit khi đó bằng X − Y + 16 và đọc theo bù 2 sẽ cho hiệu âm. Máy tính tiền dùng tín hiệu này để biết khách đưa chưa đủ tiền.",
+        "<strong>Số mượn cuối = 1</strong> báo số bị trừ nhỏ hơn số trừ; bốn bit khi đó bằng X − Y + 16, và nếu hiệu nằm trong −8 … −1 thì đọc theo bù 2 sẽ ra đúng hiệu âm. Máy tính tiền dùng tín hiệu này để biết khách đưa chưa đủ tiền.",
         "Bài tiếp theo: ta đã có mạch cộng và mạch trừ riêng. Có cách nào <strong>trừ mà không cần mạch trừ</strong>, chỉ dùng mạch cộng? Câu trả lời nằm ở số bù 2.",
       ]),
     ),
@@ -478,6 +582,25 @@ function tryIt(question, answer) {
     el("details", { style: { marginTop: "6px" } }, [
       el("summary", { class: "small", style: { cursor: "pointer", fontWeight: "600", color: COLORS.text2 }, text: "Đáp án" }),
       el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: answer }),
+    ]),
+  ]);
+}
+
+// Worked-example card: given -> steps (each with a reason) -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }

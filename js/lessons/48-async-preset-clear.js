@@ -114,6 +114,19 @@ function render(container) {
       p(
         "Còn việc " + PREb + " cũng nối vào NAND nhánh K (và " + CLRb + " vào nhánh J) để làm gì? Để nhánh đó <strong>không đưa lệnh ngược lại</strong>. Ví dụ " + PREb + " = 0 và K = 1, Q = 1, có cạnh: nếu nhánh K không nhận " + PREb + " thì " + ov("R") + " = 0, tức đòi xóa, trong khi " + PREb + " đòi đặt. Hai lệnh đấu nhau và cho Q = " + Qb + " = 1. Cho " + PREb + " vào nhánh K để ép " + ov("R") + " = 1, nhánh K im lặng.",
       ),
+      exampleCard("Ví dụ minh hoạ 1: " + PREb + " tác dụng khi clock đứng yên", {
+        given: "Flip-flop đang có Q = 0 (nên " + Qb + " = 1), J = 0, K = 1, " + CLRb + " = 1. Clock đứng yên, tức CK' = 0. Ta kéo " + PREb + " từ 1 xuống 0. Hãy tính các cổng của bảng trên, rồi hỏi tiếp: nếu sau đó có một xung clock (CK' = 1) thì Q có bị xóa theo J = 0, K = 1 không?",
+        steps: [
+          ["Nhánh J: " + ov("S") + " = NAND(J, " + Qb + ", CK', " + CLRb + ") = NAND(0, 1, 0, 1) = 1.", "NAND có một ngõ vào bằng 0 thì ra 1. Ở đây J = 0 và CK' = 0 đều đủ làm " + ov("S") + " = 1: nhánh J không ra lệnh."],
+          ["Nhánh K: " + ov("R") + " = NAND(K, Q, CK', " + PREb + ") = NAND(1, 0, 0, 0) = 1.", "CK' = 0 và " + PREb + " = 0 đều ép NAND ra 1. Nhánh K cũng không ra lệnh."],
+          ["Cổng lõi ra Q: Q = NAND(" + ov("S") + ", " + Qb + ", " + PREb + ") = NAND(1, 1, 0) = 1.", "Ngõ vào " + PREb + " = 0 đi thẳng vào cổng này nên Q = 1, không cần biết CK'."],
+          ["Cổng lõi ra " + Qb + ": " + Qb + " = NAND(" + ov("R") + ", Q, " + CLRb + ") = NAND(1, 1, 1) = 0.", "Cổng này nhận Q mới bằng 1, nên " + Qb + " về 0. Quay lại cổng ra Q: NAND(1, 0, 0) vẫn bằng 1 nhờ " + PREb + " = 0, nên mạch ổn định."],
+          ["Bây giờ có xung clock, CK' = 1, " + PREb + " vẫn 0, Q = 1. Nhánh K: " + ov("R") + " = NAND(1, 1, 1, 0) = 1.", "Ngõ vào " + PREb + " = 0 giữ " + ov("R") + " = 1, nên nhánh K không đòi xóa. Q vẫn 1 dù J = 0, K = 1 là lệnh xóa."],
+        ],
+        result: "Q đổi từ 0 sang 1 ngay khi " + PREb + " xuống 0, trước mọi cạnh clock. Khi có xung, lệnh xóa của J, K bị chặn ngay ở nhánh K.",
+        check: "Thay ngược giá trị cuối vào hai cổng lõi: Q = NAND(1, 0, 0) = 1 và " + Qb + " = NAND(1, 1, 1) = 0. Mỗi cổng cho lại đúng giá trị ta đã giả định, nên (Q, " + Qb + ") = (1, 0) tự duy trì, và kết quả này không phụ thuộc J, K hay CK'.",
+        mistake: "tính " + ov("R") + " mà quên ngõ vào " + PREb + ": NAND(1, 1, 1) = 0, tức nhánh K đòi xóa trong lúc " + PREb + " đòi đặt. Kết quả sai là hai lệnh đấu nhau. Chính vì vậy " + PREb + " phải nối cả vào nhánh K.",
+      }),
       el("h3", { text: "Ba quy tắc" }),
       el("div", { class: "grid grid-3", style: { gap: "10px" } }, [
         el("div", { class: "card card-soft-mint", style: { padding: "12px" } }, [
@@ -133,6 +146,18 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "chờ cạnh clock rồi mới cho PRE/CLR tác dụng. Sai: chúng tác dụng <strong>ngay lúc mức xuống 0</strong>, kể cả khi clock đứng yên." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: cả hai lệnh cùng ra, rồi nhả từng lệnh", {
+        given: "Ban đầu " + PREb + " = 0 và " + CLRb + " = 0 (cùng ra lệnh). Sau đó ta nhả lệnh theo ba cách khác nhau: (a) nhả " + CLRb + " lên 1 trước, " + PREb + " vẫn 0; (b) nhả " + PREb + " lên 1 trước, " + CLRb + " vẫn 0; (c) nhả cả hai cùng lúc. Tìm (Q, " + Qb + ") lúc đầu và sau mỗi cách.",
+        steps: [
+          ["Lúc đầu: Q = NAND(" + ov("S") + ", " + Qb + ", " + PREb + ") có " + PREb + " = 0 nên Q = 1. " + Qb + " = NAND(" + ov("R") + ", Q, " + CLRb + ") có " + CLRb + " = 0 nên " + Qb + " = 1.", "Quy tắc ③: mỗi cổng lõi có một ngõ vào bằng 0 nên cả hai ra 1. Q và " + Qb + " bằng nhau, không còn là hai mức đối nhau."],
+          ["Cách (a): " + CLRb + " = 1, " + PREb + " = 0. Chỉ còn một lệnh đặt.", "Quy tắc ②: một lệnh thì nó thắng. " + PREb + " = 0 ép Q = 1, " + Qb + " = NAND(1, 1, 1) = 0. Kết quả (1, 0)."],
+          ["Cách (b): " + PREb + " = 1, " + CLRb + " = 0. Chỉ còn một lệnh xóa.", "Đối xứng với (a): " + CLRb + " = 0 ép " + Qb + " = 1, rồi Q = NAND(1, 1, 1) = 0. Kết quả (0, 1)."],
+          ["Cách (c): cả hai lên 1 gần như cùng lúc.", "Không còn lệnh nào ép, hai cổng lõi nối chéo chạy đua. Cổng nào đổi nhanh hơn một chút sẽ thắng, nên không đoán trước được. Đây là lý do trạng thái cấm bị cấm."],
+        ],
+        result: "Lúc đầu (Q, " + Qb + ") = (1, 1). Nhả " + CLRb + " trước: (1, 0). Nhả " + PREb + " trước: (0, 1). Nhả cùng lúc: không xác định.",
+        check: "Dùng đúng quy tắc ② cho (a) và (b): sau khi nhả một lệnh, lệnh còn lại là lệnh duy nhất nên Q theo lệnh đó (" + PREb + " còn 0: Q = 1; " + CLRb + " còn 0: Q = 0).",
+        mistake: "kết luận “nhả cả hai cùng lúc thì Q = 1 vì " + PREb + " đứng trước”. Thứ tự viết không quyết định gì: kết quả phụ thuộc vào cổng nào nhanh hơn trong thực tế.",
+      }),
       el("div", { class: "card card-soft-sky", style: { padding: "14px", marginTop: "10px" } }, [
         el("h3", { text: "Ví dụ thực tế: bật nguồn và nút reset của vi điều khiển", style: { marginTop: 0 } }),
         el("ul", { class: "small", style: { lineHeight: "1.8", marginBottom: 0 } }, [
@@ -185,6 +210,18 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "thấy " + PREb + " = 0 mà tưởng Q về 0. Với " + PREb + ", mức 0 là <em>ra lệnh đặt</em>, nên Q = <strong>1</strong>. Chỉ " + CLRb + " = 0 mới làm Q = 0." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: tra bảng chức năng cho bốn tình huống", {
+        given: "FF JK kích cạnh lên, " + PREb + ", " + CLRb + " tích cực mức thấp. Tìm Q sau và số TT của hàng được dùng, cho: (a) " + PREb + " = 1, " + CLRb + " = 1, có ↑, J = 1, K = 1, Qₙ = 1; (b) " + PREb + " = 0, " + CLRb + " = 1, có ↑, J = 1, K = 1, Qₙ = 1; (c) " + PREb + " = 1, " + CLRb + " = 1, không có ↑, J = 1, K = 0, Qₙ = 0; (d) " + PREb + " = 1, " + CLRb + " = 0, có ↑, J = 1, K = 1, Qₙ = 0.",
+        steps: [
+          ["Với mỗi tình huống, nhìn cặp (" + PREb + ", " + CLRb + ") trước.", "Cột không đồng bộ nằm bên trái và ưu tiên cao nhất: nếu có một ngõ bằng 0 thì chỉ cần dùng hàng 0, 1 hoặc 2."],
+          ["(b) " + PREb + " = 0, " + CLRb + " = 1: hàng 1, Q = 1 (dù Qₙ = 1 từ trước, vì lệnh đặt). (d) " + PREb + " = 1, " + CLRb + " = 0: hàng 2, Q = 0.", "Một lệnh đang ra: CK, J, K đều là X nên J = K = 1 và cạnh ↑ bị bỏ qua."],
+          ["(c) cả hai bằng 1 nhưng không có ↑: hàng 3, Q = Qₙ = 0.", "Không lệnh nào và không có cạnh thì không có gì cho phép Q đổi. J = 1, K = 0 chỉ được xét tại cạnh."],
+          ["(a) cả hai bằng 1, có ↑, J = K = 1: hàng 7, Q = " + ov("Qₙ") + " = 0.", "Không lệnh không đồng bộ, nên dùng phần bảng JK của bài 47: J = K = 1 là đảo, Qₙ = 1 thành 0."],
+        ],
+        result: "(a) Q = 0, hàng 7 (đảo). (b) Q = 1, hàng 1 (đặt không đồng bộ). (c) Q = 0, hàng 3 (không đổi). (d) Q = 0, hàng 2 (xóa không đồng bộ).",
+        check: "(b) và (d) đều có J = K = 1 và có cạnh ↑, nên nếu quên " + PREb + ", " + CLRb + " ta sẽ đảo: (b) ra 0 và (d) ra 1. Cả hai trái với hàng 1 và hàng 2. Ở hàng 0–2 cột Q không ghi Qₙ, nghĩa là Q không phụ thuộc trạng thái trước, và kết quả (1 và 0) đúng như vậy.",
+        mistake: "ở (b), thấy J = K = 1 và có ↑ nên kết luận “đảo” trước khi nhìn " + PREb + ". Cần xét " + PREb + ", " + CLRb + " trước.",
+      }),
       el("h3", { text: "C. Chuỗi sự kiện: lệnh không đồng bộ và cạnh clock gặp nhau" }),
       p("FF JK kích cạnh lên, " + PREb + " và " + CLRb + " tích cực mức thấp. Lúc cấp điện ta không biết Q (nhưng bước 1 sẽ cho kết quả như nhau dù Q là 0 hay 1). Mỗi bước dưới đây là một sự kiện; bước nào “Có ↑? = không” thì chỉ có tín hiệu không đồng bộ đổi."),
       evTable(evs, evSim),
@@ -230,6 +267,19 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "quên mức tích cực. Với " + PREb + ", " + CLRb + ", để <em>không dùng</em> phải nối lên <strong>1</strong>, không phải 0. Nối cả hai xuống 0 là gây trạng thái cấm. Với PRE, CLR tích cực cao thì ngược lại: không dùng thì nối xuống 0." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: FF có " + PREb + " tích cực thấp, CLR tích cực cao", {
+        given: "FF JK kích cạnh lên, " + PREb + " tích cực <strong>thấp</strong>, CLR tích cực <strong>cao</strong>, Q ban đầu = 0. Bốn sự kiện: (1) " + PREb + " = 1, CLR = 0, có ↑, J = K = 1; (2) " + PREb + " = 1, CLR = 1, không có ↑; (3) " + PREb + " = 0, CLR = 0, có ↑, J = K = 0; (4) " + PREb + " = 0, CLR = 1, không có ↑. Ghi Q sau từng sự kiện.",
+        steps: [
+          ["Với mỗi sự kiện, đổi (" + PREb + ", CLR) thành “ai đang ra lệnh”: " + PREb + " ra lệnh khi bằng 0; CLR ra lệnh khi bằng 1.", "Quy tắc “tích cực = đang ra lệnh”: chỉ có mức tích cực mới là lệnh, mức kia là im lặng."],
+          ["(1) " + PREb + " = 1 (im lặng), CLR = 0 (im lặng). Có ↑ với J = K = 1: Q đảo, 0 thành <strong>1</strong>.", "Không có lệnh nào, nên FF hoạt động như JK thường."],
+          ["(2) " + PREb + " = 1 (im lặng), CLR = 1 (xóa). Q = <strong>0</strong>, ngay cả khi không có ↑.", "Một lệnh duy nhất là xóa, tác dụng ngay."],
+          ["(3) " + PREb + " = 0 (đặt), CLR = 0 (im lặng). Q = <strong>1</strong>, dù J = K = 0 và có ↑.", "Một lệnh đặt, ưu tiên hơn đồng bộ. Lưu ý CLR = 0 ở đây là im lặng, không phải lệnh xóa."],
+          ["(4) " + PREb + " = 0 (đặt), CLR = 1 (xóa): hai lệnh cùng lúc, Q = " + Qb + " = <strong>1</strong>.", "Quy tắc ③: hai lệnh cùng lúc là trạng thái cấm."],
+        ],
+        result: "Q sau bốn sự kiện: 1, 0, 1, 1 (sự kiện 4 là trạng thái cấm, Q = " + Qb + " = 1).",
+        check: "Đối chiếu với hàng “" + PREb + " thấp, CLR cao” của bảng biến thể: đồng bộ ứng với (1, 0) là sự kiện 1; xóa ứng với (1, 1) là sự kiện 2; đặt ứng với (0, 0) là sự kiện 3; cấm ứng với (0, 1) là sự kiện 4. Bốn sự kiện khớp bốn ô của hàng đó.",
+        mistake: "ở sự kiện (3), thấy CLR = 0 rồi nghĩ là lệnh xóa (như " + CLRb + " = 0) nên cho Q = 0. Sai: với CLR tích cực cao, mức 0 là im lặng; lệnh ở đây là " + PREb + " = 0, đặt Q = 1.",
+      }),
       p("<span class='small text-2'>Tóm ý: " + PREb + " = 0 đặt, " + CLRb + " = 0 xóa, cả hai 0 là cấm, cả hai 1 là JK thường. Đổi mức tích cực chỉ đổi nhãn, quy tắc “đang ra lệnh” không đổi.</span>"),
     ),
   );
@@ -378,6 +428,24 @@ function render(container) {
 // ============================================================================
 // Tables
 // ============================================================================
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px", padding: "14px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function bitTd(v, extra = {}) {
   const known = v === 0 || v === 1;
   return el("td", {

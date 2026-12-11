@@ -59,6 +59,18 @@ function render(container) {
       ]),
       p("<strong>Thử nghiệm:</strong> bấm D để đổi dữ liệu, bấm S để chọn ngõ ra. Chú ý ngõ ra không được chọn luôn bằng 0."),
       demuxWidget(2),
+      el("div", { class: "card card-soft-sky", style: { marginTop: "10px" } }, [
+        el("h3", { text: "Ví dụ minh hoạ 1: DEMUX 1→2 với S = 1", style: { marginTop: 0 } }),
+        el("p", { html: "<strong>Đề:</strong> D = 1, S = 1. Tìm (Y₀, Y₁). Rồi đổi D = 0 và tìm lại." }),
+        el("ol", {}, [
+          el("li", { html: "Tính điều kiện chọn: S = 1 nên " + ov("S") + " = 0. <em>Vì sao hợp lệ:</em> NOT đảo bit, đảo 1 được 0." }),
+          el("li", { html: "Y₀ = " + ov("S") + " · D = 0 · 1 = 0. <em>Vì sao:</em> AND có một ngõ vào bằng 0 thì ra 0, cổng của Y₀ đang đóng." }),
+          el("li", { html: "Y₁ = S · D = 1 · 1 = 1. <em>Vì sao:</em> AND cho ra 1 chỉ khi cả hai ngõ vào bằng 1, cổng của Y₁ đang mở nên D đi qua." }),
+        ]),
+        el("p", { html: "<strong>Kết quả:</strong> (Y₀, Y₁) = (0, 1). Khi D = 0 (S vẫn = 1): Y₁ = 1 · 0 = 0, Y₀ = 0 · 0 = 0 ⇒ (0, 0)." }),
+        el("p", { html: "<strong>Kiểm tra:</strong> đối chiếu bảng chân trị, hàng D = 1, S = 1 cho Y₀Y₁ = 01, hàng D = 0, S = 1 cho 00. Khớp. Ngõ ra Y₁ luôn bằng D khi S = 1, đúng ý “D đi theo đường được chọn”." }),
+        el("p", { class: "small", html: "<strong>Lỗi thường gặp:</strong> với D = 0 mà cho rằng Y₀ = 1 vì “Y₀ không được chọn nên phải bằng 1”. Sai: ngõ ra không chọn luôn bằng 0, và ngõ ra được chọn chỉ bằng 1 khi D = 1." }),
+      ]),
     ),
   );
 
@@ -80,6 +92,18 @@ function render(container) {
       ]),
       p("<strong>Thử nghiệm:</strong> bấm D, rồi bấm S₁/S₀ để đưa dữ liệu tới từng ngõ ra."),
       demuxWidget(4),
+      el("div", { class: "card card-soft-sky", style: { marginTop: "10px" } }, [
+        el("h3", { text: "Ví dụ minh hoạ 2: DEMUX 1→4 với S₁S₀ = 10", style: { marginTop: 0 } }),
+        el("p", { html: "<strong>Đề:</strong> D = 1, S₁ = 1, S₀ = 0. Tìm Y₀Y₁Y₂Y₃. Rồi đổi D = 0." }),
+        el("ol", {}, [
+          el("li", { html: "Đọc mã chọn: S₁S₀ = 10₂ = 2 (bit 1 nặng 2, bit 0 nặng 1). <em>Vì sao:</em> đổi nhị phân sang thập phân; số 2 cho biết ngõ ra Y₂ được chọn." }),
+          el("li", { html: "Tính minterm cho từng ngõ ra, với " + ov("S₀") + " = 1: Y₂ có minterm S₁" + ov("S₀") + " = 1 · 1 = 1, còn các minterm kia bằng 0 (mỗi minterm khác có ít nhất một thừa số bằng 0). <em>Vì sao:</em> với một mã chọn, đúng một minterm bằng 1." }),
+          el("li", { html: "Nhân với D = 1: Y₂ = 1 · 1 = 1; Y₀ = Y₁ = Y₃ = 0 · 1 = 0. <em>Vì sao:</em> Y<sub>k</sub> = minterm · D." }),
+        ]),
+        el("p", { html: "<strong>Kết quả:</strong> Y₀Y₁Y₂Y₃ = 0010. Với D = 0: mọi Y<sub>k</sub> = minterm · 0 = 0 ⇒ 0000." }),
+        el("p", { html: "<strong>Kiểm tra:</strong> hàng D = 1, S₁S₀ = 10 của bảng chân trị có Y₂ được tô đậm bằng 1, các cột khác 0. Thử cả 8 tổ hợp (D, S₁, S₀), biểu thức của bốn ngõ ra đều khớp bảng chân trị." }),
+        el("p", { class: "small", html: "<strong>Lỗi thường gặp:</strong> đọc 10₂ thành Y₁ vì “bit 1 đứng đầu”. Sai: ở đây Y₀ ứng với mã 00 nên mã 10₂ = 2 ứng với Y₂ (đếm từ 0)." }),
+      ]),
     ),
   );
 
@@ -103,6 +127,28 @@ function render(container) {
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Kết luận: " }),
         el("span", { html: "Một IC như <strong>74LS138</strong> (decoder 3→8 có Enable) chính là một DEMUX 1→8 khi ta dùng chân Enable làm ngõ vào dữ liệu. Vì vậy datasheet thường ghi “Decoder/Demultiplexer”." }),
+      ]),
+      el("div", { class: "card card-soft-sky", style: { marginTop: "10px" } }, [
+        el("h3", { text: "Ví dụ minh hoạ 3: dùng decoder 2→4 có Enable làm DEMUX", style: { marginTop: 0 } }),
+        el("p", { html: "<strong>Đề:</strong> decoder 2→4 có Enable E, ngõ ra tích cực mức 1. Ta nối E = D và giữ địa chỉ cố định A₁A₀ = 10. Dữ liệu D lần lượt là 1, 0, 1, 1. Tìm Y₀Y₁Y₂Y₃ ở mỗi lần." }),
+        el("div", { style: { overflowX: "auto" } }, [
+          el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: "13.5px" } }, [
+            el("thead", {}, [el("tr", {}, ["Lần", "D = E", "A₁A₀", "Y₀Y₁Y₂Y₃"].map((h) => el("th", { html: h })))]),
+            el("tbody", {}, [
+              ["1", "1", "10", "0010"],
+              ["2", "0", "10", "0000"],
+              ["3", "1", "10", "0010"],
+              ["4", "1", "10", "0010"],
+            ].map((r) => el("tr", {}, r.map((c) => el("td", { class: "mono", style: { textAlign: "center" }, text: c }))))),
+          ]),
+        ]),
+        el("ol", { style: { marginTop: "8px" } }, [
+          el("li", { html: "Địa chỉ 10₂ = 2 nên minterm của Y₂ = 1, các minterm khác = 0. <em>Vì sao:</em> decoder chỉ bật đúng minterm của địa chỉ." }),
+          el("li", { html: "Y<sub>k</sub> = E · minterm. Khi E = 1: Y₂ = 1. Khi E = 0: mọi Y<sub>k</sub> = 0. <em>Vì sao:</em> AND với E = 0 luôn ra 0, đúng như “ngõ ra không chọn bằng 0”." }),
+        ]),
+        el("p", { html: "<strong>Kết quả:</strong> Y₂ chép lại đúng dãy 1, 0, 1, 1 của D; ba ngõ ra còn lại luôn bằng 0. Đó chính là DEMUX 1→4 với S₁S₀ = 10." }),
+        el("p", { html: "<strong>Kiểm tra:</strong> so với DEMUX 1→4 có D, S₁S₀ = 10 (Ví dụ minh hoạ 2): cùng cho 0010 khi D = 1 và 0000 khi D = 0. Hai mạch trùng nhau." }),
+        el("p", { class: "small", html: "<strong>Lỗi thường gặp:</strong> với IC 74LS138/139 (ngõ ra tích cực mức 0), các ngõ ra không chọn nằm ở mức 1 chứ không phải 0. Nếu đưa D vào chân Enable tích cực mức 0 (" + ov("G") + " của 139, " + ov("G₂A") + " của 138) thì ngõ ra được chọn bằng đúng D; nếu đưa D vào G₁ của 138 thì ngõ ra được chọn là D đảo. Cần đọc datasheet trước khi dùng." }),
       ]),
     ),
   );

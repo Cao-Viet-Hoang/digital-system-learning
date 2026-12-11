@@ -74,6 +74,23 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "nhầm " + Qn + " với Q₀, Q₁. Chỉ số <strong>n</strong> là thời điểm (trước/sau cạnh). Chỉ số 0, 1, 2 trong Q₀, Q₁, Q₂ (ở các bài mạch đếm sau này) là <strong>số thứ tự của flip-flop</strong>, đánh số từ 0." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: đọc " + Qn + " và " + Qn1 + " qua ba cạnh clock", {
+        given: "FF JK kích cạnh lên, Q ban đầu = 1. Có ba cạnh lên liên tiếp của CK, với (J, K) lần lượt là (0, 0), (1, 1), (1, 0). Ở mỗi cạnh, hãy ghi " + Qn + " và " + Qn1 + ".",
+        steps: [
+          ["Cạnh 1: ngay trước cạnh, Q = 1 nên " + Qn + " = 1. (J, K) = (0, 0) là lệnh giữ, nên " + Qn1 + " = " + Qn + " = 1.", Qn + " là Q ngay trước cạnh; lệnh giữ lấy từ bảng chức năng FF JK (bài 47)."],
+          ["Cạnh 2: " + Qn + " = 1, chính là " + Qn1 + " của cạnh 1. (J, K) = (1, 1) là lệnh đảo, nên " + Qn1 + " = phần bù của 1 = 0.", "FF chỉ đổi tại cạnh, nên giá trị sau cạnh 1 được giữ nguyên tới ngay trước cạnh 2."],
+          ["Cạnh 3: " + Qn + " = 0. (J, K) = (1, 0) là lệnh đặt, nên " + Qn1 + " = 1.", "Lệnh đặt cho Q = 1, không cần biết " + Qn + "."],
+        ],
+        table: tableCard(["Cạnh", "J", "K", Qn, Qn1, "Lệnh"], [
+          [1, 0, 0, 1, 1, "Giữ"], [2, 1, 1, 1, 0, "Đảo"], [3, 1, 0, 0, 1, "Đặt"],
+        ].map(([n, J, K, a, b, m]) => el("tr", {}, [
+          el("td", { class: "mono", style: { textAlign: "center" }, text: String(n) }),
+          bitTd(J), bitTd(K), bitTd(a), bitTd(b, { fontWeight: "700" }), el("td", { class: "small", text: m }),
+        ]))),
+        result: "Dãy " + Qn + " = 1, 1, 0; dãy " + Qn1 + " = 1, 0, 1.",
+        check: Qn + " của mỗi cạnh phải bằng " + Qn1 + " của cạnh ngay trước: " + Qn + "(cạnh 2) = " + Qn1 + "(cạnh 1) = 1 ✔, " + Qn + "(cạnh 3) = " + Qn1 + "(cạnh 2) = 0 ✔. Riêng cạnh 2: đảo nghĩa là " + Qn1 + " khác " + Qn + ", và 0 ≠ 1 ✔.",
+        mistake: "ở cạnh 2 nghĩ “J = 1 thì Q lên 1” nên ghi " + Qn1 + " = 1. Sai: J = K = 1 là lệnh đảo, phải biết " + Qn + " = 1 mới suy ra được " + Qn1 + " = 0. Vì vậy " + Qn + " phải được coi là một ngõ vào.",
+      }),
       el("h3", { text: "Ba công cụ cho ba câu hỏi" }),
       el("div", { class: "grid grid-3", style: { gap: "10px" } }, [
         el("div", { class: "card card-soft-peach", style: { padding: "12px" } }, [
@@ -111,9 +128,33 @@ function render(container) {
       p("Bảng chức năng chỉ có 4 dòng vì nó không xem " + Qn + " là một cột vào; mỗi dòng gộp cả hai giá trị của " + Qn + ". Muốn có " + Qn + " làm biến vào, ta <strong>tách mỗi dòng thành hai</strong>: một cho " + Qn + " = 0, một cho " + Qn + " = 1. Giá trị " + Qn1 + " lấy từ lệnh của dòng đó (J, K, " + Qn + " được lấy ngay trước cạnh):"),
       charTable(),
       p("<span class='small text-2'>Vì sao hợp lệ? Mỗi hàng chỉ áp dụng đúng lệnh trong bảng chức năng: giữ thì chép " + Qn + ", xóa thì 0, đặt thì 1, đảo thì lấy phần bù của " + Qn + ". Không có thông tin mới nào được thêm vào.</span>"),
+      exampleCard("Ví dụ minh hoạ 2: tách dòng “giữ” và dòng “đảo” thành bốn hàng", {
+        given: "Lấy hai dòng của bảng chức năng FF JK: “giữ” (J, K = 0, 0) và “đảo” (J, K = 1, 1). Tách mỗi dòng thành hai hàng của bảng đặc tính, một hàng " + Qn + " = 0 và một hàng " + Qn + " = 1, rồi điền " + Qn1 + " bằng số 0 hoặc 1.",
+        steps: [
+          ["Dòng giữ, " + Qn + " = 0: " + Qn1 + " = " + Qn + " = <strong>0</strong>.", "Lệnh giữ chép nguyên giá trị " + Qn + " sang " + Qn1 + "."],
+          ["Dòng giữ, " + Qn + " = 1: " + Qn1 + " = " + Qn + " = <strong>1</strong>.", "Cùng lệnh giữ, chỉ khác giá trị " + Qn + " đang có."],
+          ["Dòng đảo, " + Qn + " = 0: " + Qn1 + " = phần bù của 0 = <strong>1</strong>.", "Lệnh đảo lấy phần bù của " + Qn + "."],
+          ["Dòng đảo, " + Qn + " = 1: " + Qn1 + " = phần bù của 1 = <strong>0</strong>.", "Cùng lệnh đảo, áp vào " + Qn + " = 1."],
+        ],
+        result: "(J, K, " + Qn + ") → " + Qn1 + ": 000 → 0, 001 → 1, 110 → 1, 111 → 0.",
+        check: "So với bảng 8 hàng ở trên: hàng 1, 2, 7, 8 lần lượt cho 0, 1, 1, 0 ✔. Để ý: ở hai dòng này, hai hàng con có " + Qn1 + " khác nhau, tức " + Qn1 + " phụ thuộc " + Qn + ". Ở dòng xóa và dòng đặt thì hai hàng con giống nhau (0, 0 và 1, 1).",
+        mistake: "ghi cả hai hàng của dòng đảo là " + Qn1 + " = 1 (“đảo là lên 1”), hoặc chép chữ " + QnBar + " vào cột. Cột " + Qn1 + " của bảng đặc tính phải là số cụ thể, vì ở mỗi hàng " + Qn + " đã có giá trị cụ thể.",
+      }),
       el("h3", { text: "Bước 2. Đưa 8 hàng lên bìa Karnaugh 3 biến" }),
       p("Ta có ba biến: J, K và " + Qn + ". Đặt J ở hàng; K và " + Qn + " ở cột, theo thứ tự Gray 00, 01, 11, 10 (hai cột kề nhau chỉ khác một bit, như bài 19). Mỗi ô lấy " + Qn1 + " từ bảng ở trên. Ví dụ ô J = 1, K = 1, " + Qn + " = 0 (cột 10) là hàng “đảo” với " + Qn + " = 0 nên " + Qn1 + " = 1."),
       kmapJK({ groups: false }),
+      exampleCard("Ví dụ minh hoạ 3: đặt bốn hàng của Ví dụ minh hoạ 2 vào đúng ô", {
+        given: "Dùng tiếp bốn hàng vừa tìm (cố ý dùng lại để thấy đường đi từ bảng sang bìa): 000 → 0, 001 → 1, 111 → 0, 110 → 1 (thứ tự J, K, " + Qn + "). Tìm hàng, cột của mỗi hàng trên bìa K và giá trị ô.",
+        steps: [
+          ["000 → 0: hàng J = 0; cột ghi K rồi " + Qn + " là “00”, cột thứ nhất. Ô = 0.", "Quy ước của bìa này: hàng là J, cột là cặp K " + Qn + " (K viết trước)."],
+          ["001 → 1: hàng J = 0, cột “01”, cột thứ hai. Ô = 1.", "Cùng quy ước; chỉ " + Qn + " đổi nên sang cột kề bên."],
+          ["111 → 0: hàng J = 1, cột “11”, cột <strong>thứ ba</strong>. Ô = 0.", "Cột xếp theo thứ tự Gray 00, 01, 11, 10 (bài 19), nên “11” đứng thứ ba."],
+          ["110 → 1: hàng J = 1, cột “10”, cột <strong>thứ tư</strong> (cuối). Ô = 1.", "Theo thứ tự Gray, “10” là cột cuối, kề với cột “00” nhờ gấp vòng."],
+        ],
+        result: "Hàng J = 0: cột 1 = 0, cột 2 = 1. Hàng J = 1: cột 3 = 0, cột 4 = 1.",
+        check: "So với bìa K ở trên: hàng J = 0 là 0, 1, 0, 0 (cột 1 = 0, cột 2 = 1 ✔); hàng J = 1 là 1, 1, 0, 1 (cột 3 = 0, cột 4 = 1 ✔).",
+        mistake: "xếp cột theo thứ tự nhị phân 00, 01, 10, 11. Khi đó ô 110 (= 1) rơi vào cột thứ ba và ô 111 (= 0) rơi vào cột thứ tư; hai cột kề nhau 01 và 10 khác nhau hai bit, nên gom nhóm sẽ ra biểu thức sai.",
+      }),
       el("h3", { text: "Bước 3. Gom nhóm các ô 1" }),
       p("Có bốn ô bằng 1. Ta gom thành hai nhóm, mỗi nhóm hai ô:"),
       el("ul", { style: { lineHeight: "1.9" } }, [
@@ -141,16 +182,51 @@ function render(container) {
           el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: "1·" + ov("1") + " + " + ov("0") + "·1 = 1·0 + 1·1 = <strong>1</strong>. Đây là lệnh đặt, mà Q đã bằng 1 nên vẫn 1." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: dùng phương trình cho bốn cạnh liên tiếp", {
+        given: "FF JK, Q ban đầu = 0. Bốn cạnh clock liên tiếp có (J, K) = (0, 0), (1, 1), (0, 1), (1, 0). Chỉ dùng phương trình " + Qn1 + " = " + EQ_JK + " để tìm Q sau mỗi cạnh.",
+        steps: [
+          ["Cạnh 1: " + Qn + " = 0, J = 0, K = 0: 0·1 + 1·0 = 0 + 0 = <strong>0</strong>.", "Thay số vào phương trình; " + QnBar + " = 1 vì " + Qn + " = 0, " + KBar + " = 1 vì K = 0."],
+          ["Cạnh 2: " + Qn + " = 0 (kết quả cạnh 1), J = 1, K = 1: 1·1 + 0·0 = 1 + 0 = <strong>1</strong>.", Qn1 + " của cạnh trước trở thành " + Qn + " của cạnh này."],
+          ["Cạnh 3: " + Qn + " = 1, J = 0, K = 1: 0·0 + 0·1 = 0 + 0 = <strong>0</strong>.", "Bây giờ " + QnBar + " = 0 vì " + Qn + " = 1, và " + KBar + " = 0 vì K = 1."],
+          ["Cạnh 4: " + Qn + " = 0, J = 1, K = 0: 1·1 + 1·0 = 1 + 0 = <strong>1</strong>.", "Thay số như các bước trên."],
+        ],
+        result: "Q sau bốn cạnh: 0, 1, 0, 1.",
+        check: "Tra bảng chức năng: (0, 0) giữ 0 → 0; (1, 1) đảo 0 → 1; (0, 1) xóa → 0; (1, 0) đặt → 1. Cùng dãy 0, 1, 0, 1 ✔.",
+        mistake: "quên gạch trên của " + KBar + ", tính J·" + QnBar + " + K·" + Qn + ". Ở cạnh 3 sẽ được 0·0 + 1·1 = 1, nhưng (J, K) = (0, 1) là lệnh xóa, Q phải về 0.",
+      }),
       el("h3", { text: "Bước 5. Phương trình của FF RS kích cạnh (bổ sung ngắn)" }),
       p("FF RS kích cạnh làm tương tự, nhưng hàng S = R = 1 là trạng thái cấm. Ta coi hai ô cấm đó là X trên bìa K (không quan tâm, vì không bao giờ dùng). Kết quả:"),
       el("div", { class: "card mono", style: { padding: "12px", textAlign: "center", fontSize: "16px" } }, [
         el("div", { html: Qn1 + " = S + " + ov("R") + "·" + Qn + "&nbsp;&nbsp;&nbsp;<span class='small text-3'>với điều kiện S·R = 0</span>" }),
       ]),
       p("Điều kiện S·R = 0 là bắt buộc: phương trình chỉ đúng với 6 hàng hợp lệ. Bạn sẽ tự chứng minh ở bài tập 3."),
+      exampleCard("Ví dụ minh hoạ 5: dùng phương trình FF RS, và một hàng không được dùng", {
+        given: "FF RS kích cạnh. Tính " + Qn1 + " = S + " + ov("R") + "·" + Qn + " cho (S, R, " + Qn + ") = (0, 1, 1), (1, 0, 1), (0, 0, 1). Sau đó xét (1, 1, 0).",
+        steps: [
+          ["(0, 1, 1): kiểm S·R = 0·1 = 0, được dùng. " + Qn1 + " = 0 + 0·1 = <strong>0</strong>.", "Phương trình chỉ áp dụng khi S·R = 0; " + ov("R") + " = 0 vì R = 1."],
+          ["(1, 0, 1): S·R = 0. " + Qn1 + " = 1 + 1·1 = <strong>1</strong>.", "Phép OR có một số hạng bằng 1 thì kết quả là 1."],
+          ["(0, 0, 1): S·R = 0. " + Qn1 + " = 0 + 1·1 = <strong>1</strong>.", ov("R") + " = 1 nên số hạng " + ov("R") + "·" + Qn + " chép lại " + Qn + " = 1."],
+          ["(1, 1, 0): S·R = 1·1 = 1 ≠ 0, <strong>không được dùng</strong> phương trình.", "Đây là hàng cấm của FF RS (bài 46); nó là ô X trên bìa K, không phải một hàng của bảng đặc tính."],
+        ],
+        result: "Ba hàng đầu cho 0, 1, 1. Hàng (1, 1, 0) không có " + Qn1 + " hợp lệ.",
+        check: "Tra bảng chức năng FF RS: (S, R) = (0, 1) xóa → 0 ✔; (1, 0) đặt → 1 ✔; (0, 0) giữ " + Qn + " = 1 ✔.",
+        mistake: "bỏ qua điều kiện, thay (1, 1, 0) vào được 1 + 0·0 = 1 rồi kết luận “Q lên 1”. Sai: khi S = R = 1, cả Q và " + ov("Q") + " đều bằng 1 (bài 46), đó không phải trạng thái hợp lệ. Số 1 kia chỉ xuất hiện vì ô X đã được gom chung với các ô 1.",
+      }),
       el("h3", { text: "Bước 6. Lập bảng kích thích (phần mở rộng)" }),
       p("Giờ đi ngược. Với mỗi cặp chuyển " + Qn + " → " + Qn1 + ", ta lọc ra các hàng của bảng đặc tính có đúng cặp đó và xem (J, K) nào làm được:"),
       excitationTable(),
       p("Hiểu hàng đầu: muốn Q ở lại 0 (0 → 0), có hai cách. “Giữ” (J, K = 0, 0) hoặc “xóa” (0, 1). Cả hai đều có J = 0, còn K là 0 hay 1 đều được. Vậy K = X. Các hàng còn lại đọc tương tự: 0 → 1 cần J = 1 (đặt hoặc đảo), 1 → 0 cần K = 1 (xóa hoặc đảo), 1 → 1 cần K = 0 (giữ hoặc đặt)."),
+      exampleCard("Ví dụ minh hoạ 6: tự lập hàng 1 → 0 của bảng kích thích JK", {
+        given: "Từ bảng đặc tính 8 hàng ở Bước 1, tìm J và K để Q chuyển từ 1 về 0.",
+        steps: [
+          ["Lọc các hàng có " + Qn + " = 1 và " + Qn1 + " = 0. Có đúng hai hàng: (J, K, " + Qn + ") = (0, 1, 1) “xóa” và (1, 1, 1) “đảo”.", "Bảng kích thích là bảng đặc tính đọc ngược: cho trước cặp chuyển, tìm các ngõ vào làm được."],
+          ["Cột J ở hai hàng đó là 0 và 1, nên ghi J = <strong>X</strong>.", "J = 0 hay J = 1 đều cho đúng chuyển 1 → 0, nên J là tùy định."],
+          ["Cột K ở hai hàng đó đều là 1, nên ghi K = <strong>1</strong>.", "Không có hàng nào với K = 0 đưa Q từ 1 về 0, nên K bắt buộc bằng 1."],
+        ],
+        result: "Chuyển 1 → 0: J = X, K = 1. Khớp hàng 1 → 0 của bảng kích thích ở trên.",
+        check: "Dùng phương trình: khi " + Qn + " = 1 thì " + QnBar + " = 0, nên " + Qn1 + " = J·0 + " + KBar + "·1 = " + KBar + ". Muốn " + Qn1 + " = 0 cần " + KBar + " = 0, tức K = 1; J không còn trong biểu thức nên là X ✔. Thay cả hai cách: (J, K) = (0, 1): 0·0 + 0·1 = 0 ✔; (1, 1): 1·0 + 0·1 = 0 ✔.",
+        mistake: "ghi J = 1, K = 1 vì nghĩ “phải đảo mới đổi được”. Cách đó chạy đúng, nhưng làm mất lựa chọn “xóa” (J = 0). Bảng kích thích phải ghi X để giữ lại mọi lựa chọn đúng.",
+      }),
       el("div", { class: "alert alert-warning" }, [
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "nhầm bảng kích thích với bảng chức năng. Bảng chức năng có cột vào là <strong>J, K</strong> và cột ra là Q. Bảng kích thích <strong>đảo vai</strong>: cột vào là cặp " + Qn + " → " + Qn1 + ", cột ra là J, K." }),
@@ -159,12 +235,24 @@ function render(container) {
         el("strong", { html: "Bảng kích thích của FF RS (cho đầy đủ)" }),
         excitationTable("SR"),
       ]),
+      exampleCard("Ví dụ minh hoạ 7: bảng kích thích RS, vì sao hàng 0 → 1 không có X", {
+        given: "FF RS kích cạnh. Lập hai hàng 0 → 1 và 1 → 1 của bảng kích thích từ 6 hàng hợp lệ của bảng đặc tính (đã bỏ hai hàng S = R = 1).",
+        steps: [
+          ["0 → 1: lọc các hàng hợp lệ có " + Qn + " = 0, " + Qn1 + " = 1. Chỉ có (S, R, " + Qn + ") = (1, 0, 0) “đặt”.", "Hàng (1, 1, 0) là hàng cấm nên không thuộc bảng đặc tính, không được tính."],
+          ["Chỉ còn một hàng, nên S = <strong>1</strong>, R = <strong>0</strong>, không có X.", "X chỉ xuất hiện khi các hàng lọc được có cả 0 và 1 ở cùng một cột."],
+          ["1 → 1: lọc được (0, 0, 1) “giữ” và (1, 0, 1) “đặt”. Cột S có 0 và 1, cột R đều là 0.", "Cùng cách lọc như Ví dụ minh hoạ 6."],
+          ["Vậy 1 → 1: S = <strong>X</strong>, R = <strong>0</strong>.", "S tùy định; R bắt buộc 0."],
+        ],
+        result: "0 → 1: S = 1, R = 0. 1 → 1: S = X, R = 0. Khớp bảng kích thích RS ở trên.",
+        check: "Thay vào " + Qn1 + " = S + " + ov("R") + "·" + Qn + ": (1, 0, 0): 1 + 1·0 = 1 ✔; (0, 0, 1): 0 + 1·1 = 1 ✔; (1, 0, 1): 1 + 1·1 = 1 ✔. Mọi cách chọn đều có S·R = 0 nên phương trình áp dụng được ✔.",
+        mistake: "chép từ JK sang và ghi 0 → 1 là S = 1, R = X. Nếu chọn R = 1 thì S = R = 1, rơi vào trạng thái cấm. Đó là chỗ FF JK “dễ chịu” hơn: J = K = 1 là đảo, vẫn hợp lệ.",
+      }),
       el("h3", { text: "Bước 7. Dùng bảng kích thích để chọn J, K" }),
       p("<strong>Bài toán:</strong> FF JK, Q ban đầu bằng 0. Ta muốn Q sau năm cạnh clock liên tiếp lần lượt là <strong>1, 1, 0, 0, 1</strong>. Hỏi J, K tại mỗi cạnh?"),
       el("ol", { style: { lineHeight: "1.9" } }, [
-        el("li", { html: "Viết các cặp chuyển. Q đi 0 → 1 → 1 → 0 → 0 → 1 nên các cặp là 0→1, 1→1, 1→0, 0→0, 0→1." }),
-        el("li", { html: "Tra bảng kích thích cho từng cặp: (J, K) = (1, X), (X, 0), (X, 1), (0, X), (1, X)." }),
-        el("li", { html: "Mỗi X tự chọn 0 hoặc 1. Chọn mọi X = 0 hay mọi X = 1 đều được; hai cách cho hai dãy (J, K) khác nhau nhưng cùng một dãy Q." }),
+        el("li", { html: "Viết các cặp chuyển. Q đi 0 → 1 → 1 → 0 → 0 → 1 nên các cặp là 0→1, 1→1, 1→0, 0→0, 0→1.<br><span class='small text-3'>Vì sao hợp lệ: Q sau cạnh này chính là " + Qn + " của cạnh kế (Ví dụ minh hoạ 1), nên mỗi cạnh là một cặp " + Qn + " → " + Qn1 + ".</span>" }),
+        el("li", { html: "Tra bảng kích thích cho từng cặp: (J, K) = (1, X), (X, 0), (X, 1), (0, X), (1, X).<br><span class='small text-3'>Vì sao hợp lệ: bảng kích thích trả lời đúng câu hỏi “muốn chuyển như thế thì J, K là gì”, và mỗi cạnh xét riêng được vì " + Qn + " đã biết.</span>" }),
+        el("li", { html: "Mỗi X tự chọn 0 hoặc 1. Chọn mọi X = 0 hay mọi X = 1 đều được; hai cách cho hai dãy (J, K) khác nhau nhưng cùng một dãy Q.<br><span class='small text-3'>Vì sao hợp lệ: X nghĩa là cả hai giá trị đều cho đúng cặp chuyển. Kiểm tra độc lập: bảng dưới mô phỏng FF JK với cả hai cách chọn.</span>" }),
       ]),
       stepSeqTable(wantJK, sim0, sim1, wantQ),
       p("Cả hai cách đều cho Q = 1, 1, 0, 0, 1. Đó là ý nghĩa của X: <strong>tự do chọn</strong>, và kết quả vẫn đúng. Ở bài thiết kế mạch đếm, ta sẽ chọn X để mạch rút gọn nhất."),
@@ -331,6 +419,26 @@ function bitTd(v, extra = {}) {
     },
     text: isX ? "X" : String(v),
   });
+}
+
+// Worked-example card: given -> steps (each with a reason) -> optional table -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, table, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    ...(table ? [table] : []),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 function tableCard(headers, rows) {

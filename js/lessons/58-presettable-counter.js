@@ -100,6 +100,30 @@ function render(container) {
       p("<strong>Hãy thử:</strong> bấm PL và P<sub>i</sub> trong sơ đồ dưới đây. Theo dõi tín hiệu đi từ trái sang phải: PL và P<sub>i</sub> vào hai NAND (một NAND nhận P<sub>i</sub> đã qua cổng NOT), ra " + PREb + " và " + CLRb + ", rồi tới flip-flop."),
       oneFFLab(),
       p("<span class='small text-2' style='display:block;margin-top:8px'>Việc nạp là <strong>không đồng bộ</strong>: vì dùng " + PREb + "/" + CLRb + ", Q đổi ngay khi PL lên 1, không chờ cạnh CK.</span>"),
+      exampleCard("Ví dụ minh hoạ 1: mạch nạp ép từng flip-flop về đúng bit của P", {
+        given: "PL = 1, P3P2P1P0 = <span class='mono'>0110</span>. Lúc đó Q3Q2Q1Q0 đang là <span class='mono'>1001</span> (giá trị cũ bất kỳ). Tìm " + PREb + "<sub>i</sub>, " + CLRb + "<sub>i</sub> của cả bốn flip-flop và Q sau khi nạp.",
+        steps: [
+          ["FF3: P3 = 0 nên " + PREb + "<sub>3</sub> = NAND(1, 0) = 1 và " + CLRb + "<sub>3</sub> = NAND(1, " + ov("P") + "<sub>3</sub> = 1) = 0. Ngõ " + CLRb + " tích cực nên Q3 = 0.", "NAND chỉ cho 0 khi cả hai ngõ vào bằng 1; ở " + PREb + " thì P3 = 0 chặn nó, ở " + CLRb + " thì " + ov("P") + "<sub>3</sub> = 1 cho nó qua."],
+          ["FF2: P2 = 1 nên " + PREb + "<sub>2</sub> = NAND(1, 1) = 0 và " + CLRb + "<sub>2</sub> = NAND(1, 0) = 1. Ngõ " + PREb + " tích cực nên Q2 = 1.", "Bit 1 của P kéo " + PREb + " xuống 0 (đặt Q = 1), đúng dòng thứ hai của bảng chức năng."],
+          ["FF1: P1 = 1 nên giống FF2: " + PREb + "<sub>1</sub> = 0, " + CLRb + "<sub>1</sub> = 1, Q1 = 1.", "Cùng quy tắc, vì mỗi flip-flop chỉ nhìn P<sub>i</sub> của riêng nó."],
+          ["FF0: P0 = 0 nên giống FF3: " + PREb + "<sub>0</sub> = 1, " + CLRb + "<sub>0</sub> = 0, Q0 = 0.", "Bit 0 của P kéo " + CLRb + " xuống 0 (xóa Q về 0), đúng dòng thứ ba của bảng chức năng."],
+        ],
+        result: "Q3Q2Q1Q0 = <span class='mono'>0110</span> (= 6). Các chân tích cực (mức 0) là " + CLRb + "<sub>3</sub>, " + PREb + "<sub>2</sub>, " + PREb + "<sub>1</sub>, " + CLRb + "<sub>0</sub>.",
+        check: "Mô phỏng thao tác nạp không đồng bộ cho ra Q = 0110, " + PREb + "<sub>3..0</sub> = 1, 0, 0, 1 và " + CLRb + "<sub>3..0</sub> = 0, 1, 1, 0. Q bằng đúng P và không phụ thuộc giá trị cũ 1001. Ở mọi flip-flop, " + PREb + "<sub>i</sub> và " + CLRb + "<sub>i</sub> không bao giờ cùng bằng 0.",
+        mistake: "Đảo vai trò, cho P<sub>i</sub> = 1 kéo " + CLRb + " xuống thì Q ra <span class='mono'>1001</span>, là phần bù của P chứ không phải P.",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: nạp không đồng bộ và ưu tiên hơn đếm", {
+        given: "Mạch đếm lên 4 bit, P = <span class='mono'>0110</span>, Q đang là <span class='mono'>0011</span>. Diễn biến: (a) PL = 0 và có một cạnh CK; (b) rồi PL lên 1, chưa có cạnh CK nào; (c) rồi PL vẫn giữ 1 và có thêm một cạnh CK. Tìm Q sau mỗi sự kiện.",
+        steps: [
+          ["(a) PL = 0 nên cả " + PREb + " và " + CLRb + " của bốn flip-flop đều bằng 1 (không tích cực). Cạnh CK làm mạch đếm 0011 → <span class='mono'>0100</span>.", "NAND có một ngõ vào bằng 0 thì ra 1, nên P chưa có tác dụng và mạch đếm bình thường."],
+          ["(b) PL lên 1, chưa có CK. Mạch nạp ép Q thành P ngay: Q = <span class='mono'>0110</span>.", PREb + "/" + CLRb + " là ngõ không đồng bộ (bài 48): tác động ngay, không cần chờ cạnh CK."],
+          ["(c) PL vẫn bằng 1, có cạnh CK. Nếu đếm thì Q sẽ thành 0111, nhưng " + PREb + "/" + CLRb + " vẫn đang ép Q = P nên Q giữ <span class='mono'>0110</span>.", "Ngõ không đồng bộ được xét trước CK (như ở bài 50): lệnh nạp thắng lệnh đếm."],
+          ["Sau đó PL về 0 và có thêm một cạnh CK: mạch đếm tiếp 0110 → <span class='mono'>0111</span>.", "Khi PL = 0, hai ngõ không đồng bộ được thả và CK lại có tác dụng."],
+        ],
+        result: "Q lần lượt là <strong>0100</strong> (a), <strong>0110</strong> (b), <strong>0110</strong> (c), rồi <strong>0111</strong> sau khi PL về 0.",
+        check: "Mô phỏng từng sự kiện của mạch (đếm và nạp): (a) 0100 với mọi chân bằng 1; (b) 0110; (c) bước đếm thô cho 0111 nhưng thao tác nạp ghi đè về 0110; sau khi PL = 0 bước đếm cho 0111. Cả bốn kết quả khớp.",
+        mistake: "Nghĩ việc nạp chỉ xảy ra ở cạnh CK (như nạp đồng bộ) thì ở (b) sẽ trả lời Q vẫn là 0100. Mạch này nạp không đồng bộ nên Q đổi ngay khi PL lên 1.",
+      }),
       el("div", { class: "summary", style: { marginTop: "10px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "P là số chờ sẵn, PL là lệnh “nạp ngay”. Hai cổng NAND biến PL và P<sub>i</sub> thành lệnh đặt (" + PREb + " = 0) hoặc xóa (" + CLRb + " = 0) cho từng flip-flop." }),
@@ -120,6 +144,21 @@ function render(container) {
       p(
         "Hệ quả: trạng thái nạp lại chỉ tồn tại <strong>thoáng qua</strong> (cỡ vài nano giây), giống trạng thái reset ở mạch mod M. Nó không được tính là một trạng thái đếm. Vì vậy khoảng [a, b] có b − a + 1 trạng thái ổn định.",
       ),
+      exampleCard("Ví dụ minh hoạ 3: đếm lên trong khoảng nhỏ [4, 7], theo dõi từng xung CK", {
+        given: "Thiết kế mạch đếm lên chỉ đi qua 4, 5, 6, 7 rồi quay lại 4 (C = 0). Tìm P, trạng thái nạp lại, PL, số trạng thái ổn định M, và theo dõi Q cùng PL qua từng xung CK.",
+        steps: [
+          ["Chọn P = a = 4 = <span class='mono'>0100</span>.", "Bước ① của quy trình: P chính là điểm bắt đầu."],
+          ["Trạng thái nạp lại là b + 1 = 8 = <span class='mono'>1000</span>.", "Bước ②: mạch đếm lên bình thường sẽ đi từ 0111 sang 1000, ta bắt nó ngay ở trạng thái kế của b."],
+          ["Viết PL: 1000 có một bit 1 là Q3. Các số 4…7 đều có Q3 = 0, nên <span class='mono'>PL = Q3</span> chỉ bằng 1 ở 1000 trong chu kỳ đếm.", "Bước ③: một bộ giải mã chỉ cần phân biệt trạng thái nạp lại với các trạng thái ổn định, không cần kiểm tra cả bốn bit."],
+          ["Theo dõi: xung 1: 0100 → 0101. Xung 2: 0101 → 0110. Xung 3: 0110 → 0111. Ở cả ba xung PL = Q3 = 0 nên mạch đếm bình thường.", "PL = 0 làm mọi " + PREb + "/" + CLRb + " bằng 1, theo bảng chức năng ở trên."],
+          ["Xung 4: đếm thô cho 0111 → 1000, Q3 lên 1 nên PL = 1 (thoáng qua). Khi đó " + PREb + "<sub>2</sub> = 0 (P2 = 1) và " + CLRb + "<sub>3</sub> = " + CLRb + "<sub>1</sub> = " + CLRb + "<sub>0</sub> = 0 (P3 = P1 = P0 = 0): Q bị ép thành <span class='mono'>0100</span>. Q3 về 0 nên PL tự về 0.", "Đây là vòng hồi tiếp: PL lấy từ Q, nạp xong thì Q đổi và PL biến mất."],
+          ["M là số trạng thái ổn định: M = b − a + 1 = 7 − 4 + 1 = 4.", "Trạng thái nạp lại 1000 chỉ thoáng qua nên không được đếm."],
+        ],
+        result: "P = 0100, nạp lại ở 1000, PL = Q3, M = 4. Chuỗi: 4, 5, 6, 7, (8 thoáng qua), 4, 5, …",
+        table: seqTable(4, 0, 7, 6),
+        check: "Đã mô phỏng 9 xung của mạch (cả đếm lẫn nạp): chuỗi 4, 5, 6, 7, (8), 4, 5, 6, 7, (8), 4, đúng bảng trên. Với mọi trạng thái 4…7, Q3 = 0 nên không có nạp nhầm. (Dạng " + ov("Q") + "<sub>2</sub> cũng giải mã đúng trong khoảng này; nút “Rút gọn?” ở mục mô phỏng có thể hiện dạng đó.)",
+        mistake: "Lấy chính b = 7 làm trạng thái nạp lại, tức PL = Q2·Q1·Q0: mạch nạp ngay khi tới 0111 nên chuỗi chỉ là 4, 5, 6, (7), 4, … Chỉ còn 3 trạng thái ổn định và số 7 không bao giờ hiện lên.",
+      }),
       el("h3", { text: "Hai mạch mà giáo trình đã làm sẵn" }),
       el("div", { class: "grid grid-2", style: { gap: "10px" } }, [
         el("div", { class: "card card-soft-peach", style: { padding: "12px" } }, [
@@ -170,6 +209,7 @@ function render(container) {
           el("li", { html: "b = 12, nạp lại ở 13 = <span class='mono'>1101</span>." }),
           el("li", { html: "1101 có ba bit 1: Q3, Q2, Q0. Trong 3…12, số nào có cả ba bit này? Các số có Q3 = Q2 = 1 là 12 (1100), 13, 14, 15, nhưng 12 có Q0 = 0. Vậy không số nào thuộc 3…12 khớp, và <span class='mono'>PL = Q3·Q2·Q0</span>." }),
           el("li", { html: "Chuỗi: 3, 4, 5, …, 12, (13 thoáng qua), 3, 4, … Có <strong>10</strong> trạng thái ổn định (12 − 3 + 1 = 10)." }),
+          el("li", { html: "<strong>Kiểm tra:</strong> đã mô phỏng 22 xung: chuỗi 3, 4, …, 12, 3, 4, … lặp đúng mỗi 10 xung và 13 không bao giờ là trạng thái ổn định. Khi nạp, FF1 và FF0 có P = 1 (0011) nên " + PREb + " = 0, còn FF3 và FF2 có P = 0 nên " + CLRb + " = 0." }),
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "Chú ý: PL = 1 cũng xảy ra ở 1111 (15), vì 1111 cũng có Q3 = Q2 = Q0 = 1. Điều này vô hại, vì mạch không bao giờ đến 15 khi khởi động đúng từ 3." }),
       ]),
@@ -179,9 +219,10 @@ function render(container) {
         el("ol", { style: { lineHeight: "1.9", margin: 0 } }, [
           el("li", { html: "Đặt C = 1 để mạch đếm xuống (bài 57). P = 12 = <span class='mono'>1100</span>." }),
           el("li", { html: "b = 3. Đếm xuống thì trạng thái kế của 3 là 2 = <span class='mono'>0010</span>, đó là trạng thái nạp lại." }),
-          el("li", { html: "Giải mã đầy đủ cả 4 bit cho an toàn: <span class='mono'>PL = " + ov("Q3") + "·" + ov("Q2") + "·Q1·" + ov("Q0") + "</span>. (Trạng thái 0010 chỉ có một bit 1 là Q1, nên không thể chỉ kiểm tra Q1: 3, 6, 7, … cũng có Q1 = 1. Mô phỏng ở mục sau cho thấy có thể bỏ bớt Q1, nhưng giải mã đủ 4 bit là cách an toàn nhất.)" }),
+          el("li", { html: "Giải mã đầy đủ cả 4 bit cho an toàn: <span class='mono'>PL = " + ov("Q3") + "·" + ov("Q2") + "·Q1·" + ov("Q0") + "</span>. (Trạng thái 0010 chỉ có một bit 1 là Q1, nên không thể chỉ kiểm tra Q1: 3, 6, 7, … cũng có Q1 = 1. Thử cả các trạng thái cho thấy bỏ riêng Q1 (chỉ kiểm tra Q3, Q2, Q0 bằng 0) vẫn đúng, vì 0000 không nằm trong 3…12, nhưng giải mã đủ 4 bit là cách an toàn nhất.)" }),
           el("li", { html: "Khi nạp: P = 1100 nên FF3, FF2 có P<sub>i</sub> = 1 ⇒ " + PREb + " = 0 (Q = 1). FF1, FF0 có P<sub>i</sub> = 0 ⇒ " + CLRb + " = 0 (Q = 0)." }),
           el("li", { html: "Chuỗi: 12, 11, 10, …, 3, (2 thoáng qua), 12, … Có 10 trạng thái ổn định." }),
+          el("li", { html: "<strong>Kiểm tra:</strong> đã mô phỏng 22 xung đếm xuống: 11, 10, …, 3, 12, 11, … lặp mỗi 10 xung, 2 không bao giờ là trạng thái ổn định. Với P = 1100 thì các bit 1 là P3, P2 nên đúng hai flip-flop đó nhận " + PREb + " = 0." }),
         ]),
       ]),
 
@@ -192,6 +233,7 @@ function render(container) {
           el("li", { html: "b = 1, trạng thái kế khi đếm xuống là 0 = <span class='mono'>0000</span> ⇒ nạp lại ở 0000." }),
           el("li", { html: "Trạng thái 0000 không có bit 1 nào để “bắt”, nên ta phải kiểm tra cả bốn bit bằng 0: <span class='mono'>PL = NOR(Q3, Q2, Q1, Q0) = " + ov("Q3 + Q2 + Q1 + Q0") + "</span>." }),
           el("li", { html: "Khi nạp: FF3 và FF0 có P<sub>i</sub> = 1 ⇒ " + PREb + " = 0 (đặt). FF2 và FF1 có P<sub>i</sub> = 0 ⇒ " + CLRb + " = 0 (xóa)." }),
+          el("li", { html: "<strong>Kiểm tra:</strong> bảng dưới là kết quả mô phỏng của chính mạch này. Chuỗi 9, 8, …, 1, (0), 9 có 9 trạng thái ổn định (9 − 1 + 1 = 9). Nếu dùng nhầm PL chỉ kiểm tra vài bit thì sẽ nạp lại sớm, ví dụ PL = " + ov("Q3") + "·" + ov("Q2") + " bằng 1 ở cả 0011 (3), là trạng thái nằm trong 9…1." }),
         ]),
         el("div", { class: "small text-2", style: { margin: "10px 0 4px" }, text: "Bảng trạng thái:" }),
         seqTable(9, 1, 1, 11),
@@ -401,6 +443,26 @@ function reveal(label, html) {
   return el("details", { style: { marginTop: "6px" } }, [
     el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2, fontWeight: "600" }, text: label }),
     el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html }),
+  ]);
+}
+
+// Thẻ "Ví dụ minh hoạ": đề, các bước kèm lý do, rồi đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake, table }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      ...(table ? [table] : []),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
   ]);
 }
 

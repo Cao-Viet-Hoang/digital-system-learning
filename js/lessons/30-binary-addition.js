@@ -95,6 +95,18 @@ function render(container) {
         el("strong", { text: "Vì sao quy tắc này đúng? " }),
         el("span", { html: "Mỗi bit 1 ở cột i có giá trị 2ⁱ. Hai bit 1 cộng lại được 2 × 2ⁱ = 2ⁱ⁺¹, đúng bằng <em>một</em> bit 1 ở cột i + 1. Vậy cứ mỗi cặp bit 1 ta đổi thành một bit 1 ở cột bên trái; nếu còn lẻ một bit (số đếm là số lẻ) thì ghi bit 1 tại chỗ. Đó là lý do bit ghi là số đếm chia 2 lấy phần dư, còn số nhớ là phần nguyên của phép chia đó." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: áp quy tắc “đếm – viết – tách” cho từng cột", {
+        given: b("011") + " + " + b("010") + " (3 bit). Với mỗi cột, hãy tự đếm bit 1 (kể cả số nhớ vào) trước khi nhìn bảng.",
+        table: () => colTable(["011", "010"], 3),
+        steps: [
+          ["<strong>Cột 0:</strong> bit là 1 và 0, chưa có số nhớ vào, nên có <b>1</b> bit 1. Viết nhị phân " + b("1") + ": ghi 1, nhớ 0.", "cột 0 chưa có cột nào bên phải, nên số nhớ vào là 0 (quy tắc bước 1)."],
+          ["<strong>Cột 1:</strong> bit là 1 và 1, số nhớ vào 0, nên có <b>2</b> bit 1. Viết nhị phân " + b("10") + ": bit cuối là 0 để ghi, phần còn lại là 1 để nhớ.", "hai bit 1 cùng cột bằng một bit 1 ở cột bên trái (bước 3)."],
+          ["<strong>Cột 2:</strong> bit là 0 và 0, nhưng nhận số nhớ 1, nên có <b>1</b> bit 1: ghi 1, nhớ 0.", "số nhớ cũng là một bit 1 của cột này (bước 1), nên không được bỏ quên."],
+        ],
+        result: "kết quả " + b("101") + "; cột trái nhất không còn số nhớ.",
+        check: "3 + 2 = 5 và " + b("101") + " = 4 + 1 = 5 ✓.",
+        mistake: "ở cột 1 viết “1 + 1 = 2” rồi ghi 2 vào kết quả. Một cột chỉ chứa 0 hoặc 1, nên phải viết 2 thành " + b("10") + " rồi tách ghi 0, nhớ 1.",
+      }),
       p("<span class='small text-2'>Ghi chú: khi cộng từ ba số trở lên, một cột có thể có 4 bit 1 (tổng " + b("100") + "), lúc đó nhớ tới hai cột bên trái. Bài này chủ yếu cộng hai số, nên ta không đi sâu trường hợp ấy.</span>"),
 
       el("h3", { text: "Số nhớ: tên gọi và ký hiệu" }),
@@ -108,6 +120,18 @@ function render(container) {
           el("p", { class: "small", style: { margin: "6px 0 0" }, html: "là số nhớ cột i gửi sang cột i + 1. Cột i <em>nhận vào</em> số nhớ C<sub>i−1</sub> của cột bên phải. Cột 0 chưa có cột nào bên phải nên nhận vào 0." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: theo dõi số nhớ Cᵢ đi từ cột này sang cột kia", {
+        given: b("011") + " + " + b("011") + " (3 + 3). Cột nào nhận số nhớ vào? Số nhớ ra Cᵢ của cột i chính là số nhớ vào của cột nào?",
+        table: () => colTable(["011", "011"], 3),
+        steps: [
+          ["<strong>Cột 0:</strong> nhận vào 0 (không có cột bên phải), bit 1 + 1 = " + b("10") + ": ghi 0, <b>C₀ = 1</b>.", "cột 0 phải được tính trước vì nó không phụ thuộc cột nào."],
+          ["<strong>Cột 1:</strong> nhận vào C₀ = 1, cộng với bit 1 và 1 thành ba bit 1 = " + b("11") + ": ghi 1, <b>C₁ = 1</b>.", "C₀ đã biết từ bước trước, nên cột 1 mới tính được."],
+          ["<strong>Cột 2:</strong> nhận vào C₁ = 1, bit 0 và 0, có một bit 1: ghi 1, <b>C₂ = 0</b>.", "C₁ đã biết từ bước trước; cột 2 là cột trái nhất nên C₂ là nhớ cuối."],
+        ],
+        result: "kết quả " + b("110") + ". Số nhớ vào của cột i bằng số nhớ ra Cᵢ₋₁ của cột bên phải.",
+        check: "3 + 3 = 6 và " + b("110") + " = 4 + 2 = 6 ✓.",
+        mistake: "tính cột 2 trước. Khi đó chưa biết C₁ nên chỉ thấy 0 + 0 = 0 và ghi sai bit 0, trong khi bit đúng là 1.",
+      }),
       p("<strong>Vì sao phải cộng từ phải sang trái?</strong> Số nhớ chỉ đi một chiều, từ cột phải sang cột trái. Muốn biết cột i nhận được bao nhiêu thì phải tính xong cột i − 1 trước. Cộng từ trái sang phải thì ta chưa biết số nhớ để cộng vào."),
       p("<span class='small text-2'>Về cách ghi: trong các bảng của bài này, hàng <strong>“Nhớ vào cột”</strong> đặt phía trên mỗi cột số nhớ mà cột <em>đó nhận</em>. Ở các bài về mạch cộng, ta còn dùng cách ghi “nhớ ra Cᵢ” của từng cột; hai hàng này lệch nhau đúng một cột.</span>"),
 
@@ -115,6 +139,29 @@ function render(container) {
       p("Máy tính luôn làm việc với một số bit cố định. n bit có 2ⁿ tổ hợp, bắt đầu từ 0, nên số không dấu n bit lớn nhất là <strong>2ⁿ − 1</strong> (toàn bit 1):"),
       maxValueTable(),
       p("Nếu tổng của hai số lớn hơn giá trị lớn nhất này thì n bit <em>không đủ chỗ</em>. Hiện tượng đó gọi là <strong>tràn không dấu</strong> (unsigned overflow; chữ “không dấu” để phân biệt với tràn của số có dấu, học ở bài sau). Dấu hiệu nhận biết: <strong>có bit nhớ ra khỏi cột trái nhất</strong>. Ta gọi nó là <em>nhớ cuối</em> và ký hiệu C (với số 4 bit, nhớ cuối chính là C₃). Bit nhớ cuối có giá trị 2ⁿ. Nếu bỏ nó đi, kết quả n bit còn lại sẽ thiếu đúng 2ⁿ. Muốn có kết quả đúng, ta viết thêm một bit nữa, tức là dùng n + 1 bit."),
+      exampleCard("Ví dụ minh hoạ 3: tràn khi giá trị lớn nhất chỉ là 7 (3 bit)", {
+        given: "Dùng 3 bit: giá trị lớn nhất là 2³ − 1 = 7. Cộng " + b("101") + " + " + b("011") + " (5 + 3) và cho biết có tràn không.",
+        table: () => colTable(["101", "011"], 3),
+        steps: [
+          ["<strong>Dự đoán:</strong> 5 + 3 = 8, lớn hơn 7.", "theo định nghĩa, tổng lớn hơn 2ⁿ − 1 thì n bit không đủ chỗ."],
+          ["<strong>Cộng từng cột</strong> như bảng trên: cả ba cột đều tạo số nhớ, ba bit kết quả đều là 0.", "mỗi cột vẫn dùng đúng quy tắc đếm bit 1."],
+          ["<strong>Nhìn nhớ cuối</strong> ở cột trái nhất.", "C = 1 là dấu hiệu tràn, trùng với dự đoán ở bước 1."],
+        ],
+        result: "ba bit " + b("000") + " nhưng C = 1, nên kết quả đúng là bốn bit " + b("1 000") + " = 8.",
+        check: "bit nhớ cuối có giá trị 2³ = 8, và 8 + " + b("000") + " = 8 = 5 + 3 ✓.",
+        mistake: "đọc ba bit " + b("000") + " = 0 làm kết quả. Sai vì đã bỏ mất bit nhớ cuối, tức thiếu đúng 8.",
+      }),
+      exampleCard("Ví dụ minh hoạ 4: sát mốc 15 nhưng chưa tràn (4 bit)", {
+        given: "Cộng " + b("0111") + " + " + b("1000") + " (7 + 8) bằng 4 bit. Tổng đúng bằng giá trị lớn nhất 15 của 4 bit, vậy có tràn không?",
+        table: () => colTable(["0111", "1000"], 4),
+        steps: [
+          ["<strong>Mỗi cột</strong> chỉ có đúng một bit 1 (bit của X hoặc của Y), không cột nào có hai bit 1.", "hai số này không có bit 1 nào trùng cột, nên không sinh số nhớ."],
+          ["<strong>Nhìn nhớ cuối:</strong> C = 0.", "tổng 15 không lớn hơn 2⁴ − 1 = 15, nên chưa tràn."],
+        ],
+        result: "kết quả " + b("1111") + " = 15, vừa đủ 4 bit.",
+        check: "7 + 8 = 15 và " + b("1111") + " = 8 + 4 + 2 + 1 = 15 ✓. Chỉ cần cộng thêm " + b("0001") + " nữa (tổng 16) thì mới tràn.",
+        mistake: "cho rằng “bằng giá trị lớn nhất là đã tràn”. Tràn chỉ xảy ra khi tổng <em>lớn hơn</em> 15, tức từ 16 trở lên.",
+      }),
       el("div", { class: "card card-soft-sky", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Ví dụ thực tế: thanh ghi 8 bit trong CPU" }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
@@ -229,7 +276,7 @@ function render(container) {
       el("div", { class: "grid grid-2" }, [
         pitfall("❶ Quên cộng số nhớ vào cột kế", "Số nhớ cũng là một bit 1 của cột bên trái. Cách tránh: viết số nhớ nhỏ phía trên cột, và luôn đếm bit 1 “kể cả số nhớ” trước khi ghi."),
         pitfall("❷ Viết 1 + 1 = 2", "Hệ nhị phân không có chữ số 2. Hai bit 1 cho " + b("10") + " (ghi 0, nhớ 1) và ba bit 1 cho " + b("11") + " (ghi 1, nhớ 1). Cách tránh: đếm số bit 1 rồi mới đổi sang nhị phân."),
-        pitfall("❸ Đọc tổng khi đã tràn mà bỏ bit nhớ cuối", "Ở ví dụ 3, đọc 4 bit " + b("0001") + " = 1 là sai. Cách tránh: tính xong luôn nhìn nhớ cuối; nếu C = 1 thì viết nó thành bit cao nhất của kết quả."),
+        pitfall("❸ Đọc tổng khi đã tràn mà bỏ bit nhớ cuối", "Ở ví dụ 3 (1011 + 0110), đọc 4 bit " + b("0001") + " = 1 là sai. Cách tránh: tính xong luôn nhìn nhớ cuối; nếu C = 1 thì viết nó thành bit cao nhất của kết quả."),
         pitfall("❹ Cộng từ trái sang phải", "Số nhớ đi từ phải sang trái nên phải tính cột phải trước. Cách tránh: luôn bắt đầu từ cột 0."),
         pitfall("❺ Xếp lệch cột khi hai số dài khác nhau", "Ví dụ " + b("101") + " + " + b("11") + ": phải thêm số 0 vào đầu số ngắn thành " + b("011") + " để bit 0 nằm dưới bit 0. Chỉ các bit cùng trọng số mới được cộng với nhau."),
       ]),
@@ -371,6 +418,40 @@ function addTable(ops, n, opts = {}) {
     finalNote,
     onStep: opts.onStep,
   });
+}
+
+// Worked-example card: given -> steps (each with a reason) -> hidden result/check/mistake.
+// `table` is a function returning the per-column table (built from the same addSteps as the other tables).
+function exampleCard(title, { given, table, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, why]) =>
+      el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + why + "</span>" }),
+    )),
+    el("details", {}, [
+      el("summary", { text: "Xem bảng, kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      ...(table ? [table()] : []),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Static per-column table (from addSteps): bits, carry in, count of 1s, binary total, write, carry out.
+function colTable(ops, n) {
+  const s = addSteps(ops, n);
+  const headers = ["Cột", "Các bit trong cột", "Nhớ vào", "Số bit 1", "Viết nhị phân", "Ghi", "Nhớ ra"];
+  const rows = s.cols
+    .map((c, i) => [String(i), c.digits.join(" + "), String(c.carryIn), String(c.total), c.total.toString(2), String(c.digit), String(c.carryOut)])
+    .reverse();
+  return el("div", { class: "card", style: { overflowX: "auto", marginBottom: "8px" } }, [
+    el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: "14px" } }, [
+      el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { text: h })))]),
+      el("tbody", {}, rows.map((r) => el("tr", {}, r.map((t) => el("td", { class: "mono", style: { textAlign: "center" }, text: t }))))),
+    ]),
+  ]);
 }
 
 // Cell with the 0/1 background colours used across the app.

@@ -100,6 +100,17 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "đọc cột “" + CO + " S” ngược thành “S " + CO + "”. Khi cộng 1 + 1 = 10<sub>2</sub>, chữ số <em>trái</em> (1) là số nhớ " + CO + ", chữ số <em>phải</em> (0) là bit tổng S. Nếu đọc ngược, bạn sẽ có S = 1 và " + CO + " = 0 — sai." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: đọc bảng chân trị theo chiều ngược", {
+        given: "Một mạch cộng bán phần cho ra số 2 bit " + CO + " S = <span class='mono'>01<sub>2</sub></span>. Hỏi cặp (X, Y) nào có thể đã được đưa vào?",
+        steps: [
+          ["Tách số 2 bit: chữ số trái là " + CO + " = 0, chữ số phải là S = 1.", "Theo quy ước ở trên, " + CO + " là bit cao (bên trái), S là bit thấp (bên phải)."],
+          ["Tìm trong cột “" + CO + " S” của bảng các hàng bằng 01: đó là hàng (X, Y) = (0, 1) và hàng (X, Y) = (1, 0).", "Bảng chân trị liệt kê mọi tổ hợp ngõ vào, nên mọi cặp tạo ra kết quả này đều nằm trong bảng."],
+          ["Thử lại từng cặp bằng phép cộng: 0 + 1 = 1 = 01<sub>2</sub> và 1 + 0 = 1 = 01<sub>2</sub>.", "Hai phép cộng đều cho đúng số 2 bit đã cho."],
+        ],
+        result: "Có <strong>hai</strong> cặp: (X, Y) = (0, 1) hoặc (1, 0). Chỉ nhìn kết quả thì không biết cặp nào.",
+        check: "Cặp (0, 0) cho 00 và cặp (1, 1) cho 10, đều khác 01 nên bị loại. Thử cả 4 hàng đều khớp bảng.",
+        mistake: "Kết luận “chắc chắn là (0, 1)” là sai: phép cộng giao hoán nên hai hàng giữa cho cùng kết quả. Riêng " + CO + " = 1 thì chỉ có một cặp duy nhất là (1, 1).",
+      }),
       el("h3", { text: "Từ bảng chân trị đến biểu thức" }),
       p("Ta dùng đúng quy trình thiết kế mạch tổ hợp đã học: nhìn từng cột ngõ ra, tìm các hàng bằng 1, rồi viết biểu thức."),
       el("div", { class: "grid grid-2", style: { gap: "10px" } }, [
@@ -116,6 +127,17 @@ function render(container) {
           el("p", { class: "small", style: { marginBottom: 0 }, html: "Đây chính là cổng AND: chỉ khi <em>cả hai</em> bit là 1 thì cột mới “đầy” và phải nhớ 1 sang trái. Vậy <strong>" + CO + " = X·Y</strong>." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: dùng đúng quy trình cho một cột ngõ ra khác", {
+        given: "Giả sử có cột ngõ ra T với T = 1 ở hai hàng (X, Y) = (0, 0) và (1, 1), còn lại T = 0. Hãy viết biểu thức của T theo cùng quy trình đã dùng cho S.",
+        steps: [
+          ["Hàng (0, 0) cho số hạng AND có mỗi biến “đúng giá trị” của hàng: " + ov("X") + "·" + ov("Y") + " (cả hai bằng 0 nên phải đảo).", "Số hạng AND chỉ bằng 1 đúng ở hàng đó: mỗi biến bằng 0 được lấy phủ định để thành 1."],
+          ["Hàng (1, 1) cho số hạng X·Y.", "Cả hai biến bằng 1 nên giữ nguyên, không đảo."],
+          ["OR hai số hạng lại: T = " + ov("X") + ov("Y") + " + XY.", "T = 1 khi một trong các hàng có T = 1, nên các số hạng được nối bằng OR."],
+        ],
+        result: "T = " + ov("X") + ov("Y") + " + XY.",
+        check: "Thử cả 4 hàng: (0, 0) cho 1, (0, 1) cho 0, (1, 0) cho 0, (1, 1) cho 1, khớp với cột T. T luôn ngược với S: T bằng 1 khi X và Y <em>giống nhau</em>, nên T là cổng XNOR.",
+        mistake: "Quên đảo ở hàng (0, 0) và viết X·Y cho cả hai hàng là sai: số hạng X·Y cho 0 tại (0, 0), mất một hàng có T = 1.",
+      }),
       el("div", { class: "card", style: { padding: "14px", marginTop: "10px" } }, [
         el("div", { style: { fontWeight: "700", marginBottom: "6px" }, text: "Dòng tín hiệu đi qua mạch" }),
         el("ol", { style: { lineHeight: "1.9", margin: 0 } }, [
@@ -125,6 +147,17 @@ function render(container) {
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "Hai cổng làm việc <em>song song</em> trên cùng hai bit vào, nên mạch chỉ cần hai cổng." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: theo dõi tín hiệu với X = 1, Y = 0", {
+        given: "Đưa X = 1 và Y = 0 vào mạch cộng bán phần. Cho biết giá trị trên từng nhánh và ở hai ngõ ra.",
+        steps: [
+          ["Mỗi bit chia thành hai nhánh mang cùng giá trị: nhánh XOR nhận (1, 0), nhánh AND nhận (1, 0).", "Một dây có thể nối tới nhiều cổng và luôn mang cùng một mức logic."],
+          ["Cổng XOR: S = 1 " + XOR + " 0 = 1.", "XOR cho 1 khi hai ngõ vào khác nhau, mà 1 khác 0."],
+          ["Cổng AND: " + CO + " = 1·0 = 0.", "AND chỉ cho 1 khi cả hai ngõ vào bằng 1; ở đây Y = 0 nên ngõ ra bằng 0."],
+        ],
+        result: "S = 1, " + CO + " = 0, tức " + CO + " S = <span class='mono'>01<sub>2</sub></span>.",
+        check: "Cộng thật: 1 + 0 = 1 = 01<sub>2</sub>, khớp. Hàng (1, 0) của bảng chân trị cũng ghi S = 1, " + CO + " = 0; thử cả 4 tổ hợp đều khớp bảng.",
+        mistake: "Thấy X = 1 rồi cho " + CO + " = 1 là sai. Số nhớ cần <em>cả hai</em> bit bằng 1; chỉ một bit bằng 1 thì cột vẫn còn chỗ.",
+      }),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "mạch cộng bán phần có 2 vào (X, Y), 2 ra (S, " + CO + "); <span class='mono'>S = X " + XOR + " Y</span> và <span class='mono'>" + CO + " = X·Y</span>." }),
@@ -204,6 +237,17 @@ function render(container) {
         el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2, fontWeight: "600" }, text: "Điểm chung của các tổ hợp sai" }),
         el("div", { class: "small", style: { padding: "6px 0 0 12px", lineHeight: "1.8" }, html: "Mạch chỉ sai khi <strong>HA₀ cho " + CO + " = 1</strong> (tức A₀ = B₀ = 1). Khi đó cột 1 thật sự phải cộng <em>ba</em> bit: A₁, B₁ và số nhớ từ cột 0. Nhưng HA₁ chỉ có hai ngõ vào, nên số nhớ của HA₀ không có chỗ để đi vào — nó bị bỏ rơi. Mạch “đúng” trong các trường hợp còn lại chỉ vì chưa có số nhớ nào cần chuyển." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: hai mạch cộng bán phần khi có và khi không có số nhớ", {
+        given: "Cộng A = <span class='mono'>10<sub>2</sub></span> (2) với B = <span class='mono'>01<sub>2</sub></span> (1), rồi A = <span class='mono'>11<sub>2</sub></span> (3) với B = <span class='mono'>01<sub>2</sub></span> (1), bằng HA₀ (cột 0) và HA₁ (cột 1). Ghép kết quả thành số 3 bit (" + CO + " của HA₁, S₁, S₀).",
+        steps: [
+          ["Trường hợp 1: HA₀ nhận (A₀, B₀) = (0, 1) cho S₀ = 1, " + CO + " = 0. HA₁ nhận (A₁, B₁) = (1, 0) cho S₁ = 1, " + CO + " = 0. Ghép: <span class='mono'>011</span>.", "Mỗi HA tính đúng phép cộng hai bit của cột nó."],
+          ["Trường hợp 2: HA₀ nhận (1, 1) cho S₀ = 0, " + CO + " = 1. HA₁ nhận (A₁, B₁) = (1, 0) cho S₁ = 1, " + CO + " = 0. Ghép: <span class='mono'>010</span>.", "Ngõ " + CO + " của HA₀ không nối vào đâu cả, vì HA₁ không có ngõ nhận số nhớ."],
+          ["Đối chiếu với phép cộng thật: 2 + 1 = 3 = <span class='mono'>011<sub>2</sub></span> và 3 + 1 = 4 = <span class='mono'>100<sub>2</sub></span>.", "Đổi về thập phân và nhị phân 3 bit là cách kiểm độc lập với mạch."],
+        ],
+        result: "Trường hợp 1 đúng (<span class='mono'>011</span>). Trường hợp 2 sai: mạch cho <span class='mono'>010</span> = 2 trong khi đáp án là <span class='mono'>100</span> = 4.",
+        check: "Trường hợp 2 thiếu đúng 2 (= 4 − 2): số nhớ 1 từ cột 0 có trọng số 2, bị bỏ rơi nên cột 1 thiếu một đơn vị 2. Thử cả 16 cặp (A, B): mạch sai ở đúng 4 cặp, và cả 4 đều có A₀ = B₀ = 1.",
+        mistake: "Thấy trường hợp 1 đúng rồi kết luận “ghép hai HA là đủ” là sai: mạch chỉ đúng khi HA₀ không tạo số nhớ.",
+      }),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "mạch cộng bán phần đúng cho cột đầu tiên, nhưng khi có số nhớ từ cột bên phải thì nó không có ngõ để nhận. Đó là giới hạn chính của nó." }),
@@ -341,6 +385,25 @@ function render(container) {
 // ============================================================================
 // Static pieces
 // ============================================================================
+// Worked-example card: given -> steps (each with a reason) -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function nameRow(sym, kind, meaning) {
   return el("tr", {}, [
     el("td", { class: "mono", style: { fontWeight: "700", whiteSpace: "nowrap" }, html: sym }),

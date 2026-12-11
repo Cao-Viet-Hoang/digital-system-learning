@@ -71,6 +71,21 @@ function render(container) {
         el("li", { html: "<strong>Bìa Karnaugh</strong>: rút gọn từng ngõ vào thành một phương trình (gọi là <strong>phương trình ngõ vào</strong>)." }),
         el("li", { html: "<strong>Vẽ mạch và kiểm tra</strong>: mô phỏng lại trình tự." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: chạy trọn 6 bước cho mạch đếm xuống 2 bit", {
+        given: "Thiết kế mạch đếm xuống 2 bit (3, 2, 1, 0) dùng FF T. Hãy tự điền cột T cho từng hàng và rút gọn T1, T0 trước khi mở đáp án; rồi so với mạch đếm lên 2 bit (T1 = Q0, T0 = 1).",
+        steps: [
+          ["<strong>Số FF</strong>: 4 trạng thái, 2<sup>2</sup> = 4 nên cần 2 FF (FF1, FF0), CK nối chung.", "n nhỏ nhất thỏa 2<sup>n</sup> ≥ số trạng thái; CK chung để mọi FF đổi cùng một cạnh."],
+          ["<strong>Trình tự</strong>: 3 → 2 → 1 → 0 → (về 3), tức 11 → 10 → 01 → 00 → 11.", "Đếm xuống là trừ 1; sau 0 quay lại số lớn nhất vì mạch chỉ có 2 bit."],
+          [`<strong>Bảng trạng thái</strong>: ${Qn1} là ${Qn} trừ 1 (hàng 00 quay vòng sang 11).`, "Mỗi hàng chỉ cần biết trạng thái kế của nó."],
+          ["<strong>Cột T</strong> (T = " + Qn + " ⊕ " + Qn1 + ", bit đổi thì 1): 11 → 10 cho T1T0 = <span class='mono'>01</span>; 10 → 01 cho <span class='mono'>11</span>; 01 → 00 cho <span class='mono'>01</span>; 00 → 11 cho <span class='mono'>11</span>.", "Bảng kích thích FF T: T = 1 khi Q đổi, T = 0 khi Q giữ."],
+          ["<strong>Rút gọn</strong>: T0 = 1 ở cả 4 ô nên T0 = 1. T1 = 1 ở ô 0 và 2 (Q0 = 0) nên T1 = " + nq(0) + ".", "Hai ô 0 và 2 chỉ khác Q1 nên Q1 bị loại; ô K đánh theo giá trị trạng thái hiện tại."],
+          ["<strong>Kiểm tra</strong>: từ 11: T1 = " + nq(0) + " = 0, T0 = 1 nên chỉ Q0 lật, ra 10; từ 10: T1 = 1, T0 = 1 nên ra 01; từ 01: T1 = 0 nên ra 00; từ 00: T1 = 1, T0 = 1 nên ra 11.", "FF T lật khi T = 1 và giữ khi T = 0; chạy hết 4 trạng thái để bắt cả hàng quay vòng."],
+        ],
+        result: "T0 = 1, T1 = " + nq(0) + ". Khác mạch đếm lên 2 bit (T1 = Q0): T1 của đếm xuống bằng 1 ở ô 0, 2 còn đếm lên bằng 1 ở ô 1, 3.",
+        check: "Chuỗi mô phỏng của mạch vừa thiết kế: 3 → 2 → 1 → 0 → 3 (khớp bảng trạng thái, mọi hàng đều đúng).",
+        mistake: "Dùng T1 = Q0 (phương trình đếm lên): từ 11, T1 = 1 và T0 = 1 nên cả hai bit lật, ra 00 (đếm lên quay vòng) chứ không phải 10.",
+        extra: tTable(2, sequenceDown(2)),
+      }),
       p("Chỉ có bước 2 và bước 3 là khác khi đổi chiều đếm: trình tự đi từ lớn xuống nhỏ. Bài này không có khái niệm mới, nhưng có hai điểm rất dễ làm sai."),
       el("div", { class: "grid grid-2", style: { gap: "10px" } }, [
         el("div", { class: "card card-soft-peach", style: { padding: "12px" } }, [
@@ -78,12 +93,24 @@ function render(container) {
           el("p", { class: "small", html: "Hàng đầu của bảng ứng với trạng thái 7 (<span class='mono'>111</span>), hàng cuối ứng với trạng thái 0. Nhưng <strong>ô của bìa Karnaugh luôn đánh số theo giá trị của trạng thái hiện tại</strong>. Hàng đầu của bảng phải đặt vào <strong>ô 7</strong>, không phải ô 0." }),
           el("p", { class: "small", style: { marginBottom: 0 }, html: "Lý do: ô số k của bìa K đại diện cho tổ hợp Q2Q1Q0 = k, và T là hàm của tổ hợp đó. Thứ tự các hàng trong bảng chỉ là cách ta liệt kê." }),
         ]),
-        el("div", { class: "card card-soft-sky", style: { padding: "12px" } }, [
+        el("div", { class: "card card-soft-butter", style: { padding: "12px" } }, [
           el("h3", { text: "Điểm 2: hàng quay vòng", style: { marginTop: 0 } }),
           el("p", { class: "small", html: "Sau trạng thái 0, mạch đếm xuống quay lại trạng thái <strong>cao nhất</strong> (7 với 3 bit, 15 với 4 bit), vì mạch chỉ có n bit và không có số âm. Hàng <span class='mono'>000 → 111</span> làm đổi mọi bit nên có T = 1 ở mọi cột." }),
           el("p", { class: "small", style: { marginBottom: 0 }, html: "Chú ý: đến cuối bài ta sẽ nhìn lại cả bảng để thấy một quy luật chung." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: đặt cột T2 của bảng đếm xuống 3 bit vào bìa K", {
+        given: "Bảng đếm xuống 3 bit viết từ trên xuống (7 … 0), cột T2 như dưới đây. Hãy cho biết ô nào của bìa K bằng 1 và rút ra T2.",
+        table: t2ColumnTable(),
+        steps: [
+          ["Tìm các hàng có T2 = 1: hàng thứ 4 (hiện tại 100) và hàng thứ 8 (hiện tại 000).", "Chỉ hai hàng này có Q2 đổi; hàng thứ 8 là hàng quay vòng 000 → 111."],
+          ["Đổi giá trị hiện tại sang số ô: 100 là ô 4, 000 là ô 0.", "Ô K đánh theo giá trị Q2Q1Q0 hiện tại, không theo vị trí hàng."],
+          ["Điền 1 vào ô 0 và 4, các ô còn lại bằng 0. Hai ô đều có Q1Q0 = 00 nên gom thành một nhóm đôi.", "Trong nhóm, Q2 lúc 0 lúc 1 nên bị loại khỏi tích; Q1 và Q0 đều bằng 0."],
+        ],
+        result: "T2 = " + nq(1) + nq(0) + " (T2 = 1 ở ô 0 và 4).",
+        check: "Duyệt cả 8 trạng thái: " + nq(1) + nq(0) + " = 1 đúng ở 000 và 100, khớp cột T2 của bảng; mô phỏng mạch ở 100 cho T2T1T0 = 111 nên 100 → 011 như bảng.",
+        mistake: "Đặt theo thứ tự hàng (hàng 4 vào ô 3, hàng 8 vào ô 7): được ô 3 và 7, tức Q1Q0 = 11, ra T2 = Q1Q0, chính là phương trình của mạch đếm lên.",
+      }),
       el("div", { class: "alert alert-success", style: { marginTop: "10px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { text: "quy trình giữ nguyên; chỉ trình tự đếm đổi thành 7 … 0 (hoặc 15 … 0); và ô bìa K luôn đánh theo giá trị trạng thái hiện tại." }),
@@ -135,8 +162,8 @@ function render(container) {
       ]),
       revealTry(
         "Tự thử (biến thể)",
-        "Thiết kế mạch đếm xuống <strong>2 bit</strong> (3, 2, 1, 0) dùng FF T. Hãy lập bảng 4 hàng và tìm T1, T0 trước khi mở đáp án.",
-        "Bảng (T1T0): 11 → 10 cho <strong>01</strong>; 10 → 01 cho <strong>11</strong>; 01 → 00 cho <strong>01</strong>; 00 → 11 cho <strong>11</strong>. T0 = 1 ở cả 4 hàng nên <strong>T0 = 1</strong>. T1 = 1 ở các trạng thái 10 và 00 (Q0 = 0) nên <strong>T1 = " + nq(0) + "</strong>.",
+        "Trong mạch đếm xuống 3 bit, hãy điền T2T1T0 cho hàng <span class='mono'>010 → 001</span> bằng cách hỏi từng bit “có đổi không?”, rồi kiểm tra bằng T2 = " + nq(1) + nq(0) + ", T1 = " + nq(0) + ", T0 = 1.",
+        "Q2: 0 → 0 giữ, T2 = 0. Q1: 1 → 0 đổi, T1 = 1. Q0: 0 → 1 đổi, T0 = 1. Hàng là <strong>011</strong>. Kiểm bằng phương trình: Q1 = 1 nên T2 = " + nq(1) + nq(0) + " = 0; Q0 = 0 nên T1 = 1; T0 = 1. Cùng kết quả 011.",
       ),
 
       el("h3", { text: "Ví dụ 2: đếm xuống 4 bit (15, 14, …, 0)", style: { marginTop: "20px" } }),
@@ -164,6 +191,17 @@ function render(container) {
       el("h3", { text: "So sánh với mạch đếm lên", style: { marginTop: "20px" } }),
       compareTable(),
       p("Nhìn hai cột: phương trình đếm xuống giống phương trình đếm lên, chỉ khác là mỗi Q được thay bằng " + ov("Q") + " (Q có gạch trên). Vì sao lại như vậy? Ta sẽ giải thích ở mục sau."),
+      exampleCard("Ví dụ minh hoạ 3: cùng một trạng thái 0101, hai phương trình cho hai kết quả", {
+        given: "Mạch 4 bit đang ở Q3Q2Q1Q0 = <span class='mono'>0101</span> (5). Tính T3T2T1T0 và trạng thái kế khi mạch đếm lên rồi khi mạch đếm xuống, bằng cách thay vào các phương trình ở bảng so sánh.",
+        steps: [
+          ["Đếm lên: Q0 = 1, Q1 = 0, Q2 = 1. T1 = Q0 = 1; T2 = Q1Q0 = 0·1 = 0; T3 = Q2Q1Q0 = 1·0·1 = 0; T0 = 1. Vậy T3T2T1T0 = <span class='mono'>0011</span>.", "Phương trình đếm lên lấy từ bảng so sánh, thay giá trị Q hiện tại."],
+          ["Đếm xuống: T1 = " + nq(0) + " = 0; T2 = " + nq(1) + nq(0) + " = 1·0 = 0; T3 = " + nq(2) + nq(1) + nq(0) + " = 0·1·0 = 0; T0 = 1. Vậy T3T2T1T0 = <span class='mono'>0001</span>.", "Phương trình đếm xuống: Q thay bằng " + ov("Q") + "; Q0 = 1 nên " + nq(0) + " = 0."],
+          ["Lật các bit có T = 1: đếm lên 0101 ⊕ 0011 = <span class='mono'>0110</span> (6); đếm xuống 0101 ⊕ 0001 = <span class='mono'>0100</span> (4).", "FF T lật khi T = 1, nên trạng thái kế là Q xor T."],
+        ],
+        result: "Đếm lên 5 → 6; đếm xuống 5 → 4.",
+        check: "Khớp bảng trạng thái: 5 + 1 = 6 và 5 − 1 = 4. Bảng đếm xuống ở trên cũng có hàng 0101 → 0100 với T = 0001.",
+        mistake: "Dùng phương trình đếm lên cho mạch đếm xuống: T = 0011 làm 0101 thành 0110 (6) thay vì 0100 (4).",
+      }),
       revealTry(
         "Tự thử (biến thể)",
         "Trong mạch đếm xuống 4 bit, hãy điền T3T2T1T0 cho hàng <span class='mono'>1010 → 1001</span> (10 → 9) bằng cách hỏi từng bit “có đổi không?”. Sau đó kiểm tra bằng phương trình: thay Q3Q2Q1Q0 = 1010 vào T1, T2, T3 có ra cùng kết quả không?",
@@ -190,6 +228,18 @@ function render(container) {
         el("strong", { text: "Đọc theo ngôn ngữ thường: " }),
         el("span", { html: "đếm lên, một bit lật khi <em>mọi bit thấp hơn đều là 1</em> (sắp có nhớ). Đếm xuống, một bit lật khi <em>mọi bit thấp hơn đều là 0</em> (sắp phải mượn). “Đều là 1” biến thành “đều là 0” khi đổi Q thành " + ov("Q") + "." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: lật chuỗi bit qua " + ov("Q") + " ở trạng thái 0100", {
+        given: "Mạch đếm xuống 4 bit đang ở Q3Q2Q1Q0 = <span class='mono'>0100</span> (4). Dùng ý " + ov("Q") + " đang đếm lên để tìm T3T2T1T0 mà không lập bảng.",
+        steps: [
+          ["Bù từng bit: " + ov("Q") + " = <span class='mono'>1011</span> (11 = 15 − 4).", "Bù từng bit của số 4 bit cho ra 15 trừ số đó."],
+          ["Một xung CK làm Q xuống 3 (<span class='mono'>0011</span>), nên " + ov("Q") + " lên 12 (<span class='mono'>1100</span>), tức cộng 1: 1011 + 1 = 1100.", "Khi Q đếm xuống thì " + ov("Q") + " đếm lên."],
+          ["Cộng 1 vào 1011: bit 0 lật (1 → 0) và nhớ sang bit 1; bit 1 lật (1 → 0) và nhớ sang bit 2; bit 2 lật (0 → 1) và hết nhớ; bit 3 giữ.", "Cộng 1 chỉ lật các bit thấp liên tiếp là 1 cùng bit 0 đầu tiên bên trên chúng."],
+          ["Viết điều kiện lật theo " + ov("Q") + ": T1 = " + nq(0) + " = 1; T2 = " + nq(1) + nq(0) + " = 1·1 = 1; T3 = " + nq(2) + nq(1) + nq(0) + " = 0·1·1 = 0; T0 = 1.", "Cùng điều kiện lật của mạch đếm lên, chỉ đổi Q thành " + ov("Q") + "."],
+        ],
+        result: "T3T2T1T0 = <span class='mono'>0111</span>.",
+        check: "Đối chiếu bảng đếm xuống: hàng 0100 → 0011 có T = 0100 ⊕ 0011 = 0111 ✔.",
+        mistake: "Thay vì " + ov("Q") + " dùng Q: T2 = Q1Q0 = 0 và T1 = Q0 = 0 cho T = 0001, nghĩa là 0100 → 0101 (đếm lên).",
+      }),
       p("Bìa Karnaugh của T2 cũng cho thấy điều này. Ô 3 và 7 (đếm lên) và ô 0 và 4 (đếm xuống) cùng là một nhóm đôi; ô k của bìa bên trái “phản chiếu” thành ô 7 − k của bìa bên phải:"),
       el("div", { style: { display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center" } }, [
         el("div", { class: "card", style: { padding: "8px" } }, [kmapOf(eqUp3, "T2", 3, "T2 đếm lên")]),
@@ -341,6 +391,44 @@ function predictCard() {
   }
   draw();
   return host;
+}
+
+// Worked-example card: Đề -> steps with the reason each is valid -> answer hidden in <details>.
+function exampleCard(title, { given, table, steps, result, check, mistake, extra }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    ...(table ? [table] : []),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      ...(extra ? [extra] : []),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Column T2 of the 3-bit down counter, rows in counting order (7 ... 0).
+function t2ColumnTable() {
+  const table = buildStateTable(sequenceDown(3), 3, "T");
+  const rows = sequenceDown(3).map((s, k) => ({ k: k + 1, r: table.find((r) => r.present === s) }));
+  return el("div", { style: { overflowX: "auto" } }, [
+    el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: "14px" } }, [
+      el("thead", {}, [el("tr", {}, ["Hàng thứ", `${Qn} (Q2Q1Q0)`, `${Qn1} (Q2Q1Q0)`, "T2"].map((h) => el("th", { text: h })))]),
+      el("tbody", {}, rows.map(({ k, r }) => el("tr", {}, [
+        el("td", { class: "mono", style: { textAlign: "center", color: COLORS.text2 }, text: String(k) }),
+        el("td", { class: "mono", style: { textAlign: "center" }, text: stateStr(r.present, 3) }),
+        el("td", { class: "mono", style: { textAlign: "center" }, text: stateStr(r.next, 3) }),
+        el("td", { class: "mono", style: { textAlign: "center", fontWeight: "700", background: r.inputs.T2 === 1 ? COLORS.logic1Bg : COLORS.logic0Bg }, text: String(r.inputs.T2) }),
+      ]))),
+    ]),
+  ]);
 }
 
 function mistakeCard(title, html) {

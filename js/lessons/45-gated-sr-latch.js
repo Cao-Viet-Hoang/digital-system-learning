@@ -104,6 +104,17 @@ function render(container) {
         el("strong", { text: "Lỗi hay gặp: " }),
         el("span", { html: "dùng nhầm bảng của flip-flop R'S' cho S, R. Ở R'S', số 0 mới là lệnh. Ở mạch có E, số <strong>1</strong> mới là lệnh (khi E = 1). Hai cổng NAND phía trước đã “đảo” giúp bạn." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: đi qua hai cổng NAND phía trước rồi tới lõi", {
+        given: "Q đang bằng 0 (nên " + ov("Q") + " = 1). Cho ba khoảng liên tiếp có (E, S, R) lần lượt là (0, 1, 1), (1, 1, 0), (1, 0, 0). Tính " + ov("S") + ", " + ov("R") + " của lõi và Q sau mỗi khoảng.",
+        steps: [
+          ["Khoảng 1, (E, S, R) = (0, 1, 1): NAND3 và NAND4 đều có ngõ vào E = 0 nên " + ov("S") + " = " + ov("R") + " = 1. Lõi nhận (1, 1) nên giữ: Q = 0.", "NAND chỉ cần một ngõ vào bằng 0 là ra 1. Vì thế S = R = 1 ở đây bị chặn hoàn toàn."],
+          ["Khoảng 2, (1, 1, 0): " + ov("S") + " = NOT(1·1) = 0, " + ov("R") + " = NOT(1·0) = 1. Lõi nhận (0, 1): đặt, nên Q = 1 và " + ov("Q") + " = 0.", "Với E = 1, mỗi NAND chỉ đảo ngõ vào còn lại; lõi nhận (0, 1) là hàng đặt của flip-flop R'S'."],
+          ["Khoảng 3, (1, 0, 0): " + ov("S") + " = NOT(1·0) = 1, " + ov("R") + " = NOT(1·0) = 1. Lõi nhận (1, 1) nên giữ: Q vẫn bằng 1.", "Khi S = R = 0, cả hai NAND đều ra 1 dù E = 1; lõi giữ giá trị đã đặt ở khoảng 2."],
+        ],
+        result: "Q = <strong>0, 1, 1</strong>; " + ov("S") + " của lõi = 1, 0, 1; " + ov("R") + " của lõi = 1, 1, 1.",
+        check: "Đối chiếu hai thẻ “E = 0: cửa đóng” và “E = 1: cửa mở” ở trên: E = 0 thì giữ; E = 1, S = 1 thì đặt; S = R = 0 thì lõi nhận (1, 1) nên giữ, khớp. Mô phỏng ở mức cổng (hai NAND nối chéo, lặp tới khi ổn định) cũng cho kết quả trùng.",
+        mistake: "Đọc S = 1 ở khoảng 2 như ngõ " + ov("S") + " = 1 của flip-flop R'S' sẽ cho lõi nhận (1, 0) và Q = 0: sai. S, R ở ngoài tích cực mức <strong>cao</strong>, và cổng NAND phía trước đã đảo chúng thành " + ov("S") + " = 0.",
+      }),
       el("h3", { text: "Ký hiệu khối" }),
       el("div", { class: "card", style: { display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap", justifyContent: "center" } }, [
         el("div", { style: { width: "130px", maxWidth: "100%" } }, [ffSymbol("SR_EN", { label: "RS có E" })]),
@@ -148,6 +159,28 @@ function render(container) {
         el("span", { html: "quên rằng S = R = 1 vẫn bị cấm khi E = 1. E chỉ “khóa” được mạch khi E = 0; mở khóa rồi thì ta phải tự tránh ra lệnh đặt và xóa cùng lúc." }),
       ]),
 
+      exampleCard("Ví dụ minh hoạ 2: một hàng của bảng phải đúng với cả hai trạng thái trước", {
+        given: "Kiểm hàng (E, S, R) = (1, 1, 0) của bảng chức năng: lần lượt giả sử Q trước đó là 0 rồi là 1, tính Q mới.",
+        steps: [
+          ["Tính ngõ của lõi: " + ov("S") + " = NOT(1·1) = 0, " + ov("R") + " = NOT(1·0) = 1. Hai giá trị này không phụ thuộc Q trước đó.", "Hai cổng NAND3, NAND4 chỉ nhận E, S, R; chúng không nối với Q."],
+          ["Trường hợp Qₙ = 0, " + ov("Q") + " = 1: " + ov("S") + " = 0 là một ngõ vào 0 của NAND1 nên Q = 1. Q = 1 cùng " + ov("R") + " = 1 vào NAND2 cho " + ov("Q") + " = 0.", "NAND1 có một ngõ vào bằng 0 thì ra 1, không cần biết ngõ hồi tiếp."],
+          ["Trường hợp Qₙ = 1, " + ov("Q") + " = 0: NAND1 vẫn có " + ov("S") + " = 0 nên Q = 1, và " + ov("Q") + " = NOT(1·1) = 0. Không có gì đổi.", "Lệnh đặt cho cùng một kết quả dù trước đó Q là bao nhiêu."],
+        ],
+        result: "Cả hai trường hợp đều cho Q = 1, " + ov("Q") + " = 0. Vì vậy ô Q của hàng này ghi cố định <strong>1</strong>, không cần ghi Qₙ.",
+        check: "Khác với hàng “giữ”, ô Q ghi Qₙ vì kết quả đi theo trạng thái cũ. Thử mọi tổ hợp (E, S, R) không cấm × Qₙ ∈ {0, 1} ở mức cổng đều khớp với bảng.",
+        mistake: "Ghi Qₙ cho hàng đặt vì nghĩ “mạch luôn phụ thuộc trạng thái cũ”. Chỉ hàng giữ mới phụ thuộc Qₙ; hàng đặt và xóa cho kết quả cố định.",
+      }),
+      exampleCard("Ví dụ minh hoạ 3: vì sao hạ E sau tổ hợp cấm cho kết quả không đoán trước", {
+        given: "E = S = R = 1 (hàng cấm), sau đó E hạ về 0. Hỏi Q sau khi hạ E.",
+        steps: [
+          ["Khi E = S = R = 1: " + ov("S") + " = " + ov("R") + " = 0 nên cả hai NAND của lõi ra 1: Q = " + ov("Q") + " = 1.", "Mỗi NAND của lõi có một ngõ vào 0 nên ra 1; đây chính là hàng cấm."],
+          ["Hạ E về 0: " + ov("S") + " và " + ov("R") + " cùng quay về 1 một lúc. Lõi nhận (1, 1), tức “giữ”, nhưng giá trị cần giữ là Q = " + ov("Q") + " = 1, không phải một trạng thái hợp lệ.", "Mỗi NAND khi đó có công thức Q = NOT(" + ov("Q") + "), " + ov("Q") + " = NOT(Q): chúng đẩy nhau về hướng ngược lại."],
+          ["Hai trạng thái ổn định của lõi với (1, 1) là (Q, " + ov("Q") + ") = (0, 1) hoặc (1, 0): thử vào Q = NOT(" + ov("Q") + ") và " + ov("Q") + " = NOT(Q) thì cả hai đều thỏa. Cổng nào đổi trước thì mạch rơi vào trạng thái đó.", "Tốc độ hai cổng không bao giờ giống hệt nhau, và ta không biết cổng nào nhanh hơn."],
+        ],
+        result: "Q có thể là 0 hoặc 1, <strong>không đoán trước được</strong>.",
+        check: "Thử bốn cặp (Q, " + ov("Q") + ") với hai ngõ của lõi cùng bằng 1: chỉ (0, 1) và (1, 0) ổn định, còn (0, 0) và (1, 1) thì không. Chỉ trong mô hình lý tưởng (hai cổng trễ bằng nhau tuyệt đối, đổi đồng thời) mạch mới dao động (1, 1) → (0, 0) → (1, 1) → …; mạch thật luôn có một cổng nhanh hơn nên rơi vào (0, 1) hoặc (1, 0).",
+        mistake: "Kết luận “E = 0 nên giữ, Q vẫn bằng 1”. Q = " + ov("Q") + " = 1 không phải trạng thái giữ được, nên chữ “giữ” ở đây không có nghĩa.",
+      }),
       el("h3", { text: "Theo dõi một chuỗi thời gian" }),
       p("Giả sử Q ban đầu bằng 0. Mỗi cột dưới đây là một khoảng thời gian, trong khoảng đó E, S, R đứng yên. Ta đi qua ba cột đầu thật chậm."),
       el("div", { class: "card card-soft-lavender", style: { padding: "14px" } }, [
@@ -185,6 +218,18 @@ function render(container) {
         el("strong", { text: "Vấn đề: " }),
         el("span", { html: "chỉ trong <em>một</em> lần E = 1, Q đã đổi <strong>hai</strong> lần. Số lần đổi phụ thuộc E dài bao lâu và S, R thay đổi bao nhiêu lần, mà ta thường không kiểm soát được. Điều ta muốn là: mỗi lần cho phép, flip-flop đổi tối đa một lần. Bài sau sẽ giải quyết bằng xung clock." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: một xung nhiễu ngắn lọt vào khi E còn mở", {
+        given: "Q ban đầu bằng 0, E = 1 suốt bốn khoảng. Ta muốn Q luôn bằng 0 (R = 0 suốt), nhưng S bị nhiễu lên 1 trong đúng khoảng 2: (S, R) = (0, 0), (1, 0), (0, 0), (0, 0). Tìm Q. Rồi làm lại với E = 0 suốt bốn khoảng.",
+        steps: [
+          ["Khoảng 1: (E, S, R) = (1, 0, 0), lõi nhận (1, 1) nên giữ: Q = 0.", "S = R = 0 là hàng giữ."],
+          ["Khoảng 2: (1, 1, 0), " + ov("S") + " = 0 nên đặt: Q = 1.", "E = 1 nên nhiễu S = 1 được coi như một lệnh đặt thật."],
+          ["Khoảng 3 và 4: (1, 0, 0), giữ nên Q vẫn bằng 1.", "Nhiễu đã biến mất nhưng không có lệnh xóa; flip-flop nhớ giá trị sai."],
+          ["Với E = 0 suốt bốn khoảng: mọi khoảng có " + ov("S") + " = " + ov("R") + " = 1 nên Q = 0, 0, 0, 0.", "E = 0 chặn cả nhiễu lẫn lệnh thật."],
+        ],
+        result: "E = 1: Q = <strong>0, 1, 1, 1</strong> (nhiễu bị ghi lại). E = 0: Q = <strong>0, 0, 0, 0</strong>.",
+        check: "Mô phỏng cả hai chuỗi cho kết quả trùng. Ví dụ này cho thấy hạn chế từ hai phía: E mở lâu thì nhiễu cũng được ghi, và Q đổi ngay trong lúc E còn bằng 1.",
+        mistake: "Cho rằng “S chỉ nhiễu một khoảnh khắc nên Q hầu như không bị ảnh hưởng”. Chỉ cần một khoảng ngắn là đủ để đặt Q = 1 và Q giữ lại mãi.",
+      }),
       p("<strong>Tóm ý:</strong> bảng chức năng của mạch có E gồm một hàng “E = 0: giữ” và bốn hàng giống R'S' nhưng tích cực mức cao; E kéo dài thì Q có thể đổi nhiều lần."),
     ),
   );
@@ -312,6 +357,25 @@ function render(container) {
 // ============================================================================
 // Static / semi-static pieces (section 4)
 // ============================================================================
+// Thẻ ví dụ: đề -> các bước (mỗi bước kèm lý do) -> đáp án ẩn trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { text: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function bitTd(v, extra = {}) {
   const bg = v === 1 ? COLORS.logic1Bg : v === 0 ? COLORS.logic0Bg : "transparent";
   return el("td", { class: "mono", style: { textAlign: "center", background: bg, ...extra }, text: String(v) });

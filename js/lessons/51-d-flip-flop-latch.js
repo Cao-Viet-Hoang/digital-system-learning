@@ -19,6 +19,10 @@ const Dbar = ov("D");
 const CMP_CK = [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0];
 const CMP_D = [1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1];
 
+// Dạng sóng của ví dụ minh hoạ 5 (8 khoảng, cạnh lên ở đầu khoảng 2 và 5).
+const EX_CK = [0, 1, 1, 0, 1, 1, 0, 0];
+const EX_D = [0, 0, 1, 1, 1, 0, 1, 0];
+
 export default {
   id: "d-flip-flop-latch",
   order: 51,
@@ -121,6 +125,31 @@ function render(container) {
       p("<strong>Vì sao hợp lệ?</strong> Mỗi hàng chỉ dùng một điều đã biết: bảng chức năng của FF JK. Kết quả: D = 1 luôn cho Q = 1, D = 0 luôn cho Q = 0, <em>không phụ thuộc</em> " + Qn + ". Gộp lại thành bảng chức năng của FF D kích cạnh lên (hai cột " + ov("PRE") + ", " + ov("CLR") + " và cột TT giống bài về ngõ vào không đồng bộ; ba hàng đầu là phần không đồng bộ):"),
       functionTable("D", { async: true, edge: "rising" }),
       p("<span class='small text-2'>Giáo trình gọi bảng này là “bảng trạng thái”; trong app, đây là <strong>bảng chức năng</strong>. Số TT giữ nguyên như bảng của FF JK: chỉ còn TT 5 (xóa) và TT 6 (đặt) ở phần đồng bộ, vì FF D không có “giữ” (TT 4) và “đảo” (TT 7). Hàng TT 3 nghĩa là: khi không có cạnh tích cực, D bị bỏ qua và Q giữ nguyên.</span>"),
+      exampleCard("Ví dụ minh hoạ 1: đi từ D qua J, K tới Q", {
+        given: "FF D kích cạnh lên, ngay trước cạnh có " + Qn + " = 1 và D = 0. Tìm " + Qn1 + " bằng cách coi FF D là FF JK.",
+        steps: [
+          ["J = D = 0.", "J được nối thẳng vào D."],
+          ["K = " + Dbar + " = NOT 0 = 1.", "K lấy từ D qua một cổng NOT, nên luôn ngược với D."],
+          ["(J, K) = (0, 1) là lệnh <strong>xóa</strong>, nên " + Qn1 + " = 0.", "Bảng chức năng của FF JK: J = 0, K = 1 cho Q = 0, bất kể " + Qn + ". Vì vậy " + Qn + " = 1 cũ bị ghi đè."],
+        ],
+        result: Qn1 + " = 0.",
+        check: "Bảng chức năng của FF D, hàng TT 5 (D = 0) cũng cho Q = 0. Thử " + Qn + " = 0: vẫn (J, K) = (0, 1), vẫn xóa, Q = 0. Kết quả không phụ thuộc " + Qn + ".",
+        mistake: "Thấy D = 0 rồi nghĩ “J = K = 0, mạch giữ”, nên cho Q = 1. Sai vì K không bằng 0 mà bằng " + Dbar + " = 1.",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: sáu sự kiện, mỗi sự kiện tra một hàng của bảng chức năng", {
+        given: "FF D kích cạnh lên có " + ov("PRE") + " và " + ov("CLR") + ", Q ban đầu = 0. Sáu sự kiện lần lượt (đề cho " + ov("PRE") + ", " + ov("CLR") + ", cạnh clock, D): (0, 1, không có cạnh, D = 1); (1, 1, không có cạnh, D = 0); (1, 1, có cạnh ↑, D = 0); (1, 1, có cạnh ↑, D = 1); (1, 0, không có cạnh, D = 1); (1, 1, không có cạnh, D = 1). Ghi Q sau mỗi sự kiện và hàng TT đã dùng.",
+        steps: [
+          ["Sự kiện 1: " + ov("PRE") + " = 0 nên TT 1, Q = 1.", "Ngõ không đồng bộ được xét trước, không chờ clock và không quan tâm D."],
+          ["Sự kiện 2: " + ov("PRE") + " = " + ov("CLR") + " = 1 và không có cạnh nên TT 3, Q giữ 1.", "Không có cạnh tích cực thì D = 0 bị bỏ qua."],
+          ["Sự kiện 3: có cạnh ↑ và D = 0 nên TT 5, Q = 0.", "Hai ngõ không đồng bộ đều không tích cực, nên FF làm việc đồng bộ và chép D."],
+          ["Sự kiện 4: có cạnh ↑ và D = 1 nên TT 6, Q = 1.", "Cùng lý do: chép D tại cạnh."],
+          ["Sự kiện 5: " + ov("CLR") + " = 0 nên TT 2, Q = 0.", "Xóa không đồng bộ thắng, dù D = 1."],
+          ["Sự kiện 6: không có cạnh nên TT 3, Q giữ 0.", "D = 1 bị bỏ qua vì không có cạnh."],
+        ],
+        result: "Q sau sáu sự kiện: <strong>1, 1, 0, 1, 0, 0</strong>; hàng TT: 1, 3, 5, 6, 2, 3. Chỉ sự kiện 3 và 4 làm Q đổi theo D.",
+        check: "Đếm lại: chỉ hai sự kiện có cạnh ↑ nên chỉ hai lần Q chép D (0 rồi 1); các lần Q đổi khác đều do " + ov("PRE") + " hoặc " + ov("CLR") + ".",
+        mistake: "Ở sự kiện 6 cho Q = 1 vì D = 1. Sai: không có cạnh thì D chưa được chụp, Q vẫn là 0.",
+      }),
 
       el("h3", { text: "Bước 2: bảng đặc tính, phương trình, bảng kích thích" }),
       p("Như ở bài về phương trình đặc tính, ta coi " + Qn + " là một biến vào nữa và liệt kê " + Qn1 + " cho mọi tổ hợp:"),
@@ -136,6 +165,17 @@ function render(container) {
       p("Còn <strong>bảng kích thích</strong> (từ cặp " + Qn + " → " + Qn1 + " suy ra ngõ vào cần đặt) thì đơn giản nhất trong các loại FF:"),
       dExcitationTable(),
       p("Đọc bằng lời: “muốn Q sau cạnh bằng bao nhiêu thì đặt D bằng đúng bấy nhiêu”. Không có chữ X nào, và không cần biết " + Qn + ". Đây là lý do FF D là loại dễ thiết kế nhất."),
+      exampleCard("Ví dụ minh hoạ 3: tìm D để Q đi theo một chuỗi cho trước", {
+        given: "FF D kích cạnh lên, Q ban đầu = 1. Ta muốn Q sau sáu cạnh liên tiếp lần lượt là 0, 1, 0, 0, 1, 1. Tìm D phải đặt trước mỗi cạnh.",
+        steps: [
+          ["Cạnh 1: " + Qn + " = 1, muốn " + Qn1 + " = 0. Tra bảng kích thích hàng (1 → 0): D = 0.", "Bảng kích thích cho D = " + Qn1 + "."],
+          ["Cạnh 2: (0 → 1) cho D = 1. Cạnh 3: (1 → 0) cho D = 0.", "Mỗi cạnh lại tra đúng một hàng với cặp " + Qn + " → " + Qn1 + " mới."],
+          ["Cạnh 4: (0 → 0) cho D = 0. Cạnh 5: (0 → 1) cho D = 1. Cạnh 6: (1 → 1) cho D = 1.", "Hai hàng còn lại (0 → 0 và 1 → 1) cũng chỉ cần D bằng " + Qn1 + ", không có X."],
+        ],
+        result: "D tại sáu cạnh: <strong>0, 1, 0, 0, 1, 1</strong>, trùng đúng chuỗi Q mong muốn.",
+        check: "Chạy lại FF: Q = 1 và D = 0 cho Q = 0; D = 1 cho Q = 1; D = 0 cho Q = 0; D = 0 cho Q = 0; D = 1 cho Q = 1; D = 1 cho Q = 1. Ra 0, 1, 0, 0, 1, 1, khớp với mong muốn.",
+        mistake: "Đặt D = " + Qn + " (nghĩ rằng cần “giữ” hoặc cần biết Q hiện tại) thì Q dính ở 1 mãi: 1, 1, 1, 1, 1, 1. D phải bằng giá trị Q muốn có <em>sau</em> cạnh, không phải giá trị hiện tại.",
+      }),
       el("div", { class: "alert alert-warning", style: { marginTop: "8px" } }, [
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "nghĩ FF D “làm trễ” dữ liệu một cách tùy tiện. Thực ra Q bằng D <strong>tại cạnh gần nhất</strong>, không phải D hiện tại. Giữa hai cạnh, D đổi bao nhiêu lần cũng không ảnh hưởng Q." }),
@@ -181,6 +221,19 @@ function render(container) {
       ]),
       latchTable(),
       p("<span class='small text-2'>Giáo trình gọi bảng này là “bảng trạng thái”, và đánh số “Bảng 6-15” cho cả bảng của FF D lẫn bảng của mạch chốt D (trùng số). Ở đây ta gọi chung là <strong>bảng chức năng</strong>.</span>"),
+      exampleCard("Ví dụ minh hoạ 4: mạch chốt D qua sáu khoảng, từng cổng NAND", {
+        given: "Mạch chốt D, Q ban đầu = 0. Cặp (E, D) ở sáu khoảng liên tiếp: (0, 1), (1, 1), (0, 0), (0, 1), (1, 0), (1, 1). Với mỗi khoảng, tính " + ov("S") + " = NOT(E·D), " + ov("R") + " = NOT(E·" + Dbar + ") rồi tìm Q cuối khoảng.",
+        steps: [
+          ["Khoảng 1, (0, 1): " + ov("S") + " = NOT(0·1) = 1, " + ov("R") + " = NOT(0·0) = 1. Lõi nhận (1, 1) nên giữ, Q = 0.", "E = 0 làm cả hai NAND ra 1 nên D = 1 không tới được lõi."],
+          ["Khoảng 2, (1, 1): " + ov("S") + " = NOT(1·1) = 0, " + ov("R") + " = NOT(1·0) = 1. Lõi nhận Set, Q = 1.", "E = 1 nên mạch thông, Q = D = 1."],
+          ["Khoảng 3, (0, 0) và khoảng 4, (0, 1): " + ov("S") + " = " + ov("R") + " = 1 cả hai lần, Q giữ 1.", "E = 0 nên Q giữ nguyên, dù D đổi từ 0 lên 1."],
+          ["Khoảng 5, (1, 0): " + ov("S") + " = NOT(1·0) = 1, " + ov("R") + " = NOT(1·1) = 0. Lõi nhận Reset, Q = 0.", "E = 1 nên Q = D = 0."],
+          ["Khoảng 6, (1, 1): " + ov("S") + " = 0, " + ov("R") + " = 1, Set, Q = 1.", "E = 1 nên Q = D = 1."],
+        ],
+        result: "Q cuối mỗi khoảng: <strong>0, 1, 1, 1, 0, 1</strong>.",
+        check: "Đối chiếu bảng chức năng: ở các khoảng có E = 1 (2, 5, 6) thì Q = D = 1, 0, 1; ở các khoảng có E = 0 (1, 3, 4) thì Q bằng Q của khoảng trước (0, 1, 1). Hai ngõ " + ov("S") + ", " + ov("R") + " không lần nào cùng bằng 0.",
+        mistake: "Ở khoảng 1 cho Q = 1 vì thấy D = 1. Sai: E = 0 nên D bị chặn và Q vẫn là 0.",
+      }),
 
       el("h3", { text: "Bước 5: so sánh hai mạch trên cùng một giản đồ" }),
       p("Đây là điểm nhấn của bài. Ta đưa <strong>cùng một tín hiệu</strong> vào ngõ E của mạch chốt D và ngõ CK của FF D kích cạnh lên. Giản đồ có 12 khoảng thời gian bằng nhau; cạnh lên xảy ra ở đầu khoảng 2, 6 và 10. D được chọn sao cho không đổi đúng tại các cạnh lên. Q ban đầu của cả hai bằng 0. Các khoảng mà hai Q khác nhau được tô nền vàng."),
@@ -194,6 +247,19 @@ function render(container) {
           "<li><strong>Cạnh ở khoảng 6 và 10:</strong> FF D chụp D = 0, nên Q = 0. Ở khoảng 2, nó chụp D = 1.</li>" }),
       ]),
       p("<strong>Kết luận:</strong> mạch chốt D nhìn D suốt lúc E = 1; FF D chỉ nhìn D tại một khoảnh khắc. Vì vậy, nếu D còn đang dao động lúc E = 1, mạch chốt cho kết quả “bám theo”, còn FF cho kết quả ổn định."),
+      exampleCard("Ví dụ minh hoạ 5: một dạng sóng khác, theo dõi hai Q khoảng sau khoảng", {
+        given: "Cố ý dùng dạng sóng khác giản đồ trên: tám khoảng, CK = E = 0, 1, 1, 0, 1, 1, 0, 0 (cạnh lên ở đầu khoảng 2 và 5), D = 0, 0, 1, 1, 1, 0, 1, 0. Q ban đầu của cả hai mạch = 0. Quy ước như trên: FF D chụp D của khoảng ngay trước cạnh. Hãy dự đoán hai hàng Q trước khi mở đáp án.",
+        steps: [
+          ["Khoảng 1 (E = 0) và khoảng 2 (cạnh ↑, D = 0): mạch chốt giữ 0 ở khoảng 1, rồi ở khoảng 2 E = 1 nên Q = D = 0. FF chụp D của khoảng 1 là 0, Q = 0.", "Cả hai đều ra 0 nên chưa có khác biệt."],
+          ["Khoảng 3 (E = 1, D lên 1): mạch chốt thông nên Q = 1. FF không có cạnh nên giữ 0. Khoảng 4 (E = 0): mạch chốt giữ 1, FF giữ 0.", "Mạch chốt nhìn D suốt lúc E = 1, FF chỉ nhìn D tại cạnh."],
+          ["Khoảng 5 (cạnh ↑, D = 1): FF chụp D của khoảng 4 là 1, Q = 1. Mạch chốt có E = 1 và D = 1 nên Q = 1.", "Đúng tại cạnh, D vừa là 1 cho cả hai nên hai Q gặp nhau."],
+          ["Khoảng 6 (E = 1, D xuống 0): mạch chốt thông nên Q = 0, FF giữ 1. Khoảng 7 và 8 (E = 0): mạch chốt giữ 0, FF giữ 1 (D lên 1 rồi xuống 0 cũng không ảnh hưởng).", "Giữa hai cạnh, FF D bỏ qua D; mạch chốt chỉ bỏ qua D khi E = 0."],
+        ],
+        result: "Q chốt D: <strong>0, 0, 1, 1, 1, 0, 0, 0</strong>. Q FF D: <strong>0, 0, 0, 0, 1, 1, 1, 1</strong>. Hai Q khác nhau ở khoảng 3, 4, 6, 7, 8 (nền vàng trong giản đồ).",
+        check: "Quy tắc đối chiếu: Q FF D chỉ đổi ngay sau cạnh (khoảng 5), còn Q chốt D đổi ngay khi D đổi trong lúc E = 1 (khoảng 3 và 6). Mỗi Q đúng với bảng chức năng của mạch tương ứng.",
+        mistake: "Cho Q FF D lên 1 ở khoảng 3 vì D lên 1, hoặc cho Q chốt D đổi ở khoảng 7 vì D lên 1. Cả hai đều sai: khoảng 3 không có cạnh, còn khoảng 7 có E = 0.",
+        extra: () => { const r = compareRun(EX_CK, EX_D); return cmpDiagram(EX_CK, EX_D, r, r.latch.map((v, i) => (v !== r.ff[i] ? i : -1)).filter((i) => i >= 0)); },
+      }),
 
       el("div", { class: "card card-soft-sky", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Ví dụ thực tế: lưu tạm một byte giữa thiết bị đo và màn hình" }),
@@ -207,6 +273,17 @@ function render(container) {
 
       el("h3", { text: "Ví dụ thêm: FF D tự đảo" }),
       p("Nối <strong>ngõ ra " + ov("Q") + " ngược về ngõ D</strong>. Khi đó D luôn bằng giá trị ngược của Q hiện tại, nên " + Qn1 + " = D = " + QnBar + ": Q đảo ở mỗi cạnh. Với Q ban đầu 0, sau bốn cạnh lên, Q là <strong>1, 0, 1, 0</strong>. Mạch này đảo mỗi cạnh giống FF T khi T = 1, nên Q có tần số bằng một nửa tần số clock."),
+      exampleCard("Ví dụ minh hoạ 6: theo dõi FF D tự đảo với Q ban đầu = 1", {
+        given: "FF D kích cạnh lên, ngõ " + ov("Q") + " nối về ngõ D, Q ban đầu = 1. Tìm Q sau bốn cạnh lên đầu tiên (khác ví dụ trên, vốn bắt đầu từ 0).",
+        steps: [
+          ["Trước cạnh 1: Q = 1 nên D = " + ov("Q") + " = 0. Tại cạnh, Q = D = 0.", "Phương trình đặc tính " + Qn1 + " = D."],
+          ["Trước cạnh 2: Q = 0 nên D = 1. Sau cạnh 2: Q = 1.", "Mỗi cạnh D được tính lại từ Q vừa có."],
+          ["Cạnh 3: D = 0, Q = 0. Cạnh 4: D = 1, Q = 1.", "Cùng quy tắc."],
+        ],
+        result: "Q sau bốn cạnh: <strong>0, 1, 0, 1</strong>. Q đổi ở mọi cạnh lên nên một chu kỳ của Q dài bằng hai chu kỳ clock.",
+        check: "Ở mọi cạnh, " + Qn1 + " = " + QnBar + ", tức mạch đảo giống FF T với T = 1. Q đổi 4 lần trong 4 cạnh, và dãy 0, 1, 0, 1 có hai lần xuống, hai lần lên.",
+        mistake: "Cho Q giữ nguyên vì “D nối với Q thì D = Q”. Sai: D nối với " + ov("Q") + " (ngõ ra đảo), không nối với Q. Nếu nối D = Q thì Q không bao giờ đổi.",
+      }),
       p("<span class='small text-2'>Tóm ý: FF D: " + Qn1 + " = D, bảng kích thích D = " + Qn1 + ". Mạch chốt D: E = 1 thì Q = D, E = 0 thì Q giữ. Hai mạch khác nhau ở chỗ nhìn D “suốt lúc E = 1” hay “chỉ tại cạnh”.</span>"),
     ),
   );
@@ -380,6 +457,26 @@ function compareRun(ck, d) {
     0,
   ).map((r) => r.q);
   return { latch, ff };
+}
+
+// Thẻ ví dụ minh hoạ: đề, các bước (kèm lý do), rồi đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake, extra }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      ...(extra ? [extra()] : []),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 // ============================================================================

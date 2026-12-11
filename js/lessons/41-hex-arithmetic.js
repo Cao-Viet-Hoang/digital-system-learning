@@ -101,7 +101,31 @@ function render(container) {
       ]),
       p("Bảng dưới cho thấy T thuộc khoảng nào thì ghi gì, nhớ bao nhiêu:"),
       carryRangeTable(),
+      exampleCard("Ví dụ minh hoạ 1: một cột có chữ cái và số nhớ vào, B + 7 + 1", {
+        given: "Một cột có chữ số B của số thứ nhất, chữ số 7 của số thứ hai và số nhớ vào là 1. Hãy tìm chữ số ghi và số nhớ ra.",
+        steps: [
+          ["Đổi chữ cái thành giá trị: B = 11.", "Bảng A = 10 … F = 15 ở trên: phải đổi trước rồi mới cộng."],
+          ["T = 11 + 7 + 1 = 19.", "T là tổng các chữ số của cột cộng với số nhớ vào (bước 1 của quy tắc)."],
+          ["Chia 16: 19 = 1 × 16 + 3, nên phần dư là 3, phần nguyên là 1.", "T nằm trong khoảng 16 … 31 của bảng, nên ghi T − 16 và nhớ 1."],
+          ["Ghi <strong>3</strong>, nhớ <strong>1</strong> sang cột bên trái.", "Phần dư là chữ số ghi (3 nhỏ hơn 10 nên không cần đổi lại thành chữ cái), phần nguyên là số nhớ."],
+        ],
+        result: "Ghi <span class='mono'>3</span>, nhớ <span class='mono'>1</span>: cột cho kết quả <span class='mono'>13</span> (đọc theo giá trị là 1 × 16 + 3).",
+        check: "Dựng lại: 1 × 16 + 3 = 19 = T ✔.",
+        mistake: "Làm theo thói quen thập phân: 19 = 1 × 10 + 9, ghi 9 nhớ 1. Sai, vì cột hex chỉ đầy ở 16, nên 19 phải tách thành 16 + 3.",
+      }),
       p("Khi cộng <strong>hai</strong> số, T lớn nhất là F + F + 1 = 31, nên nhớ chỉ là 0 hoặc 1. Khi cộng <strong>nhiều số</strong> cùng lúc, T có thể lớn hơn nhiều và số nhớ có thể là 2, 3, … Bạn sẽ tự giải thích điều này trong phần bài tập."),
+      exampleCard("Ví dụ minh hoạ 2: cột của ba số, nhớ lớn hơn 1, 9 + A + F", {
+        given: "Một cột có ba chữ số 9, A, F và số nhớ vào là 0. Hãy tìm chữ số ghi và số nhớ ra.",
+        steps: [
+          ["Đổi chữ cái: A = 10, F = 15.", "Chỉ đổi giá trị, chưa cộng."],
+          ["T = 9 + 10 + 15 = 34.", "Cộng giá trị các chữ số cùng cột, số nhớ vào là 0."],
+          ["34 nằm trong khoảng 32 … 47 của bảng: 34 = 2 × 16 + 2.", "Đã đầy hai lần nên phần nguyên là 2, phần dư là 2."],
+          ["Ghi <strong>2</strong>, nhớ <strong>2</strong> sang cột bên trái.", "Số nhớ k = 2 vẫn nghĩa là 2 đơn vị ở cột kế bên, mỗi đơn vị trị giá 16 của cột này."],
+        ],
+        result: "Ghi <span class='mono'>2</span>, nhớ <span class='mono'>2</span>.",
+        check: "Dựng lại: 2 × 16 + 2 = 34 = T ✔.",
+        mistake: "Chỉ nhớ 1 (và ghi 18, vì 34 − 16 = 18) là sai: 18 không phải một chữ số hex, và cột kế bên thiếu mất 16 đơn vị. Số nhớ phải bằng số lần đầy, ở đây là 2.",
+      }),
 
       el("h3", { text: "Trừ một cột" }),
       p("Ở mỗi cột, tính <strong>R = chữ số trên − chữ số dưới − số mượn vào</strong> (số mượn vào là 1 nếu cột bên phải đã mượn của cột này, ngược lại là 0)."),
@@ -119,13 +143,49 @@ function render(container) {
         el("strong", { text: "Vì sao được cộng 16? " }),
         el("span", { html: "1 đơn vị ở cột bên trái bằng đúng 16 đơn vị ở cột này (giống đồng hồ: 1 giờ = 60 phút). Khi mượn, cột bên trái mất 1 (nên cột đó phải trừ thêm số mượn), còn cột này được thêm 16. Giá trị tổng không đổi. R + 16 luôn nằm trong khoảng 0–15 vì R thấp nhất là 0 − 15 − 1 = −16." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: một cột phải mượn, có mượn vào, 4 − 9 − 1", {
+        given: "Một cột có chữ số trên là 4, chữ số dưới là 9, và cột bên phải đã mượn của cột này (mượn vào = 1). Hãy tìm chữ số ghi và số mượn ra.",
+        steps: [
+          ["R = 4 − 9 − 1 = −6.", "Đúng công thức R = trên − dưới − mượn vào; phải trừ cả số mượn vào vì cột này đã bị mượn mất 1."],
+          ["R = −6 &lt; 0, nên không đủ trừ: mượn 1 ở cột bên trái, mượn ra = 1.", "Quy tắc nhánh R &lt; 0."],
+          ["Cột này được cộng thêm 16: R + 16 = −6 + 16 = 10.", "1 đơn vị ở cột trái bằng 16 đơn vị ở cột này, nên giá trị tổng không đổi."],
+          ["Đổi lại thành chữ số hex: 10 = A. Ghi <strong>A</strong>.", "Giá trị 10 đến 15 phải viết bằng chữ cái A đến F."],
+        ],
+        result: "Ghi <span class='mono'>A</span>, mượn ra <span class='mono'>1</span>.",
+        check: "Dựng lại: A = 10, trừ đi 16 đã mượn thì 10 − 16 = −6 = R ✔. Chữ số ghi 10 nằm trong khoảng 0 đến 15 như đã nói.",
+        mistake: "Cộng thêm 10 thay vì 16 sẽ được −6 + 10 = 4, ghi 4. Sai, vì 1 đơn vị ở cột trái bằng 16 chứ không phải 10 đơn vị của cột này.",
+      }),
 
       el("h3", { text: "Mượn cuối bằng 1 nghĩa là gì?" }),
-      p("Nếu cột trái nhất vẫn phải mượn (<strong>mượn cuối = 1</strong>), nghĩa là còn thiếu mà không còn cột nào để mượn: <strong>số bị trừ nhỏ hơn số trừ</strong>, hiệu là số âm. Các chữ số hiện ra khi đó không phải là hiệu, mà là <strong>16ⁿ − |hiệu|</strong> (n là số chữ số của phép tính). Muốn biết độ lớn của hiệu, tính lại 16ⁿ trừ đi kết quả đọc được. Ví dụ ở phần sau sẽ làm rõ."),
+      p("Nếu cột trái nhất vẫn phải mượn (<strong>mượn cuối = 1</strong>), nghĩa là còn thiếu mà không còn cột nào để mượn: <strong>số bị trừ nhỏ hơn số trừ</strong>, hiệu là số âm. Các chữ số hiện ra khi đó không phải là hiệu, mà là <strong>16ⁿ − |hiệu|</strong> (n là số chữ số của phép tính). Muốn biết độ lớn của hiệu, tính lại 16ⁿ trừ đi kết quả đọc được. Ví dụ minh hoạ dưới đây và Ví dụ 4 ở phần sau sẽ làm rõ."),
+      exampleCard("Ví dụ minh hoạ 4: mượn cuối bằng 1 với một chữ số, 2 − 9", {
+        given: "Trừ hai số chỉ có một chữ số hex: 2 − 9. Chỉ có một cột và không còn cột nào bên trái để mượn.",
+        steps: [
+          ["Cột 0: R = 2 − 9 = −7 &lt; 0.", "Công thức R = trên − dưới − mượn vào, với mượn vào = 0 vì đây là cột đầu tiên."],
+          ["Mượn, cột được cộng thêm 16: −7 + 16 = 9. Ghi <strong>9</strong>, mượn ra = 1.", "Quy tắc nhánh R &lt; 0."],
+          ["Đây cũng là cột trái nhất nên mượn cuối = 1: số bị trừ nhỏ hơn số trừ.", "Không còn cột nào để cho mượn: khoản mượn là một cột ảo trị giá 16ⁿ = 16¹ = 16."],
+          ["Độ lớn của hiệu = 16 − (chữ số đọc được) = 16 − 9 = 7.", "Chữ số đọc được bằng 16ⁿ − |hiệu|, nên |hiệu| = 16ⁿ − chữ số đọc được."],
+        ],
+        result: "Các chữ số đọc được là <span class='mono'>9</span> với mượn cuối = 1. Hiệu thật là −7.",
+        check: "Đổi về thập phân: 2 − 9 = −7 ✔, và 16 − 7 = 9 đúng bằng chữ số đọc được.",
+        mistake: "Đọc thẳng " + hx("9") + " là hiệu (dương 9) mà bỏ qua mượn cuối = 1. Đây là kết quả của −7 cộng 16, không phải hiệu.",
+      }),
 
       el("h3", { text: "Mỗi cột hex là một mạch cộng 4 bit" }),
       p("Mỗi chữ số hex đúng bằng một nhóm 4 bit. Vì vậy cộng một cột hex <strong>chính là</strong> cộng hai nhóm 4 bit, và <strong>nhớ ra của cột hex chính là bit nhớ ra khỏi bit 3 của nhóm</strong>. Đây là cơ sở để mạch cộng 4 bit nối với nhau thành mạch cộng 8, 12, 16 bit. Bảng đối chiếu (dấu “+ 1” ở cuối phép cộng là số nhớ vào):"),
       nibbleTable(),
+      exampleCard("Ví dụ minh hoạ 5: cột hex E + 5 + 1 viết dưới dạng 4 bit", {
+        given: "Một cột có chữ số E, chữ số 5 và số nhớ vào là 1. Tính theo hex, rồi tính lại bằng cách cộng nhóm 4 bit và so sánh.",
+        steps: [
+          ["Theo hex: E = 14, T = 14 + 5 + 1 = 20 = 1 × 16 + 4. Ghi 4, nhớ 1.", "Quy tắc cộng một cột ở trên."],
+          ["Đổi sang 4 bit: E = 1110 và 5 = 0101.", "Mỗi chữ số hex đúng bằng một nhóm 4 bit (E = 14 = 8 + 4 + 2)."],
+          ["Cộng nhị phân: 1110 + 0101 + 1 (nhớ vào) = 10100, tức 5 bit.", "Phép cộng nhị phân thường, 14 + 5 + 1 = 20 = 10100₂."],
+          ["Tách 5 bit: bit cao nhất là 1, còn lại 4 bit là 0100.", "Bit thứ 5 (ngoài bit 3 của nhóm) chính là bit nhớ ra khỏi nhóm."],
+        ],
+        result: "Nhớ ra = 1; nhóm 4 bit <span class='mono'>0100</span> = chữ số hex <span class='mono'>4</span>. Khớp hoàn toàn với tính theo hex: ghi 4, nhớ 1.",
+        check: "20 = 16 + 4 và 10100₂ = 16 + 4 = 20 ✔.",
+        mistake: "Coi 5 bit 10100 là một chữ số hex. Chữ số hex chỉ có 4 bit; bit thứ 5 phải tách ra thành số nhớ chuyển sang cột trái.",
+      }),
       p("<span class='small text-2'>Hàng cuối là phép trừ: 3 − 7 trong nhóm 4 bit cho 1100 = C và <em>mượn ra 1</em>. Nhóm 4 bit mượn 1 từ bit cao hơn tức là được thêm 2⁴ = 16, đúng bằng quy tắc “mượn thì cộng 16” ở trên.</span>"),
 
       el("div", { class: "alert alert-warning", style: { marginTop: "10px" } }, [
@@ -165,7 +225,7 @@ function render(container) {
         el("h3", { text: "Ví dụ thực tế: tính địa chỉ cuối của một vùng nhớ", style: { marginTop: 0 } }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
           el("li", { html: "Bộ nhớ của máy tính hay vi điều khiển được đánh địa chỉ, và lập trình viên, trình gỡ lỗi viết địa chỉ bằng hex vì mỗi chữ số hex ứng với đúng 4 bit." }),
-          el("li", { html: "Một bảng dữ liệu bắt đầu ở " + hx("3A7") + " và dài " + hx("1C9") + " ô nhớ. Địa chỉ ngay sau bảng là " + hx("3A7") + " + " + hx("1C9") + " = " + hx("570") + " (ví dụ 1). Ô cuối cùng của bảng nằm trước đó một ô: " + hx("570") + " − " + hx("1") + " = " + hx("56F") + "." }),
+          el("li", { html: "Một bảng dữ liệu bắt đầu ở " + hx("3A7") + " và dài " + hx("1C9") + " ô nhớ. Địa chỉ ngay sau bảng là " + hx("3A7") + " + " + hx("1C9") + " = " + hx("570") + " (Ví dụ 1 ở mục Ví dụ từng bước). Ô cuối cùng của bảng nằm trước đó một ô: " + hx("570") + " − " + hx("1") + " = " + hx("56F") + "." }),
           el("li", { html: "Nếu tính sai, hoặc cộng theo thói quen thập phân, chương trình có thể ghi đè lên dữ liệu kế bên hoặc đọc nhầm ô, và lỗi này rất khó tìm." }),
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "<strong>Hãy thử:</strong> ở phần “Hãy thử” bên dưới, chọn chế độ trừ và tính " + hx("570") + " − " + hx("1") + " để tự thấy " + hx("56F") + ": cột 0 phải mượn, nên 0 − 1 thành 16 + 0 − 1 = F." }),
@@ -201,22 +261,22 @@ function render(container) {
 
       // ---- Ví dụ 4
       el("h3", { text: "Ví dụ 4: 2E7h − 8C3h (số nhỏ trừ số lớn, mượn cuối bằng 1)" }),
-      p("Hai số giống ví dụ 3 nhưng đổi chỗ. <strong>Hãy đoán trước:</strong> " + hx("2E7") + " nhỏ hơn " + hx("8C3") + ", vậy hiệu dương hay âm? Chuyện gì xảy ra ở cột trái nhất, khi đã không còn cột nào để mượn?"),
+      p("Hai số giống Ví dụ 3 ở trên nhưng đổi chỗ. <strong>Hãy đoán trước:</strong> " + hx("2E7") + " nhỏ hơn " + hx("8C3") + ", vậy hiệu dương hay âm? Chuyện gì xảy ra ở cột trái nhất, khi đã không còn cột nào để mượn?"),
       hexTable("-", ["2E7", "8C3"]),
       el("ol", { style: { lineHeight: "1.8", paddingLeft: "20px" } }, [
         el("li", { html: "Cột 0: 7 − 3 = 4 ≥ 0 ⇒ ghi 4, không mượn." }),
         el("li", { html: "Cột 1: E − C = 14 − 12 = 2 ⇒ ghi 2, không mượn." }),
         el("li", { html: "Cột 2: 2 − 8 = −6 &lt; 0 ⇒ cần mượn, nhưng bên trái không còn cột nào. Ta vẫn tính như thường: 16 − 6 = 10 = A, ghi <strong>A</strong>, mượn ra <strong>1</strong>. Đây là <strong>mượn cuối = 1</strong>." }),
       ]),
-      p("<strong>Kết quả đọc được:</strong> " + hx("A24") + ". Nhưng đó <em>không phải</em> hiệu. Cột 2 đã “vay” một khoản từ một cột ảo bên trái, khoản vay đó trị giá 16³ = 4096 = " + hx("1000") + ". Nên " + hx("A24") + " = " + hx("1000") + " − (độ lớn của hiệu). Suy ra độ lớn của hiệu = " + hx("1000") + " − " + hx("A24") + " = " + hx("5DC") + ". Vậy hiệu thật là <strong>−" + hx("5DC") + "</strong> = −1500, đúng với ví dụ 3 đổi chiều (8C3h − 2E7h = 5DCh)."),
+      p("<strong>Kết quả đọc được:</strong> " + hx("A24") + ". Nhưng đó <em>không phải</em> hiệu. Cột 2 đã “vay” một khoản từ một cột ảo bên trái, khoản vay đó trị giá 16³ = 4096 = " + hx("1000") + ". Nên " + hx("A24") + " = " + hx("1000") + " − (độ lớn của hiệu). Suy ra độ lớn của hiệu = " + hx("1000") + " − " + hx("A24") + " = " + hx("5DC") + ". Vậy hiệu thật là <strong>−" + hx("5DC") + "</strong> = −1500, đúng với Ví dụ 3 ở trên đổi chiều (8C3h − 2E7h = 5DCh)."),
       tryIt("<strong>Thử tự làm:</strong> tính " + hx("3F5") + " − " + hx("7B2") + " rồi tìm hiệu thật.",
-        "Cột 0: 5 − 2 = 3. Cột 1: F − B = 15 − 11 = 4. Cột 2: 3 − 7 = −4 ⇒ 16 − 4 = 12 = C, mượn cuối 1. Đọc được " + hx("C43") + ". Độ lớn hiệu = " + hx("1000") + " − " + hx("C43") + " = 4096 − 3139 = 957 = " + hx("3BD") + ". Hiệu thật là −" + hx("3BD") + " = −957, khớp với bài thử ở ví dụ 3."),
+        "Cột 0: 5 − 2 = 3. Cột 1: F − B = 15 − 11 = 4. Cột 2: 3 − 7 = −4 ⇒ 16 − 4 = 12 = C, mượn cuối 1. Đọc được " + hx("C43") + ". Độ lớn hiệu = " + hx("1000") + " − " + hx("C43") + " = 4096 − 3139 = 957 = " + hx("3BD") + ". Hiệu thật là −" + hx("3BD") + " = −957, khớp với bài thử ở Ví dụ 3 ở trên."),
 
       // ---- Ví dụ bổ sung
       el("h3", { text: "Ví dụ bổ sung: cộng bốn số, số nhớ lớn hơn 1" }),
       p("Bốn số hạng: " + hx("8F") + " + " + hx("7E") + " + " + hx("6D") + " + " + hx("5C") + ". Cột 0 có bốn chữ số nên T có thể rất lớn."),
       el("ol", { style: { lineHeight: "1.8", paddingLeft: "20px" } }, [
-        el("li", { html: "<strong>Cột 0:</strong> F + E + D + C = 15 + 14 + 13 + 12 = 54 = 3 × 16 + 6. Ghi <strong>6</strong>, nhớ <strong>3</strong>. Đây là lần đầu số nhớ lớn hơn 1, vì 54 đã đầy ba lần." }),
+        el("li", { html: "<strong>Cột 0:</strong> F + E + D + C = 15 + 14 + 13 + 12 = 54 = 3 × 16 + 6. Ghi <strong>6</strong>, nhớ <strong>3</strong>. Số nhớ ở đây là 3, vì 54 đã đầy ba lần." }),
         el("li", { html: "<strong>Cột 1:</strong> 8 + 7 + 6 + 5 + 3 (nhớ vào) = 29 = 1 × 16 + 13. Ghi <strong>D</strong>, nhớ <strong>1</strong>." }),
         el("li", { html: "<strong>Cột 2:</strong> chỉ còn số nhớ 1, ghi <strong>1</strong>." }),
       ]),
@@ -347,6 +407,25 @@ function render(container) {
       p("<strong>Bài kế tiếp:</strong> mã BCD cũng dùng nhóm 4 bit, nhưng mỗi nhóm chỉ dùng từ 0 đến 9. Điều đó làm phép cộng nhóm 4 bit “đầy” ở 16 trong khi chữ số thập phân đầy ở 10, nên ta phải hiệu chỉnh kết quả. Đó là chủ đề của bài cộng BCD."),
     ),
   );
+}
+
+// Worked-example card: given, numbered steps (each with a reason), then hidden answer.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px", padding: "12px" } }, [
+    el("h3", { text: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 function baseCard(name, line1, line2, bg) {

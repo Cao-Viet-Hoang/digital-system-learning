@@ -69,6 +69,16 @@ function render(container) {
       p(
         "Cả hai đều dừng ở <span class='mono'>0100</span> (+4). Con số 13 = 16 − 3 chính là <strong>mã không dấu của −3</strong>: <span class='mono'>1101</span>. Vậy muốn trừ 3, ta chỉ việc <em>cộng với mã bù 2 của 3</em>.",
       ),
+      exampleCard("Ví dụ minh hoạ 1: lùi 5 bước từ 0010, đi vòng qua số 0", {
+        given: "Vòng 4 bit (16 mã) đang đứng ở <span class='mono'>0010</span> (2). Muốn lùi 5 bước. Tìm mã đích bằng hai cách: lùi 5, và tiến 16 − 5 bước.",
+        steps: [
+          ["Lùi 5 từ 2: 2 − 5 = −3. Vòng không có mã âm, nên đi vòng qua 0 và quay về cuối vòng: −3 + 16 = 13, tức <span class='mono'>1101</span>.", "Vòng chỉ có 16 mã, đi quá 0 thì quay lại 15 (1111), nên cộng 16."],
+          ["Tiến 16 − 5 = 11 bước từ 2: 2 + 11 = 13 = <span class='mono'>1101</span>. Không vượt quá 15 nên không phải bỏ gì.", "Vòng đầy là 16, nên lùi k bước giống hệt tiến 16 − k bước (đúng như hai lần bấm + 13 và − 3 ở trên)."],
+        ],
+        result: "Cả hai cách cùng dừng ở <span class='mono'>1101</span> (13).",
+        check: "Cộng ngược: lùi rồi tiến lại 5 bước, 13 + 5 = 18, bỏ 16 còn 2 ✔ (về đúng 0010).",
+        mistake: "Nghĩ rằng lùi từ 2 xuống dưới 0 thì dừng ở 0 hoặc ra số âm. Trên vòng 4 bit, qua 0 là quay về 1111, nên kết quả là 13 chứ không phải −3.",
+      }),
       el("div", { class: "card card-soft-mint", style: { padding: "10px 12px", marginTop: "8px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { text: "trên vòng 2ⁿ mã, đi lùi k bước giống hệt đi tiến (2ⁿ − k) bước. Vì thế mạch cộng đã đủ để làm cả phép trừ, miễn là ta có mã của −B." }),
@@ -99,6 +109,18 @@ function render(container) {
         el("span", { class: "mono", html: "A − B = A + " + ov("B") + " + 1" }),
         el("span", { html: " (đảo bit của B, rồi cộng thêm 1)." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: 0110 − 0001 (6 − 1) bằng A + " + ov("B") + " + 1", {
+        given: "A = <span class='mono'>0110</span> (6), B = <span class='mono'>0001</span> (1). Tính A − B chỉ bằng phép đảo bit và phép cộng.",
+        steps: [
+          ["Đảo từng bit của B: " + ov("B") + " = <span class='mono'>1110</span> (14).", "Đảo bit là bước đầu của bù 2; B + " + ov("B") + " luôn bằng 1111 = 15 (0001 + 1110 = 1111)."],
+          ["Cộng 1: " + ov("B") + " + 1 = <span class='mono'>1111</span> (15) = 16 − 1.", "Ý 1, bước 2: " + ov("B") + " + 1 = 16 − B, nên đây là mã đóng vai −1 trong vòng 16 mã."],
+          ["Cộng với A: <span class='mono'>0110 + 1111 = 1 0101</span> (6 + 15 = 21).", "Ý 1, bước 4: A + " + ov("B") + " + 1 = 16 + (A − B), ở đây 21 = 16 + 5."],
+          ["Bỏ số nhớ cuối (bit thứ 5, trọng số 16): còn <span class='mono'>0101</span> = 5.", "Số 16 nằm ngoài 4 bit; bỏ nó đi còn đúng A − B."],
+        ],
+        result: "0110 − 0001 = <span class='mono'>0101</span> = 5.",
+        check: "Thập phân: 6 − 1 = 5 ✔. Cộng ngược: 5 + 1 = 6 ✔.",
+        mistake: "Quên cộng 1, chỉ cộng với " + ov("B") + ": 0110 + 1110 = 1 0100, bỏ số nhớ cuối còn <span class='mono'>0100</span> = 4. Kém đúng 1 đơn vị so với 5.",
+      }),
 
       // --- 3b ---
       el("h3", { text: "Ý 2: cổng XOR là “bộ đảo có điều khiển”" }),
@@ -115,6 +137,16 @@ function render(container) {
       p("Viết gọn: <span class='mono'>B " + XOR + " 0 = B</span> và <span class='mono'>B " + XOR + " 1 = " + ov("B") + "</span>. Cổng XOR làm đúng việc ta cần, nên gọi là <strong>bộ đảo có điều khiển</strong> (controlled inverter): M = 0 thì cho qua, M = 1 thì đảo."),
       p("<strong>Thử trước khi đọc tiếp:</strong> đặt B = 0110, M = 1. Bạn đoán ngõ ra là gì? Rồi bấm thử bên dưới."),
       controlledInverter(),
+      exampleCard("Ví dụ minh hoạ 3: B = 1001 qua bốn cổng XOR, với M = 0 rồi M = 1", {
+        given: "B = <span class='mono'>1001</span> (B₃B₂B₁B₀ = 1, 0, 0, 1). Cùng một tín hiệu M đi vào cả bốn cổng XOR. Tìm ngõ ra B " + XOR + " M khi M = 0 và khi M = 1.",
+        steps: [
+          ["M = 0: bit 3: 1 " + XOR + " 0 = 1; bit 2: 0 " + XOR + " 0 = 0; bit 1: 0 " + XOR + " 0 = 0; bit 0: 1 " + XOR + " 0 = 1. Ngõ ra <span class='mono'>1001</span>.", "XOR với 0: hai ngõ vào khác nhau đúng khi bit B bằng 1, nên ngõ ra luôn bằng B."],
+          ["M = 1: bit 3: 1 " + XOR + " 1 = 0; bit 2: 0 " + XOR + " 1 = 1; bit 1: 0 " + XOR + " 1 = 1; bit 0: 1 " + XOR + " 1 = 0. Ngõ ra <span class='mono'>0110</span>.", "XOR với 1: hai ngõ vào khác nhau đúng khi bit B bằng 0, nên ngõ ra luôn bằng " + ov("B") + " (đảo)."],
+        ],
+        result: "M = 0 cho <span class='mono'>1001</span> (= B); M = 1 cho <span class='mono'>0110</span> (= " + ov("B") + ").",
+        check: "Khi M = 1, B + ngõ ra = 1001 + 0110 = 1111 (mỗi vị trí bit một bit và bit đảo của nó cộng ra 1) ✔.",
+        mistake: "Nghĩ rằng M = 1 làm ngõ ra XOR bằng 1 hết (như cổng OR), tức 1111. Sai: XOR cho 1 chỉ khi hai ngõ vào <em>khác nhau</em>, nên bit B = 1 gặp M = 1 cho 0.",
+      }),
 
       // --- 3c ---
       el("h3", { text: "Ý 3: ghép thành mạch cộng/trừ 4 bit" }),
@@ -134,6 +166,18 @@ function render(container) {
         ]),
       ]),
       p("Chú ý: M làm <em>hai việc cùng lúc</em>. Nếu chỉ nối M vào các cổng XOR mà để C<sub>I</sub> = 0, mạch chỉ tính A + " + ov("B") + " = A − B − 1. Phải có thêm C<sub>I</sub> = M thì mới đúng."),
+      exampleCard("Ví dụ minh hoạ 4: A = 0100, B = 0010 qua mạch với M = 0 rồi M = 1", {
+        given: "A = <span class='mono'>0100</span> (4), B = <span class='mono'>0010</span> (2). Chạy cùng cặp A, B qua mạch cộng/trừ 4 bit, lần đầu M = 0, lần sau M = 1.",
+        steps: [
+          ["M = 0: XOR cho Y = B = <span class='mono'>0010</span>, C<sub>I</sub> = 0. Mạch cộng <span class='mono'>0100 + 0010 + 0 = 0110</span>.", "M = 0 giữ nguyên B và không cộng thêm gì, nên mạch làm phép cộng A + B = 4 + 2 = 6."],
+          ["M = 1: XOR đảo B thành Y = <span class='mono'>1101</span>, và C<sub>I</sub> = M = 1.", "M đi tới cả hai nơi: bốn cổng XOR (đảo B) và C<sub>I</sub> của FA bit 0 (phần “+1” của bù 2)."],
+          ["Cộng từng khối FA, từ bit 0 sang bit 3. Bit 0: 0 + 1 + 1 = 2 ⇒ S₀ = 0, nhớ 1. Bit 1: 0 + 0 + 1 = 1 ⇒ S₁ = 1, nhớ 0. Bit 2: 1 + 1 + 0 = 2 ⇒ S₂ = 0, nhớ 1. Bit 3: 0 + 1 + 1 = 2 ⇒ S₃ = 0, nhớ 1.", "Mỗi khối FA cộng X + Y + số nhớ vào; số nhớ ra của khối này là số nhớ vào của khối kế bên trái."],
+          ["Kết quả 4 bit S₃S₂S₁S₀ = <span class='mono'>0010</span> = 2; số nhớ cuối C₃ = 1 nằm ngoài 4 bit nên bỏ đi.", "Đúng như Ý 1: A + " + ov("B") + " + 1 = 16 + (A − B), bỏ 16 còn A − B."],
+        ],
+        result: "M = 0 cho <span class='mono'>0110</span> (4 + 2 = 6); M = 1 cho <span class='mono'>0010</span> (4 − 2 = 2). Cùng một mạch, chỉ đổi M.",
+        check: "Thập phân: 4 + 2 = 6 ✔ và 4 − 2 = 2 ✔. Cộng ngược: 2 + 2 = 4 ✔.",
+        mistake: "Nối M vào cổng XOR nhưng để C<sub>I</sub> = 0 khi M = 1: mạch tính <span class='mono'>0100 + 1101 + 0 = 1 0001</span>, ra <span class='mono'>0001</span> = 1 thay vì 2, kém đúng 1.",
+      }),
 
       // --- 3d ---
       el("h3", { text: "Ý 4: đọc kết quả bằng hai cờ" }),
@@ -148,6 +192,18 @@ function render(container) {
         ],
       ),
       p("<strong>Vì sao C = 1 lại là “không mượn”?</strong> Từ Ý 1, mạch tính <span class='mono'>A + (16 − B) = 16 + (A − B)</span>. Nếu A ≥ B thì tổng ≥ 16, vượt khỏi 4 bit nên <em>có số nhớ ra</em>: C = 1. Nếu A &lt; B thì tổng &lt; 16, không có số nhớ: C = 0. Vậy <strong>C = NOT (số mượn cuối)</strong> của mạch trừ ở bài trước."),
+      exampleCard("Ví dụ minh hoạ 5: đọc cờ khi hai số bằng nhau, 0010 − 0010 (2 − 2)", {
+        given: "A = B = <span class='mono'>0010</span>, M = 1. Tính kết quả 4 bit, các số nhớ C₃C₂C₁C₀, rồi đọc C và V.",
+        steps: [
+          ["Đảo B: " + ov("B") + " = <span class='mono'>1101</span>, C<sub>I</sub> = 1.", "M = 1 đảo B và cộng thêm 1."],
+          ["Cộng từng cột: bit 0: 0 + 1 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 1: 1 + 0 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 2: 0 + 1 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 3: 0 + 1 + 1 = 2 ⇒ ghi 0, nhớ 1.", "Cứ mỗi cột X + Y + số nhớ vào = 2, nên ghi 0 và nhớ 1; số nhớ chạy suốt từ cột 0 đến cột 3."],
+          ["Kết quả 4 bit <span class='mono'>0000</span>, C₃C₂C₁C₀ = <span class='mono'>1111</span>.", "Tổng thật là 0010 + 1101 + 1 = 10000 = 16: bốn bit là 0000, còn 16 là số nhớ cuối."],
+          ["Đọc cờ: C = C₃ = 1 và V = C₃ " + XOR + " C₂ = 1 " + XOR + " 1 = 0.", "Công thức cờ ở bảng trên: không dấu nhìn C, có dấu nhìn V."],
+        ],
+        result: "Kết quả <span class='mono'>0000</span>; C = 1 (không mượn), V = 0 (không tràn).",
+        check: "A ≥ B (2 ≥ 2) nên không mượn, khớp C = 1; 2 − 2 = 0 đúng với 0000 ✔. Tổng thật bằng 16 + (A − B) = 16 + 0, đúng ngưỡng 16 nên vẫn có số nhớ ra.",
+        mistake: "Thấy kết quả bằng 0 rồi đoán C = 0 (có mượn). Sai: không mượn gì cả; tổng chạm đúng 16 nên C = 1. C = 0 chỉ khi A &lt; B.",
+      }),
       el("div", { class: "card card-soft-mint", style: { padding: "10px 12px", marginTop: "8px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "A − B = A + " + ov("B") + " + 1. XOR với M đảo hoặc giữ B; M cũng vào C<sub>I</sub> để cộng 1. Khi trừ: V báo tràn có dấu, C = 1 nghĩa là không mượn." }),
@@ -199,6 +255,19 @@ function render(container) {
       el("h3", { text: "Bốn ví dụ để so sánh", style: { marginTop: "18px" } }),
       p("Chọn từng ví dụ. <strong>Trước khi bấm “Bước tiếp”</strong>, hãy tự đoán xem V và C sẽ bằng bao nhiêu. Hai ví dụ cuối là phép trừ bị <em>tràn có dấu</em>."),
       fourExamples(),
+      exampleCard("Ví dụ minh hoạ 6: cùng một dãy bit, đúng theo không dấu nhưng tràn theo có dấu, 0111 − 1111", {
+        given: "A = <span class='mono'>0111</span>, B = <span class='mono'>1111</span>, M = 1. Đọc theo không dấu đó là 7 − 15; đọc theo bù 2 đó là 7 − (−1). Tính kết quả và đọc cả hai cờ.",
+        steps: [
+          ["Đảo B: " + ov("B") + " = <span class='mono'>0000</span>, C<sub>I</sub> = 1.", "M = 1 đảo B và cộng thêm 1."],
+          ["Cộng từng cột: bit 0: 1 + 0 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 1: 1 + 0 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 2: 1 + 0 + 1 = 2 ⇒ ghi 0, nhớ 1. Bit 3: 0 + 0 + 1 = 1 ⇒ ghi 1, nhớ 0.", "Mỗi cột cộng X + Y + số nhớ vào; số nhớ ra chuyển sang cột bên trái."],
+          ["Kết quả 4 bit <span class='mono'>1000</span>; C₃C₂C₁C₀ = <span class='mono'>0111</span>, nên C₃ = 0 và C₂ = 1.", "Số nhớ của bốn cột đọc từ cột 3 xuống cột 0: 0, 1, 1, 1."],
+          ["Không dấu: C = C₃ = 0 ⇒ có mượn (7 &lt; 15), 4 bit chứa 7 − 15 + 16 = 8 = 1000 ✔.", "Bảng cờ: C = 0 nghĩa là A &lt; B, kết quả là A − B + 16."],
+          ["Có dấu: V = C₃ " + XOR + " C₂ = 0 " + XOR + " 1 = 1 ⇒ tràn. Kết quả thật 7 − (−1) = 8 nằm ngoài −8 … +7, còn 1000 đọc bù 2 là −8, sai.", "Bảng cờ: V = 1 báo kết quả thật ngoài khoảng biểu diễn của 4 bit."],
+        ],
+        result: "Kết quả <span class='mono'>1000</span>, C = 0, V = 1. Theo không dấu thì đúng (8); theo có dấu thì tràn.",
+        check: "Hai phép kiểm: 7 − 15 + 16 = 8 = 1000 (không dấu); 7 + 1 = 8 &gt; 7 nên không biểu diễn được bằng bù 2 4 bit (có dấu).",
+        mistake: "Thấy C = 0 rồi kết luận “tràn”. C = 0 chỉ báo có mượn khi đọc không dấu; tràn có dấu là việc của V. Hai cờ trả lời hai câu hỏi khác nhau; ví dụ 0011 − 0111 ở trên có C = 0 mà V = 0 (không tràn).",
+      }),
       el("div", { class: "card card-soft-mint", style: { padding: "10px 12px", marginTop: "10px" } }, [
         el("strong", { text: "Tóm ý: " }),
         el("span", { html: "dù A ≥ B hay A &lt; B, mạch vẫn làm đúng một việc: đảo B, thêm 1, cộng. Chỉ có cách đọc cờ khác nhau. (Giáo trình có ví dụ cộng số âm thay cho trừ: 85 + (−75) = 10 — cùng ý với bài này.)" }),
@@ -375,6 +444,25 @@ function tbl(headers, rows, opts = {}) {
     el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: opts.fontSize || "14px" } }, [
       el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { html: h })))]),
       el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", { html: String(c) }))))),
+    ]),
+  ]);
+}
+
+// Worked-example card: Đề -> steps (each with a reason) -> hidden answer (result, check, common mistake).
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
     ]),
   ]);
 }

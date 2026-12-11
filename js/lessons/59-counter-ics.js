@@ -74,6 +74,25 @@ function btn(label, onclick) {
   return el("button", { class: "btn btn-outline btn-sm", onclick, text: label });
 }
 
+// Thẻ "Ví dụ minh hoạ N": Đề -> các bước (kèm lý do) -> đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 // ============================================================================
 // 1. Mục tiêu
 // ============================================================================
@@ -130,6 +149,19 @@ function secCore() {
       el("div", { class: "small text-2", style: { marginTop: "6px" }, html: "Reset: khi <strong>MR1 = MR2 = 1</strong> thì Q3Q2Q1Q0 = 0000 ngay lập tức. Muốn đếm bình thường phải đưa ít nhất một chân về 0 (thường nối cả hai xuống mass)." }),
     ]),
 
+    exampleCard("Ví dụ minh hoạ 1: 74LS93 nối Q0 → CP1, đếm bốn xung từ 1101", {
+      given: "74LS93 nối Q0 → CP1, MR1 = MR2 = 0, đang ở Q3Q2Q1Q0 = <span class='mono'>1101</span> (13). Khối chia 2 giữ Q0; khối chia 8 giữ Q3Q2Q1 = 110 (6). Cho 4 xung vào CP0 (cạnh xuống).",
+      steps: [
+        ["Xung 1: Q0 đi 1 → 0 (cạnh xuống) nên khối chia 8 tăng 110 → 111. Ra <span class='mono'>1110</span> (14).", "Khối chia 8 chỉ tăng khi CP1 (chính là Q0) có cạnh xuống."],
+        ["Xung 2: Q0 đi 0 → 1 (cạnh lên) nên khối chia 8 giữ 111. Ra <span class='mono'>1111</span> (15).", "Cạnh lên không kích IC cạnh xuống."],
+        ["Xung 3: Q0 đi 1 → 0 nên khối chia 8 tăng 111 → 000 (quay vòng của bộ đếm 3 bit). Ra <span class='mono'>0000</span> (0).", "Khối chia 8 có 8 trạng thái nên sau 7 là 0."],
+        ["Xung 4: Q0 đi 0 → 1, khối chia 8 giữ 000. Ra <span class='mono'>0001</span> (1).", "Giống xung 2."],
+      ],
+      result: "Chuỗi 1101 → 1110 → 1111 → 0000 → 0001, tức 13 → 14 → 15 → 0 → 1.",
+      check: "Mỗi xung cộng 1 theo nhị phân, riêng 15 + 1 quay về 0 vì chỉ có 4 bit (2 × 8 = 16 trạng thái). Chạy mô phỏng khối chia 2 và khối chia 8 cho cùng chuỗi cũng ra kết quả này.",
+      mistake: "Cho khối chia 8 tăng cả ở xung 2 (lúc Q0 đi lên) sẽ ra 0001 thay vì 1111. Sai, vì nó chỉ nhận cạnh xuống của Q0, tức cứ hai xung mới tăng một lần.",
+    }),
+
     el("h3", { text: "74LS90: chia 2 và chia 5 — mạch đếm BCD" }),
     p("74LS90 cũng có hai khối riêng, nhưng khối thứ hai nhỏ hơn: một FF đơn (CP0 → Q0, <em>chia 2</em>) và một mạch đếm <strong>chia 5</strong> (CP1 → Q1Q2Q3, đếm 0, 1, 2, 3, 4 theo nhị phân rồi quay về 0)."),
     card("card-soft-mint", [
@@ -147,6 +179,18 @@ function secCore() {
       { fontSize: "13px" },
     ),
     p("<span class='small text-3'>x = không quan tâm. Cột MR1·MR2 = 1 nghĩa là cả hai chân MR đều bằng 1; MS1·MS2 cũng tương tự. Trong mạch đếm bình thường, cả bốn chân MR1, MR2, MS1, MS2 nối xuống mass.</span>"),
+    exampleCard("Ví dụ minh hoạ 2: đọc bảng chức năng 74LS90 với bốn tổ hợp chân", {
+      given: "74LS90 đang ở giữa chuỗi đếm. Với mỗi tổ hợp (MR1, MR2, MS1, MS2) dưới đây, cho biết ngõ ra: (a) 1, 1, 0, 0; (b) 1, 1, 1, 1; (c) 1, 0, 0, 0; (d) 0, 0, 1, 1.",
+      steps: [
+        ["(a) MR1·MR2 = 1·1 = 1 và MS1·MS2 = 0·0 = 0. Hàng 1 (cần MS = 1) không khớp; hàng 2 khớp. Ngõ ra <span class='mono'>0000</span>.", "Đọc từ trên xuống, hàng nào khớp trước thì áp dụng."],
+        ["(b) MR1·MR2 = 1 và MS1·MS2 = 1. Hàng 1 khớp trước nên ngõ ra <span class='mono'>1001</span>, dù MR cũng đang tác động.", "Hàng 1 có cột MR là x (không quan tâm), tức MS thắng MR."],
+        ["(c) MR1·MR2 = 1·0 = 0 và MS1·MS2 = 0. Không hàng nào về 0000 hay 1001 khớp; hàng 3 khớp: IC <span class='mono'>đếm</span> theo xung.", "Cổng AND bên trong cần cả hai chân MR bằng 1; chỉ một chân bằng 1 chưa đủ."],
+        ["(d) MR1·MR2 = 0·0 = 0 và MS1·MS2 = 1. Hàng 1 khớp nên ngõ ra <span class='mono'>1001</span>.", "MS tác động dù MR không tác động."],
+      ],
+      result: "(a) 0000; (b) 1001; (c) đếm bình thường; (d) 1001.",
+      check: "Tính lại bằng quy tắc: giá trị ngõ ra = 1001 nếu MS1·MS2 = 1; nếu không mà MR1·MR2 = 1 thì 0000; còn lại đếm. Bốn tổ hợp trên cho đúng 0000, 1001, đếm, 1001 (đã chạy thử, đều khớp).",
+      mistake: "Thấy MR1 = 1 ở (c) rồi kết luận mạch bị xóa. Sai: cần cả MR1 và MR2 bằng 1. Ở (b), kết luận 0000 vì \"MR cũng bằng 1\" cũng sai: MS có ưu tiên.",
+    }),
     p("Tuỳ cách nối dây, cùng một IC 74LS90 cho ra các mạch khác nhau:"),
     tbl(
       ["Cách nối", "Mạch được", "Trình tự Q3Q2Q1Q0"],
@@ -159,10 +203,33 @@ function secCore() {
       { fontSize: "13px" },
     ),
     p("<span class='small text-2'>Dòng \"chia 5\" viết cả Q0 = 0 để bạn thấy: khối chia 5 chỉ điều khiển Q1Q2Q3 nên chuỗi đếm tăng mỗi lần 2 đơn vị khi đọc cả 4 bit.</span>"),
+    exampleCard("Ví dụ minh hoạ 3: tần số ở các ngõ ra của 74LS90 khi xung vào là 1 kHz", {
+      given: "Xung CK có tần số 1 kHz (1000 xung mỗi giây). Tìm tần số của Q0 và Q3 trong ba cách nối: (a) chỉ CK → CP0; (b) chỉ CK → CP1; (c) CK → CP0 và Q0 → CP1.",
+      steps: [
+        ["(a) Khối chia 2: Q0 đổi mức mỗi xung, một chu kỳ của Q0 dài 2 xung. Tần số Q0 = 1000 ÷ 2 = <span class='mono'>500 Hz</span>.", "Chia 2 nghĩa là cứ 2 xung vào mới có 1 chu kỳ ra."],
+        ["(b) Khối chia 5 đếm 0, 1, 2, 3, 4 rồi về 0. Q3 chỉ bằng 1 ở trạng thái 4 và rơi xuống khi 4 → 0, tức một lần mỗi 5 xung. Tần số Q3 = 1000 ÷ 5 = <span class='mono'>200 Hz</span>.", "Chu kỳ đếm của khối này là 5 xung và Q3 có đúng một cạnh xuống trong chu kỳ đó."],
+        ["(c) Q0 vẫn là 1000 ÷ 2 = <span class='mono'>500 Hz</span>. Khối chia 5 nhận Q0, nên chu kỳ đầy đủ dài 2 × 5 = 10 xung. Q3 rơi một lần mỗi 10 xung: 1000 ÷ 10 = <span class='mono'>100 Hz</span>.", "Số trạng thái của mạch ghép tầng là tích: M = 2 × 5 = 10; tần số cuối = tần số vào ÷ M."],
+      ],
+      result: "(a) Q0 = 500 Hz; (b) Q3 = 200 Hz; (c) Q0 = 500 Hz, Q3 = 100 Hz.",
+      check: "Mô phỏng 1000 xung: Q0 có 500 cạnh xuống ở (a) và (c); Q3 có 200 cạnh xuống ở (b) và 100 cạnh xuống ở (c). Đúng với các số trên. Chuỗi ở (b) đọc cả bốn bit là 0000, 0010, 0100, 0110, 1000, 0000, khớp dòng \"chia 5\" của bảng cách nối.",
+      mistake: "Ở (c) lấy 1000 ÷ 5 = 200 Hz cho Q3 (quên Q0 nằm trước khối chia 5). Sai: phải chia thêm 2, vì khối chia 5 chỉ tăng một lần mỗi hai xung.",
+    }),
     card("card-soft-lavender", [
       el("strong", { text: "Mod 6 với 74LS90 (ví dụ riêng của bài này): " }),
       el("span", { html: "đếm 0 đến 5 thì cần reset ở trạng thái <strong>6 = 0110</strong> (cùng cách tìm trạng thái reset ở bài 54: trạng thái M). Trong 0110 chỉ Q1 và Q2 bằng 1, và các số 0…5 không có số nào có cả Q1 lẫn Q2 bằng 1. Vậy nối <strong>MR1 = Q1</strong>, <strong>MR2 = Q2</strong>: khi mạch chạm 0110, MR1·MR2 = 1 và IC tự xóa về 0000. Trạng thái 0110 chỉ tồn tại thoáng qua, không tính là một trạng thái đếm. Mạch này dùng cho chữ số hàng chục của giây và phút (0…5)." }),
     ]),
+    exampleCard("Ví dụ minh hoạ 4: mod 6 chạy qua trạng thái 0101 và kiểm tra dây nối", {
+      given: "74LS90 nối mod 6 (CK → CP0, Q0 → CP1, MR1 = Q1, MR2 = Q2), đang ở <span class='mono'>0100</span>. Cho 3 xung. Sau đó thử nối nhầm MR1 = Q0, MR2 = Q1 từ 0000 để so sánh.",
+      steps: [
+        ["Xung 1: <span class='mono'>0100</span> → <span class='mono'>0101</span> (Q0 đi 0 → 1, khối chia 5 giữ). Q1 = 0 nên MR1·MR2 = 0, mạch tiếp tục.", "Chỉ khi cả Q1 và Q2 cùng bằng 1 mới xóa."],
+        ["Xung 2: Q0 đi 1 → 0, khối chia 5 tăng, ngõ ra thành <span class='mono'>0110</span>. Lúc này Q1 = Q2 = 1 nên MR1·MR2 = 1 và IC xóa ngay về <span class='mono'>0000</span>. Trạng thái 0110 chỉ thoáng qua.", "Hàng \"MR tác động\" của bảng chức năng xóa không chờ xung."],
+        ["Xung 3: <span class='mono'>0000</span> → <span class='mono'>0001</span>.", "Sau khi xóa, mạch đếm lại như bình thường."],
+        ["Nối nhầm MR1 = Q0, MR2 = Q1 từ 0000: xung 1 → 0001, xung 2 → 0010, xung 3 → 0011 có Q0 = Q1 = 1 nên xóa về 0000. Chuỗi chỉ còn 0, 1, 2 (mod 3).", "0011 là trạng thái đầu tiên có cả Q0 và Q1 bằng 1, nên reset tại đó."],
+      ],
+      result: "Dây đúng: 0100 → 0101 → (0110) 0000 → 0001. Dây sai (Q0, Q1): chỉ đếm 0, 1, 2 rồi quay về 0.",
+      check: "Với dây đúng, kiểm tra từng số 0…5: không số nào có Q1 = Q2 = 1 (0000, 0001, 0010, 0011, 0100, 0101 đều cho Q1·Q2 = 0), còn 0110 có Q1·Q2 = 1 ⇒ reset đúng ở 6. Cả hai kết quả đã được mô phỏng xác nhận.",
+      mistake: "Nối MR vào các bit của <em>trạng thái cuối</em> 5 = 0101 (Q0 và Q2) rồi nghĩ nó reset ở 6. Sai: nó reset ngay khi chạm 0101, tức đếm tới 4 (mod 5).",
+    }),
     p("<strong>Thử ngay:</strong> bảng dưới là một 74LS90 ảo. Chọn cách nối, <em>đoán trước</em> giá trị sau xung kế tiếp (chọn trong ô đoán) rồi bấm xung CK. Bật MR hoặc MS để xem chúng tác động ngay, không cần xung."),
     ic90Widget(),
     p("<strong>Tóm ý:</strong> 74LS90 = chia 2 + chia 5; nối Q0 vào CP1 thì thành mạch đếm BCD 0…9; MR xóa về 0, MS đặt về 9; thêm hai dây MR1 = Q1, MR2 = Q2 thì thành mod 6."),
@@ -170,6 +237,17 @@ function secCore() {
     el("h3", { text: "74LS92: chia 2 và chia 6 (mod 12)" }),
     p("74LS92 cùng kiểu với 74LS90 nhưng khối thứ hai là mạch <strong>chia 6</strong>, nên khi nối Q0 → CP1 ta được mạch đếm <strong>mod 12</strong> (hay dùng cho chữ số giờ). Lưu ý: chuỗi ngõ ra của phần chia 6 <em>không phải</em> nhị phân liên tục, nên mạch này không cho 0, 1, 2, … theo cách quen thuộc. Ở đây ta chỉ cần biết nó tồn tại và thuộc cùng họ; tra bảng trong datasheet khi cần dùng."),
 
+    exampleCard("Ví dụ minh hoạ 5: số trạng thái và tần số của 74LS92", {
+      given: "74LS92 nối Q0 → CP1, xung vào 120 Hz, bắt đầu ở trạng thái đầu của chu kỳ. Tính số trạng thái, tần số vòng đầy đủ và vị trí sau 30 xung.",
+      steps: [
+        ["Khối chia 2 có 2 trạng thái, khối chia 6 có 6 trạng thái, nối tiếp nhau nên M = 2 × 6 = <span class='mono'>12</span>.", "Nối Q0 → CP1: khối sau chỉ tăng một lần mỗi hai xung, nên số trạng thái nhân lại."],
+        ["Tần số của một vòng đầy đủ = 120 ÷ 12 = <span class='mono'>10 Hz</span>.", "Mỗi vòng cần đúng 12 xung vào."],
+        ["30 xung = 2 × 12 + 6. Mạch đã đi 2 vòng đầy đủ rồi đi thêm 6 bước kể từ trạng thái đầu.", "Vị trí trong chu kỳ = số xung chia lấy dư cho M: 30 mod 12 = 6."],
+      ],
+      result: "M = 12; vòng đầy đủ lặp lại ở 10 Hz; sau 30 xung mạch đã đi thêm 6 bước kể từ trạng thái đầu (30 mod 12 = 6).",
+      check: "12 × 10 Hz = 120 Hz (tần số vào) và 2 × 12 + 6 = 30 xung ✔. Bài này chỉ tính vị trí, không viết mã ngõ ra, vì chuỗi của khối chia 6 không phải nhị phân liên tục (tra datasheet khi cần).",
+      mistake: "Cho M = 2 + 6 = 8. Sai: các khối nối tiếp thì số trạng thái <em>nhân</em> với nhau, không cộng.",
+    }),
     secIc192(),
     secCascadeConcept(),
   );
@@ -321,6 +399,30 @@ function secIc192() {
       { fontSize: "13px" },
     ),
     p("Đọc từ trên xuống: <strong>MR có ưu tiên cao nhất</strong>, rồi đến " + PLB + ", cuối cùng mới đến đếm. Chỉ khi MR = L và " + PLB + " = H thì xung ở CPU hay CPD mới có tác dụng. <span class='small text-2'>Lưu ý: IC này kích ở <strong>cạnh lên</strong> của CPU/CPD, khác 74LS90 kích cạnh xuống.</span>"),
+    exampleCard("Ví dụ minh hoạ 6: 74LS193 qua bảng Mode Select với P = 0101", {
+      given: "74LS193 đang ở 0000, P3P2P1P0 = <span class='mono'>0101</span> (5). Các sự kiện liên tiếp: (1) " + PLB + " xuống 0; (2) một cạnh lên ở CPU trong khi " + PLB + " vẫn 0; (3) " + PLB + " lên 1, rồi CPU có hai cạnh lên liên tiếp; (4) CPD có một cạnh lên (CPU = 1); (5) MR lên 1; (6) CPD có một cạnh lên khi MR vẫn 1. MR = 0 ở các bước (1) đến (4). Tìm Q sau mỗi bước.",
+      steps: [
+        ["(1) MR = L, " + PLB + " = L: hàng \"nạp\". Q = P = <span class='mono'>0101</span> ngay, không cần xung.", "Nạp không đồng bộ: có tác dụng ngay khi " + PLB + " xuống."],
+        ["(2) " + PLB + " vẫn L nên vẫn ở hàng \"nạp\", xung CPU bị bỏ qua. Q vẫn <span class='mono'>0101</span>.", "Nạp có ưu tiên hơn đếm."],
+        ["(3) " + PLB + " = H, MR = L, CPU ↑, CPD = H: hàng \"đếm lên\". Hai xung: <span class='mono'>0110</span> rồi <span class='mono'>0111</span>.", "Chỉ khi MR = L và " + PLB + " = H thì xung ở CPU hay CPD mới có tác dụng."],
+        ["(4) CPU = H, CPD ↑: hàng \"đếm xuống\". Q: 0111 → <span class='mono'>0110</span>.", "Xung đi vào CPD (khi CPU = H) thì giảm 1."],
+        ["(5) MR = H: hàng \"xóa\". Q = <span class='mono'>0000</span> ngay.", "MR có ưu tiên cao nhất."],
+        ["(6) MR vẫn H nên xung CPD bị bỏ qua. Q vẫn <span class='mono'>0000</span>.", "Xóa thắng đếm."],
+      ],
+      result: "Q sau từng bước: 0101, 0101, (0110, 0111), 0110, 0000, 0000.",
+      check: "Đối chiếu từng hàng của bảng Mode Select: bước (1), (2) khớp hàng nạp; (3) hàng đếm lên; (4) hàng đếm xuống; (5), (6) hàng xóa. Chuỗi cũng đã được mô phỏng với cùng thứ tự ưu tiên.",
+      mistake: "Ở bước (2), cho rằng 0101 → 0110 vì \"có xung CPU\". Sai: " + PLB + " = 0 đang giữ mạch ở chế độ nạp, nên xung bị bỏ qua.",
+    }),
+    exampleCard("Ví dụ minh hoạ 7: 74LS192 khác 74LS193 ở chỗ nào khi quay vòng", {
+      given: "Cho cùng hai thao tác vào 74LS192 và 74LS193 (MR = 0, " + PLB + " = 1): (a) đang ở 1001 (9), một cạnh lên ở CPU; (b) đang ở 0000, một cạnh lên ở CPD.",
+      steps: [
+        ["(a) 74LS192 là mạch BCD: sau 9 là 0, nên ra <span class='mono'>0000</span> và ngõ " + TCUB + " báo tràn. 74LS193 đếm tới 15: 9 + 1 = 10 nên ra <span class='mono'>1010</span>, chưa tràn.", "BCD có 10 trạng thái (0…9); nhị phân 4 bit có 16 (0…15)."],
+        ["(b) 74LS192 từ 0 đi xuống: quay về <span class='mono'>1001</span> (9) và " + TCDB + " báo mượn. 74LS193 quay về <span class='mono'>1111</span> (15).", "Từ 0 đếm xuống thì về giá trị lớn nhất của chu kỳ: 9 với BCD, 15 với nhị phân."],
+      ],
+      result: "(a) 192: 0000; 193: 1010. (b) 192: 1001; 193: 1111.",
+      check: "(9 + 1) mod 10 = 0 và (9 + 1) mod 16 = 10; (0 − 1) mod 10 = 9 và (0 − 1) mod 16 = 15 ✔ (đã tính lại cả bốn giá trị).",
+      mistake: "Cho 74LS192 quay từ 0 về 1111. Sai: IC này chỉ đi qua 0…9, không bao giờ vào 1010…1111 khi đếm bình thường.",
+    }),
     p("<strong>Thử ngay:</strong> chọn loại IC, đặt MR và " + PLB + ", rồi bấm xung. Thử bấm CPU khi " + PLB + " = 0 để xem vì sao xung bị bỏ qua."),
     ic192Widget(),
     p("<strong>Tóm ý:</strong> 74LS192/193 = đồng bộ, hai chân xung CPU/CPD, ưu tiên MR &gt; " + PLB + " &gt; đếm; " + PLB + " tích cực mức 0."),
@@ -406,14 +508,65 @@ function secCascadeConcept() {
       el("strong", { text: "Điểm mấu chốt: " }),
       el("span", { html: "trong dãy BCD 0…9, Q3 chỉ bằng 1 ở hai số 8 và 9. Nó đi <em>lên</em> khi đơn vị chuyển 7 → 8 (chưa tràn!) và đi <em>xuống</em> khi 9 → 0 (đúng lúc tràn). Vì tầng chục của 74LS90 kích ở cạnh xuống, nối <strong>Q3 đơn vị → CP0 tầng chục</strong> làm tầng chục tăng đúng một lần mỗi 10 xung." }),
     ]),
-    p("Nối Q0 thì sao? Q0 đổi mỗi xung, nên tầng chục sẽ tăng nhanh gấp rất nhiều lần. Nối Q1 hay Q2 cũng đổi nhiều lần trong một chu kỳ 0…9. Chỉ Q3 (cạnh xuống) rơi đúng một lần."),
+    p("Nối Q0 thì sao? Q0 đổi mỗi xung, nên tầng chục sẽ tăng nhanh gấp rất nhiều lần. Q1 cũng rơi nhiều lần trong một chu kỳ 0…9. Q2 chỉ rơi một lần nhưng ở bước 7 → 8, tức không đúng lúc tràn. Chỉ Q3 rơi đúng một lần <em>và</em> đúng ở 9 → 0."),
+    exampleCard("Ví dụ minh hoạ 8: chọn tín hiệu nào làm xung cho tầng chục", {
+      given: "Tầng đơn vị BCD đếm một chu kỳ 0 → 1 → … → 9 → 0 (10 xung). Với mỗi ngõ ra Q0, Q1, Q2, Q3, đếm số cạnh xuống trong chu kỳ này và chỉ ra chúng xảy ra ở bước nào.",
+      steps: [
+        ["Viết mã BCD của 0…9: 0000, 0001, 0010, 0011, 0100, 0101, 0110, 0111, 1000, 1001, rồi 0000 (xung thứ 10).", "Đây là dãy mã BCD (bài 10) mà tầng đơn vị 74LS90 nối BCD đếm qua."],
+        ["Q0 là bit cuối của dãy: 0 1 0 1 0 1 0 1 0 1 rồi 0. Nó rơi ở 1 → 2, 3 → 4, 5 → 6, 7 → 8, 9 → 0: <span class='mono'>5 lần</span>.", "Cạnh xuống = bit đi từ 1 về 0 giữa hai số liên tiếp."],
+        ["Q1: 0 0 1 1 0 0 1 1 0 0. Rơi ở 3 → 4 và 7 → 8: <span class='mono'>2 lần</span>.", "Cùng cách đếm."],
+        ["Q2: 0 0 0 0 1 1 1 1 0 0. Rơi một lần, ở <span class='mono'>7 → 8</span>.", "Q2 chỉ bằng 1 ở các số 4…7."],
+        ["Q3: 0 0 0 0 0 0 0 0 1 1. Rơi một lần, ở <span class='mono'>9 → 0</span>.", "Q3 chỉ bằng 1 ở 8 và 9, rồi về 0 đúng khi đơn vị tràn."],
+      ],
+      result: "Số cạnh xuống trong 10 xung: Q0 = 5, Q1 = 2, Q2 = 1 (ở 7 → 8), Q3 = 1 (ở 9 → 0). Chỉ Q3 vừa rơi đúng một lần vừa rơi đúng lúc tràn.",
+      check: "Đã duyệt đủ 10 chuyển trạng thái của chu kỳ cho ra đúng 5, 2, 1, 1. Tầng chục cần tăng đúng 1 lần mỗi 10 xung, nên Q2 và Q3 đủ điều kiện về số lần, và chỉ Q3 đúng về thời điểm.",
+      mistake: "Chọn Q2 vì \"cũng rơi đúng một lần\". Số lần đúng nhưng thời điểm sai: chục tăng ở 7 → 8, sớm hai xung.",
+    }),
     p("Giản đồ thời gian của 20 xung đầu (mỗi cột là một chu kỳ CK; Q3 đơn vị rơi ở xung 10 và 20 — ngay lúc đó Q0 của tầng chục đổi):"),
     el("div", { class: "card", style: { padding: "8px", overflowX: "auto" } }, [cascadeWave()]),
-    p("<strong>Tóm ý:</strong> ghép tầng thập phân = Q3 tầng đơn vị nối vào ngõ xung tầng chục, kích cạnh xuống. Cạnh lên của Q3 xảy ra ở 7 → 8 nên dùng nó là sai (ta sẽ thấy ở ví dụ 3)."),
+    p("<strong>Tóm ý:</strong> ghép tầng thập phân = Q3 tầng đơn vị nối vào ngõ xung tầng chục, kích cạnh xuống. Cạnh lên của Q3 xảy ra ở 7 → 8 nên dùng nó là sai (xem Ví dụ 3 ở mục Ví dụ từng bước)."),
+    exampleCard("Ví dụ minh hoạ 9: theo dõi hai IC từ 37 qua 40", {
+      given: "Hai tầng 74LS90 nối BCD, Q3 đơn vị → CP0 tầng chục. Đang hiển thị 37: chục = <span class='mono'>0011</span>, đơn vị = <span class='mono'>0111</span>. Cho 4 xung, ghi lại Q3 đơn vị và hai tầng sau mỗi xung.",
+      steps: [
+        ["Xung 1: đơn vị 0111 → <span class='mono'>1000</span>; Q3 đơn vị đi 0 → 1 (cạnh lên). Tầng chục không phản ứng. Hiển thị 38.", "Tầng chục kích cạnh xuống nên bỏ qua cạnh lên."],
+        ["Xung 2: đơn vị 1000 → <span class='mono'>1001</span>; Q3 giữ 1. Chục không đổi. Hiển thị 39.", "Không có cạnh nào ở CP0 tầng chục."],
+        ["Xung 3: đơn vị 1001 → <span class='mono'>0000</span>; Q3 đi 1 → 0 (cạnh xuống). Chục 0011 → <span class='mono'>0100</span>. Hiển thị 40.", "Đúng một cạnh xuống mỗi 10 xung, và nó xảy ra khi đơn vị tràn."],
+        ["Xung 4: đơn vị 0000 → <span class='mono'>0001</span>; Q3 giữ 0. Hiển thị 41.", "Q3 không đổi nên chục không tăng."],
+      ],
+      result: "Hiển thị: 38, 39, 40, 41; chục chỉ tăng ở xung 3.",
+      check: "37 + 4 = 41 ✔, và chữ số chục tăng đúng một lần (3 → 4) khi đơn vị đi 9 → 0. Đã mô phỏng 41 xung từ 00, ra chuỗi này.",
+      mistake: "Cho rằng chục tăng ngay ở xung 1 vì \"Q3 vừa đổi\". Đổi lên thì chưa đủ; tầng chục chỉ phản ứng với cạnh xuống.",
+    }),
+    exampleCard("Ví dụ minh hoạ 10: mod tích và tần số của mạch ghép tầng", {
+      given: "Mạch đếm 00–99 (hai tầng BCD) nhận xung 1 kHz. Tính tổng số trạng thái, tần số ở Q3 mỗi tầng và thời gian một vòng. Sau đó đổi tầng chục thành mod 6 (00–59) với xung 1 Hz.",
+      steps: [
+        ["Số trạng thái M = M₁ × M₂ = 10 × 10 = <span class='mono'>100</span>.", "Tầng chục chỉ tăng một lần mỗi 10 xung, nên số trạng thái nhân lại."],
+        ["Q3 đơn vị rơi một lần mỗi 10 xung: 1000 ÷ 10 = <span class='mono'>100 Hz</span>. Đây cũng là tần số xung vào tầng chục.", "Cứ mỗi chu kỳ 10 xung có một cạnh xuống của Q3 đơn vị."],
+        ["Q3 chục rơi một lần mỗi 10 xung nhận được: 100 ÷ 10 = <span class='mono'>10 Hz</span> = 1000 ÷ 100.", "Tầng chục là mạch BCD và nhận xung 100 Hz."],
+        ["Một vòng 100 xung kéo dài 100 ÷ 1000 = <span class='mono'>0,1 s</span>.", "Thời gian = số xung ÷ tần số."],
+        ["Với tầng chục mod 6: M = 10 × 6 = <span class='mono'>60</span>; xung 1 Hz nên một vòng dài 60 ÷ 1 = <span class='mono'>60 s</span> (đồng hồ giây).", "Cùng công thức M = M₁ × M₂ với M₂ = 6."],
+      ],
+      result: "00–99: M = 100, Q3 đơn vị = 100 Hz, Q3 chục = 10 Hz, một vòng 0,1 s. 00–59: M = 60, vòng 60 s.",
+      check: "Mô phỏng 1000 xung: Q3 đơn vị rơi 100 lần, Q3 chục rơi 10 lần và hiển thị về 00 ở cuối. Hai phép tính còn lại là chia số học (100 ÷ 1000 và 60 ÷ 1).",
+      mistake: "Cộng thay vì nhân (M = 10 + 10 = 20). Sai: đơn vị phải đi hết 10 trạng thái cho mỗi bước của chục, nên có 10 × 10 = 100 tổ hợp.",
+    }),
     card("card-soft-butter", [
       el("strong", { text: "Liên hệ với IC 74LS192/193: " }),
       el("span", { html: "khi ghép các IC này, không cần tự tìm cạnh xuống như trên: nối " + TCUB + " tầng thấp vào CPU tầng cao (đếm lên) hoặc " + TCDB + " tầng thấp vào CPD tầng cao (đếm xuống). Hai ngõ ra này đã làm sẵn việc phát hiện tràn/mượn." }),
     ], { marginTop: "8px" }),
+    exampleCard("Ví dụ minh hoạ 11: hai 74LS192 ghép bằng " + TCUB + " và " + TCDB, {
+      given: "Hai 74LS192 (MR = 0, " + PLB + " = 1). Đếm lên: xung vào CPU đơn vị, " + TCUB + " đơn vị → CPU chục, CPD hai IC giữ 1. Đếm xuống: xung vào CPD đơn vị, " + TCDB + " đơn vị → CPD chục, CPU hai IC giữ 1. Theo dõi 3 xung đếm lên từ 08, rồi 3 xung đếm xuống từ 10.",
+      steps: [
+        ["Đếm lên, xung 1: đơn vị 8 → 9, chục giữ 0. Hiển thị 09.", "Chưa tràn nên " + TCUB + " chưa phát xung."],
+        ["Xung 2: đơn vị 9 → 0. Khi đơn vị ở 9 và CPU thấp thì " + TCUB + " ở mức 0; khi CPU lên (9 → 0), " + TCUB + " lên lại và cạnh lên này kích CPU chục: chục 0 → 1. Hiển thị <span class='mono'>10</span>.", "74LS192 kích cạnh lên và " + TCUB + " đã tự báo tràn, không cần xét Q3."],
+        ["Xung 3: đơn vị 0 → 1. Hiển thị 11.", "Không tràn."],
+        ["Đếm xuống từ 10, xung 1: đơn vị 0 → 9 là mượn, nên " + TCDB + " phát xung vào CPD chục: chục 1 → 0. Hiển thị <span class='mono'>09</span>.", "Từ 0 đếm xuống thì quay về 9 (BCD) và cần mượn một đơn vị từ hàng chục."],
+        ["Xung 2: đơn vị 9 → 8. Hiển thị 08. Xung 3: 8 → 7. Hiển thị 07.", "Không mượn."],
+      ],
+      result: "Đếm lên từ 08: 09, 10, 11. Đếm xuống từ 10: 09, 08, 07.",
+      check: "Chênh lệch mỗi xung là +1 hoặc −1 theo thập phân: 8 → 9 → 10 → 11 và 10 → 9 → 8 → 7 ✔ (đã mô phỏng hai tầng, ra cùng chuỗi, với " + TCUB + " tại 09 → 10 và " + TCDB + " tại 10 → 09).",
+      mistake: "Nối " + TCUB + " vào CPD chục (hoặc " + TCDB + " vào CPU chục): tầng chục sẽ giảm khi đơn vị tràn lên, tức đếm ngược chiều. Mỗi chiều đếm dùng cặp riêng: " + TCUB + " → CPU, " + TCDB + " → CPD.",
+    }),
   ]);
 }
 

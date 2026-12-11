@@ -32,6 +32,41 @@ function box(cls, children, extra = {}) {
   return el("div", { class: `card ${cls}`, style: { padding: "14px", marginTop: "10px", ...extra } }, children);
 }
 
+// Worked-example card: Đề -> steps (each with "vì sao hợp lệ") -> hidden result / check / common mistake.
+// `visual` (optional DOM node) is shown right after the statement.
+function exampleCard(title, { given, visual, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { text: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    ...(visual ? [visual] : []),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      typeof result === "string" ? el("p", { html: "<strong>Kết quả:</strong> " + result }) : result,
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Slot model of an edge-triggered RS flip-flop: an active edge lies between slot i-1 and slot i;
+// S, R are read in slot i-1 and the new Q appears from slot i. Q after S = R = 1 is "x".
+function slotRS(ck, s, r, edge, q0) {
+  const from = edge === "rising" ? 0 : 1;
+  let q = q0;
+  return ck.map((c, i) => {
+    if (i > 0 && ck[i - 1] === from && c === 1 - from) {
+      const res = ffNext("SR", { S: s[i - 1], R: r[i - 1] }, q);
+      q = res.mode === "forbidden" ? "x" : res.q;
+    }
+    return q;
+  });
+}
+
 function render(container) {
   resetSectionCounter();
   clear(container);
@@ -102,6 +137,26 @@ function render(container) {
       ),
       p("<strong>Thử nghiệm:</strong> bấm vào các ô của CK để đổi 0 ↔ 1. Chọn loại cạnh cần đánh dấu, rồi quan sát các vạch đứt tại nơi CK đổi mức. Hãy tự đếm trước, sau đó bấm “Hiện số cạnh” để kiểm tra."),
       edgeFinder(),
+      exampleCard("Ví dụ minh hoạ 1: tìm cạnh lên, cạnh xuống trong 8 khoảng", {
+        given: "CK được chia thành 8 khoảng bằng nhau (đánh số 1 đến 8), mức trong từng khoảng là <span class='mono'>1 1 0 0 1 0 1 1</span>. Tìm mọi cạnh lên và cạnh xuống. Mỗi cạnh nằm ở ranh giới giữa hai khoảng.",
+        visual: timingDiagram({
+          mode: "slot",
+          edge: "none",
+          steps: 8,
+          width: 440,
+          labels: ["1", "2", "3", "4", "5", "6", "7", "8"],
+          signals: [{ name: "CK", kind: "clock", values: [1, 1, 0, 0, 1, 0, 1, 1], showValues: true }],
+        }),
+        steps: [
+          ["Viết từng cặp khoảng liền nhau: (1, 2) = 1 → 1, (2, 3) = 1 → 0, (3, 4) = 0 → 0, (4, 5) = 0 → 1, (5, 6) = 1 → 0, (6, 7) = 0 → 1, (7, 8) = 1 → 1.", "Cạnh là lúc CK <em>đổi</em> mức, nên chỉ cần so mức của hai khoảng kề nhau."],
+          ["Cặp có dạng 0 → 1: ranh giới 4|5 và 6|7. Đó là hai <strong>cạnh lên</strong> (↑).", "Theo định nghĩa, cạnh lên là lúc CK đổi từ 0 lên 1."],
+          ["Cặp có dạng 1 → 0: ranh giới 2|3 và 5|6. Đó là hai <strong>cạnh xuống</strong> (↓).", "Cạnh xuống là lúc CK đổi từ 1 xuống 0."],
+          ["Các cặp 1 → 1 và 0 → 0 (ranh giới 1|2, 3|4, 7|8) không có cạnh nào.", "CK đứng yên ở một mức là <em>mức</em>, không phải cạnh."],
+        ],
+        result: "2 cạnh lên (4|5, 6|7) và 2 cạnh xuống (2|3, 5|6).",
+        check: "Cạnh lên và cạnh xuống phải xen kẽ nhau, vì muốn lên lại thì CK phải xuống trước. Đọc theo thời gian: ↓ (2|3), ↑ (4|5), ↓ (5|6), ↑ (6|7): xen kẽ đúng. Thêm nữa, trong 7 ranh giới chỉ có 4 chỗ hai khoảng kề nhau khác mức, khớp với 2 + 2 cạnh.",
+        mistake: "Coi khoảng 1 (CK = 1 ngay từ đầu) là một cạnh lên, hoặc đếm số khoảng có CK = 1 (5 khoảng) rồi gọi đó là 5 cạnh. Không biết CK trước khoảng 1 thì không có cạnh ở đó, và cạnh là chỗ đổi mức chứ không phải chỗ CK bằng 1.",
+      }),
       tip("cạnh lên là 0 → 1 (↑), cạnh xuống là 1 → 0 (↓). Cạnh là khoảnh khắc đổi mức, không phải khoảng thời gian clock đứng yên ở 0 hay 1."),
     ),
   );
@@ -141,6 +196,31 @@ function render(container) {
       p(
         "Để ý: ở hàng 3 và hàng 5, CK và " + ov("CK") + " ngược nhau, cả AND lẫn NOR đều ra 0. Chỉ ở hàng 2 (AND) và hàng 4 (NOR), do NOT chưa kịp đổi, CK và " + ov("CK") + " tạm thời bằng nhau. Xung CK' dài đúng bằng <strong>độ trễ của cổng NOT</strong>, tức vài ns đến khoảng 20 ns.",
       ),
+      exampleCard("Ví dụ minh hoạ 2: mạch AND + NOT với NOT trễ 6 ns", {
+        given: "CK bằng 0 cho tới thời điểm 100 ns, lên 1 tại 100 ns, rồi xuống 0 tại 300 ns. Cổng NOT trễ 6 ns. Tìm CK' = CK · " + ov("CK") + " ở các thời điểm 50, 103, 200 và 303 ns, rồi cho biết xung CK' bắt đầu, kết thúc lúc nào.",
+        steps: [
+          ["Tìm lúc ngõ ra NOT đổi: CK lên tại 100 ns nên " + ov("CK") + " xuống 0 tại 100 + 6 = <strong>106 ns</strong>; CK xuống tại 300 ns nên " + ov("CK") + " lên 1 tại <strong>306 ns</strong>.", "Độ trễ truyền: ngõ ra đổi theo ngõ vào sau đúng 6 ns."],
+          ["t = 50 ns: CK = 0, " + ov("CK") + " = 1 ⇒ CK' = 0 · 1 = <strong>0</strong>.", "AND có một ngõ vào bằng 0 thì ra 0."],
+          ["t = 103 ns: CK = 1 (đã lên từ 100 ns), " + ov("CK") + " vẫn = 1 (106 ns mới đổi) ⇒ CK' = 1 · 1 = <strong>1</strong>.", "Đây là khoảng NOT chưa kịp đổi: hai ngõ vào AND tạm thời cùng bằng 1."],
+          ["t = 200 ns: CK = 1, " + ov("CK") + " = 0 ⇒ CK' = <strong>0</strong>.", "Sau 106 ns hai ngõ vào lại ngược nhau, AND ra 0."],
+          ["t = 303 ns: CK = 0, " + ov("CK") + " vẫn = 0 (306 ns mới lên) ⇒ CK' = 0 · 0 = <strong>0</strong>.", "Ngay sau cạnh xuống, hai ngõ vào cùng bằng 0; AND vẫn ra 0, nên mạch này không tạo xung ở cạnh xuống."],
+        ],
+        result: "CK' = 0, 1, 0, 0 tại 50, 103, 200, 303 ns. Có đúng <strong>một xung</strong>, từ 100 ns đến 106 ns, tức rộng <strong>6 ns</strong>, nằm ngay sau cạnh lên.",
+        check: "Độ rộng xung phải bằng độ trễ của NOT: 106 − 100 = 6 ns, khớp. So với cả thời gian CK = 1 (300 − 100 = 200 ns), xung chỉ chiếm 6/200 = 3%. Mô phỏng theo từng ns cũng cho: CK' = 1 đúng trong khoảng [100, 106) ns và bằng 0 ở mọi lúc khác.",
+        mistake: "Cho rằng CK' = 1 suốt lúc CK = 1 (từ 100 đến 300 ns). Sai, vì từ 106 ns " + ov("CK") + " đã xuống 0 và AND ra 0. Nếu CK' rộng như vậy thì nó chẳng khác gì E = CK.",
+      }),
+      exampleCard("Ví dụ minh hoạ 3: cùng CK, đổi sang mạch NOR + NOT", {
+        given: "Giữ nguyên CK và độ trễ 6 ns của Ví dụ minh hoạ 2 (cố ý dùng lại để so sánh hai mạch). Lần này CK' = " + ov("CK + " + ov("CK")) + ". Tìm CK' tại 103 ns và 303 ns, rồi tìm xung CK'.",
+        steps: [
+          ["Thời điểm NOT đổi không phụ thuộc cổng phía sau: " + ov("CK") + " vẫn xuống 0 tại 106 ns và lên 1 tại 306 ns.", "Cổng NOT chỉ nhìn CK; ta thay AND bằng NOR chứ không đổi NOT."],
+          ["t = 103 ns: CK = 1, " + ov("CK") + " = 1 ⇒ CK + " + ov("CK") + " = 1 ⇒ CK' = <strong>0</strong>.", "NOR ra 0 khi có ít nhất một ngõ vào bằng 1. Mạch cạnh xuống không phản ứng với cạnh lên."],
+          ["t = 303 ns: CK = 0, " + ov("CK") + " vẫn = 0 ⇒ CK + " + ov("CK") + " = 0 ⇒ CK' = <strong>1</strong>.", "NOR chỉ ra 1 khi cả hai ngõ vào bằng 0, đúng khoảng NOT chưa kịp lên sau cạnh xuống."],
+          ["Từ 306 ns: " + ov("CK") + " = 1 nên NOR lại ra 0.", "Một ngõ vào bằng 1 là đủ để NOR ra 0."],
+        ],
+        result: "CK' = 0 tại 103 ns và = 1 tại 303 ns. Xung duy nhất kéo dài từ 300 ns đến 306 ns (rộng 6 ns), ngay sau <strong>cạnh xuống</strong>.",
+        check: "Đối chiếu với bảng năm khoảnh khắc ở trên: 103 ns là hàng 2 (CK = 1, " + ov("CK") + " = 1, NOR = 0), 303 ns là hàng 4 (CK = 0, " + ov("CK") + " = 0, NOR = 1). Mô phỏng theo từng ns cũng cho CK' = 1 chỉ trong [300, 306) ns.",
+        mistake: "Nghĩ NOR + NOT cho xung ở cả hai cạnh vì “cạnh nào NOT cũng chậm”. NOT chậm ở cả hai cạnh thật, nhưng ở cạnh lên hai ngõ vào cùng bằng 1, và NOR thì cần cả hai bằng 0.",
+      }),
       tip("mạch làm hẹp xung dùng độ trễ của NOT để tạo xung rất hẹp tại cạnh. AND + NOT bắt cạnh lên, NOR + NOT bắt cạnh xuống. Ở cạnh còn lại, cổng đó luôn ra 0 nên không có xung."),
     ),
   );
@@ -166,6 +246,32 @@ function render(container) {
           el("p", { class: "small", style: { marginBottom: 0 }, html: "Chỉ “nhìn” S, R <em>đúng tại cạnh</em> được chọn (↑ hoặc ↓). Mọi thay đổi của S, R ở lúc khác đều bị bỏ qua." }),
         ], { marginTop: 0 }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: theo dõi flip-flop RS có E = CK' qua hai cạnh lên", {
+        given: "Dùng mạch AND + NOT (NOT trễ 6 ns) nối vào E của flip-flop RS có E. CK lên tại 100 ns, xuống tại 300 ns, lên lại tại 500 ns. S = 1, R = 0 cho tới 350 ns; từ 350 ns trở đi S = 0, R = 1. Q ban đầu = 0. Tính CK', " + ov("S") + ", " + ov("R") + " của lõi và Q tại các thời điểm trong bảng.",
+        visual: htmlTable(
+          ["t (ns)", "CK", ov("CK"), "CK'", "S", "R", ov("S"), ov("R"), "Q"],
+          [
+            ["50", "0", "1", "0", "1", "0", "1", "1", "0"],
+            ["103", "1", "1", "<strong>1</strong>", "1", "0", "<strong>0</strong>", "1", "<strong>1</strong>"],
+            ["200", "1", "0", "0", "1", "0", "1", "1", "1"],
+            ["400", "0", "1", "0", "0", "1", "1", "1", "1"],
+            ["503", "1", "1", "<strong>1</strong>", "0", "1", "1", "<strong>0</strong>", "<strong>0</strong>"],
+            ["600", "1", "0", "0", "0", "1", "1", "1", "0"],
+          ],
+          { highlightRows: [1, 4] },
+        ),
+        steps: [
+          ["CK' = 1 chỉ trong [100, 106) ns và [500, 506) ns, ở mọi lúc khác CK' = 0.", "Đúng như Ví dụ minh hoạ 2: mỗi cạnh lên cho một xung rộng bằng độ trễ của NOT (6 ns)."],
+          ["t = 50 ns: CK' = 0 ⇒ " + ov("S") + " = NOT(0 · 1) = 1, " + ov("R") + " = NOT(0 · 0) = 1 ⇒ lõi giữ, Q = 0.", "Với E = 0, NAND phía trước luôn ra 1 (bài trước), lõi nhận (1, 1) là hàng giữ."],
+          ["t = 103 ns: CK' = 1, S = 1 ⇒ " + ov("S") + " = NOT(1 · 1) = 0, " + ov("R") + " = NOT(1 · 0) = 1 ⇒ <strong>Đặt</strong>, Q = 1.", "E = 1 trong lúc xung hẹp, flip-flop thực hiện lệnh S = 1, R = 0."],
+          ["t = 200 ns: CK vẫn = 1 nhưng CK' = 0 ⇒ " + ov("S") + " = " + ov("R") + " = 1 ⇒ giữ, Q = 1.", "Cửa chỉ mở 6 ns; hết xung là flip-flop bị khóa lại dù CK còn ở mức 1."],
+          ["t = 400 ns: R đã lên 1 từ 350 ns, nhưng CK' = 0 ⇒ " + ov("R") + " = NOT(0 · 1) = 1 ⇒ giữ, Q vẫn = 1.", "Lệnh Xóa đến khi cửa đang khóa nên phải chờ xung kế tiếp."],
+          ["t = 503 ns: CK' = 1, R = 1 ⇒ " + ov("R") + " = NOT(1 · 1) = 0, " + ov("S") + " = 1 ⇒ <strong>Xóa</strong>, Q = 0. Đến 600 ns lại giữ Q = 0.", "Xung hẹp thứ hai mở cửa, lõi nhận (1, 0) là hàng xóa."],
+        ],
+        result: "Q = 0 → 1 tại cạnh lên 100 ns → 0 tại cạnh lên 500 ns. Q chỉ đổi đúng tại hai cạnh lên, không đổi lúc S, R đổi (350 ns) hay lúc CK xuống (300 ns).",
+        check: "Mô phỏng theo từng ns (cổng NAND phía trước + bảng chức năng flip-flop RS có E): Q chỉ đổi tại 100 ns và 500 ns. Kiểm tra theo cách nhìn “kích cạnh”: chỉ đọc S, R tại hai cạnh lên. Cạnh 100 ns thấy (S, R) = (1, 0) là Đặt, cạnh 500 ns thấy (0, 1) là Xóa, ra cùng chuỗi Q = 1 rồi 0.",
+        mistake: "Cho Q = 0 ngay tại 350 ns vì “R đã lên 1”. Sai: lúc đó CK' = 0 nên " + ov("R") + " của lõi vẫn bằng 1. Lệnh Xóa chỉ có hiệu lực ở xung CK' kế tiếp (500 ns).",
+      }),
       el("h3", { text: "Ký hiệu ngõ CK trên khối flip-flop" }),
       p("Trên ký hiệu, ngõ CK có hình <strong>tam giác</strong> nhỏ sát thân khối. Tam giác nghĩa là “ngõ này nhạy với cạnh”. Có thêm vòng tròn nhỏ phía trước tam giác thì cạnh được chọn là cạnh xuống."),
       el("div", { class: "grid grid-2", style: { gap: "10px", marginBottom: "12px" } }, [
@@ -184,15 +290,16 @@ function render(container) {
         "Lỗi dễ gặp:",
         "ở flip-flop R'S' (hai bài trước), vòng tròn nhỏ ở ngõ vào nghĩa là “tích cực mức thấp” (như " + ov("S") + ", " + ov("R") + "). Riêng ở ngõ CK, vòng tròn đứng trước tam giác nghĩa là <strong>kích cạnh xuống</strong>, không nói gì về mức.",
       ),
+      symbolExample(),
       p("<span class='small text-2'>Ghi chú: trong IC thực tế, flip-flop kích cạnh thường được xây bằng cấu trúc bên trong khác với mạch làm hẹp xung. Nhưng nhìn từ ngoài, hành vi vẫn là kích cạnh. Bài này dùng mạch làm hẹp xung vì nó cho thấy rõ “khoảnh khắc” đến từ đâu.</span>"),
       box("card-soft-sky", [
         el("h3", { text: "Ví dụ thực tế: thanh ghi 8 bit trong máy tính", style: { marginTop: 0 } }),
         el("ul", { class: "small", style: { lineHeight: "1.8", marginBottom: 0 } }, [
           el("li", { html: "Bộ vi xử lý cất kết quả tính vào <strong>thanh ghi</strong> (register: một nhóm flip-flop lưu một số nhị phân). Thanh ghi 8 bit gồm 8 flip-flop kích cạnh lên, dùng chung một clock CK." }),
-          el("li", { html: "Trước mỗi cạnh lên, 8 đường dữ liệu đi qua nhiều cổng logic nên giá trị còn <em>nhấp nháy</em> một lúc rồi mới ổn định. Đó chính là những “cái gai” như ở Ví dụ 3, chỉ là có tám đường cùng lúc." }),
+          el("li", { html: "Trước mỗi cạnh lên, 8 đường dữ liệu đi qua nhiều cổng logic nên giá trị còn <em>nhấp nháy</em> một lúc rồi mới ổn định. Mỗi lần nhấp nháy như vậy là một <strong>gai</strong>: tín hiệu đổi mức trong chốc lát rồi trở lại. Ví dụ 3 ở phần sau phân tích kỹ một cái gai như vậy." }),
           el("li", { html: "Nhờ kích cạnh, thanh ghi chỉ chép giá trị <strong>tại cạnh lên</strong> rồi giữ nguyên đến cạnh kế tiếp. Nhiễu xảy ra giữa hai cạnh bị bỏ qua." }),
           el("li", { html: "Nếu thanh ghi chỉ kích mức, suốt lúc CK = 1 các gai sẽ lọt vào và số được lưu có thể đổi nhiều lần, tức là bị sai." }),
-          el("li", { html: "<strong>Hãy thử:</strong> ở Minh họa 2, bấm “Gai S” và coi S là một đường dữ liệu bị nhiễu. Flip-flop nào lưu đúng giá trị?" }),
+          el("li", { html: "<strong>Hãy thử (sau khi học Ví dụ 3):</strong> ở Minh họa 2 cuối bài, bấm “Gai S” và coi S là một đường dữ liệu bị nhiễu. Flip-flop nào lưu đúng giá trị?" }),
         ]),
       ]),
       tip("flip-flop kích cạnh chỉ đổi tại cạnh, nên mỗi xung clock nó đổi tối đa một lần. Tam giác ở CK là kích cạnh lên; thêm vòng tròn là kích cạnh xuống."),
@@ -214,6 +321,9 @@ function render(container) {
         el("li", { html: "<strong>Cạnh xuống: CK' = " + ov("CK + " + ov("CK")) + ".</strong> Xét tick 8: CK vừa xuống 0. " + ov("CK") + " ở tick 8 lấy theo CK ở tick 7 (bằng 1) nên bằng 0. NOR(0, 0) = <strong>1</strong>. Sang tick 9: " + ov("CK") + " lấy theo CK ở tick 8 (bằng 0) nên lên 1, và NOR(0, 1) = <strong>0</strong>. Giản đồ chỉ vẽ đến tick 15; tick 16 sẽ có thêm một xung cạnh xuống." }),
         el("li", { html: "<strong>Vì sao đúng ở cạnh?</strong> CK' của mạch cạnh lên bằng 1 khi “CK đang là 1 nhưng ngay trước đó vẫn là 0”, tức là CK <em>vừa</em> lên. Cạnh xuống tương tự: “CK đang là 0 nhưng ngay trước đó vẫn là 1”. Khoảng “ngay trước đó” dài đúng bằng độ trễ." }),
       ]),
+      p(
+        "<strong>Kiểm tra:</strong> trong 16 tick, CK có 2 cạnh lên (3|4 và 11|12) và hàng CK' ↑ có đúng 2 xung, mỗi xung 1 tick, nằm ngay tick sau cạnh. CK có 1 cạnh xuống (7|8) và hàng CK' ↓ có đúng 1 xung ở tick 8. Số xung bằng số cạnh, độ rộng bằng độ trễ: khớp với nhận xét ở bảng năm khoảnh khắc. <strong>Lỗi thường gặp:</strong> dịch " + ov("CK") + " sai chiều, lấy phần bù của CK ở tick <em>t + 1</em>. Khi đó CK' ↑ = 1 ở tick 7 và 15, tức ngay <em>trước</em> cạnh xuống: vô lý, vì cổng NOT không thể biết trước giá trị tương lai của CK.",
+      ),
       box("card-soft-lavender", [
         el("strong", { text: "Tự thử: " }),
         el("span", { html: "nếu NOT trễ <strong>2 tick</strong> thay vì 1, xung CK' của mạch cạnh lên rộng mấy tick và nằm ở những tick nào? Hãy dự đoán rồi mở đáp án (có thể kiểm tra bằng thanh trượt ở phần Minh họa)." }),
@@ -291,6 +401,7 @@ function render(container) {
           el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: "(0, 1) Xóa ⇒ 0; (0, 0) Giữ ⇒ 0; (1, 0) Đặt ⇒ 1; (0, 0) Giữ ⇒ 1. Vậy Q = <span class='mono'>0, 0, 1, 1</span>." }),
         ]),
       ]),
+      fallingExample(),
       tip("tại mỗi cạnh tích cực, đọc S, R rồi tra bảng; giữa hai cạnh, Q luôn giữ nguyên."),
     ),
   );
@@ -319,11 +430,14 @@ function render(container) {
         el("li", { html: "Flip-flop kích mức “nghe” S, R <em>suốt</em> lúc CK = 1, nên nghe luôn cả cái gai và bị Đặt nhầm." }),
         el("li", { html: "Flip-flop kích cạnh chỉ nhìn S, R tại cạnh lên. Gai nằm giữa hai cạnh nên bị <em>bỏ qua</em>. Nó chỉ thấy S = 0, R = 0 tại cạnh ở khoảnh khắc 4." }),
       ]),
+      p(
+        "<strong>Kiểm tra bằng bảng chức năng:</strong> flip-flop kích mức ở khoảnh khắc 2 rơi vào hàng E = 1, S = 1, R = 0 của bài trước (Đặt), ở khoảnh khắc 3 và 4 rơi vào hàng E = 0 hoặc S = R = 0 (giữ), nên Q = 0, 1, 1, 1. Flip-flop kích cạnh chỉ dùng hai hàng có ↑: khoảnh khắc 1 là (0, 1) Xóa, khoảnh khắc 4 là (0, 0) Giữ; khoảnh khắc 2 và 3 thuộc hàng “không có ↑”. Vậy Q = 0, 0, 0, 0.",
+      ),
       warn(
         "Quy ước khi đọc giản đồ:",
         "giá trị S, R được lấy <strong>tại thời điểm cạnh xuất hiện</strong> (ngõ vào phải ổn định quanh cạnh), không lấy giá trị sau cạnh. Nếu S đổi ngay sau cạnh, flip-flop vẫn dùng giá trị S cũ.",
       ),
-      p("Ở phần Minh họa 2 bên dưới, bấm nút “Gai S” để thấy đúng ví dụ này trên giản đồ, rồi tự thay đổi S, R để thử thêm."),
+      p("Ở phần Minh họa 2 bên dưới, bấm nút “Gai S” để thấy cùng hiện tượng (một gai S trong lúc CK = 1) trên giản đồ, rồi tự thay đổi S, R để thử thêm."),
       tip("kích cạnh giúp flip-flop miễn nhiễm với mọi thay đổi của S, R xảy ra giữa hai cạnh. Đó là lý do hệ thống số thực tế chủ yếu dùng flip-flop kích cạnh."),
     ),
   );
@@ -616,6 +730,78 @@ function pulseBlockDiagram() {
     svg,
     el("div", { class: "small text-2", style: { textAlign: "center", marginTop: "6px" }, html: "CK vào khối làm hẹp xung; ngõ ra <strong>CK'</strong> thay cho E. Toàn bộ cụm này hoạt động như một flip-flop RS <strong>kích cạnh</strong>." }),
   ]);
+}
+
+// Worked example 5: same clock into a rising-edge and a falling-edge RS flip-flop (Q computed by slotRS).
+function symbolExample() {
+  const ck = [0, 1, 1, 0, 0, 1, 1, 0];
+  const s = ck.map(() => 1);
+  const r = ck.map(() => 0);
+  const qUp = slotRS(ck, s, r, "rising", 0);
+  const qDown = slotRS(ck, s, r, "falling", 0);
+  const diff = qUp.map((v, i) => (v !== qDown[i] ? String(i + 1) : null)).filter(Boolean);
+  const str = (a) => a.join(" ");
+  return exampleCard("Ví dụ minh hoạ 5: cùng một CK, khối tam giác và khối vòng tròn + tam giác", {
+    given: "Hai flip-flop RS cùng nhận CK = <span class='mono'>" + str(ck) + "</span> (8 khoảng, đánh số 1 đến 8). Flip-flop A có ngõ CK vẽ <strong>tam giác</strong>, flip-flop B vẽ <strong>vòng tròn + tam giác</strong>. Cả hai luôn có S = 1, R = 0 và bắt đầu ở Q = 0. Mỗi flip-flop được phép đổi ở những ranh giới nào, và Q của nó bằng 1 từ khoảng nào?",
+    steps: [
+      ["Đọc ký hiệu: A (tam giác) kích cạnh lên; B (vòng tròn + tam giác) kích cạnh xuống.", "Tam giác nghĩa là nhạy cạnh; vòng tròn đứng trước tam giác chọn cạnh xuống."],
+      ["Tìm cạnh lên (0 → 1): ranh giới 1|2 và 5|6. Đây là chỗ A được phép đổi.", "So mức của hai khoảng kề nhau, như Ví dụ minh hoạ 1."],
+      ["Tìm cạnh xuống (1 → 0): ranh giới 3|4 và 7|8. Đây là chỗ B được phép đổi.", "Cạnh xuống là lúc CK đổi từ 1 xuống 0."],
+      ["A: tại cạnh 1|2 có S = 1, R = 0 ⇒ Đặt, Q = 1 từ khoảng 2. Cạnh 5|6 lại Đặt, Q vẫn 1.", "S = 1, R = 0 là lệnh Đặt, như ở flip-flop RS có E của bài trước; chỉ khác là lệnh được thực hiện tại cạnh."],
+      ["B: suốt khoảng 1 đến 3 chưa có cạnh xuống nên Q giữ 0. Tại cạnh 3|4 mới Đặt, Q = 1 từ khoảng 4.", "Không có cạnh tích cực thì flip-flop giữ nguyên, dù S = 1."],
+    ],
+    result: el("div", {}, [
+      el("p", { html: "<strong>Kết quả:</strong> A đổi ở 1|2, 5|6 và có Q = 1 từ khoảng 2; B đổi ở 3|4, 7|8 và có Q = 1 từ khoảng 4. Hai Q khác nhau ở khoảng " + diff.join(" và ") + "." }),
+      htmlTable(
+        ["Khoảng", ...ck.map((_, i) => String(i + 1))],
+        [
+          ["CK", ...ck.map(String)],
+          ["Q của A (↑)", ...qUp.map(String)],
+          ["Q của B (↓)", ...qDown.map(String)],
+        ],
+      ),
+    ]),
+    check: "Mỗi flip-flop có đúng 2 chỗ được phép đổi trong 8 khoảng, bằng số xung của CK (2 xung). Chỗ đổi của A và B xen kẽ nhau (1|2, 3|4, 5|6, 7|8), đúng vì cạnh lên và cạnh xuống luôn xen kẽ.",
+    mistake: "Đọc vòng tròn là “hoạt động khi CK = 0” rồi cho B Đặt ngay trong khoảng 1 (CK = 0), tức Q = 1 từ khoảng 1. Sai: vòng tròn ở ngõ CK chọn <em>cạnh xuống</em>, và cạnh xuống đầu tiên chỉ đến ở ranh giới 3|4.",
+  });
+}
+
+// Worked example 6: falling-edge RS flip-flop read from a slot waveform (Q computed by slotRS).
+function fallingExample() {
+  const ck = [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0];
+  const s = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0];
+  const r = [0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0];
+  const q = slotRS(ck, s, r, "falling", 0);
+  const qWrong = slotRS(ck, s, r, "rising", 0);
+  const labels = ck.map((_, i) => String(i + 1));
+  return exampleCard("Ví dụ minh hoạ 6: flip-flop RS kích cạnh xuống, đọc từ giản đồ", {
+    given: "Flip-flop RS <strong>kích cạnh xuống</strong>, Q ban đầu = 0. CK, S, R cho theo 12 khoảng như giản đồ. Quy ước: tại một cạnh, đọc S, R ở khoảng <em>liền trước</em> cạnh (ngõ vào đã ổn định); Q mới xuất hiện từ khoảng liền sau. Tìm Q trong cả 12 khoảng.",
+    visual: timingDiagram({
+      mode: "slot",
+      edge: "falling",
+      steps: 12,
+      width: 460,
+      labels,
+      signals: [
+        { name: "CK", kind: "clock", values: ck },
+        { name: "S", kind: "bit", values: s, showValues: true },
+        { name: "R", kind: "bit", values: r, showValues: true },
+      ],
+    }),
+    steps: [
+      ["Tìm cạnh xuống (1 → 0): ranh giới 3|4, 7|8 và 11|12 (vạch đứt trên giản đồ). Chỉ ba chỗ này Q có thể đổi.", "Bảng kích cạnh xuống: hàng “không có ↓” luôn giữ nguyên Q."],
+      ["Cạnh 3|4: khoảng 3 có (S, R) = (1, 0) ⇒ <strong>Đặt</strong>, Q = 1 từ khoảng 4.", "Hàng ↓, S = 1, R = 0 của bảng là Đặt."],
+      ["Khoảng 6 có S = R = 1 trong lúc CK = 1, nhưng không có cạnh xuống nào đọc khoảng 6 (ranh giới 5|6 là cạnh lên, 6|7 thì CK không đổi). Q giữ 1.", "Trạng thái cấm chỉ xảy ra khi S = R = 1 <em>tại cạnh tích cực</em>; ở lúc khác flip-flop không nhìn S, R."],
+      ["Cạnh 7|8: khoảng 7 có (0, 1) ⇒ <strong>Xóa</strong>, Q = 0 từ khoảng 8.", "Hàng ↓, S = 0, R = 1 là Xóa."],
+      ["Khoảng 9 có S = 1 đúng lúc cạnh lên 9|10, nhưng flip-flop này bỏ qua cạnh lên. Cạnh 11|12: khoảng 11 có (0, 0) ⇒ <strong>Giữ</strong>, Q vẫn 0.", "Hàng (0, 0) chép lại Q cũ; cạnh lên không có trong bảng kích cạnh xuống."],
+    ],
+    result: el("div", {}, [
+      el("p", { html: "<strong>Kết quả:</strong> Q = <span class='mono'>" + q.join(" ") + "</span> (khoảng 1 đến 12)." }),
+      htmlTable(["Khoảng", ...labels], [["Q (↓)", ...q.map(String)]]),
+    ]),
+    check: "Q chỉ đổi ở khoảng 4 và khoảng 8, đều là khoảng liền sau một cạnh xuống; ở mọi khoảng khác Q bằng Q của khoảng trước. Mô phỏng theo bảng chức năng RS áp dụng tại cạnh cũng cho đúng chuỗi này.",
+    mistake: "Dùng nhầm cạnh lên (1|2, 5|6, 9|10) sẽ được Q = <span class='mono'>" + qWrong.join(" ") + "</span>: chỉ Đặt ở cạnh 9|10. Sai vì vòng tròn + tam giác là kích cạnh xuống. Một lỗi khác là kết luận “khoảng 6 bị cấm”: S = R = 1 ở đó không trùng cạnh xuống nào nên vô hại.",
+  });
 }
 
 // Problem recalled from the previous lesson: E stays at 1 while S and R both pulse.

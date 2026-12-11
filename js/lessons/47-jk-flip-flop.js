@@ -100,6 +100,19 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "nhầm J là Reset và K là Set. Hãy nhớ: <strong>J nhảy lên 1</strong> (Set), <strong>K kéo về 0</strong> (Reset)." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: hai cổng NAND “khóa” J và K thế nào?", {
+        given: "Tính " + ov("S") + ", " + ov("R") + " và lệnh lõi R'S' nhận trong hai tình huống. (a) Q = 1, J = 1, K = 0, vừa có cạnh (CK' = 1). (b) Q = 0, J = 1, K = 1, chưa có cạnh (CK' = 0).",
+        steps: [
+          ["(a) Q = 1 nên " + ov("Q") + " = 0. Nhánh J: J·" + ov("Q") + "·CK' = 1·0·1 = 0, nên " + ov("S") + " = NOT(0) = 1.", "NAND ba ngõ vào chỉ ra 0 khi cả ba ngõ vào bằng 1. Ở đây có một ngõ bằng 0 (" + ov("Q") + "), nên ra 1: J bị khóa vì Q đã bằng 1."],
+          ["(a) Nhánh K: K·Q·CK' = 0·1·1 = 0, nên " + ov("R") + " = NOT(0) = 1.", "K = 0 làm tích bằng 0, NAND ra 1."],
+          ["(a) Lõi nhận (" + ov("S") + ", " + ov("R") + ") = (1, 1), tức <strong>giữ</strong>, nên Q vẫn bằng 1.", "Bảng của lõi R'S' (bài 44): (1, 1) là giữ."],
+          ["(b) CK' = 0 nên cả hai tích đều bằng 0: " + ov("S") + " = NOT(1·1·0) = 1 và " + ov("R") + " = NOT(1·0·0) = 1.", "Chỉ cần một ngõ vào bằng 0 là NAND ra 1, bất kể J, K."],
+          ["(b) Lõi nhận (1, 1) nên giữ, Q vẫn bằng 0.", "Không có cạnh thì J, K bị bỏ qua, đúng hàng đầu của bảng chức năng."],
+        ],
+        result: "(a) (" + ov("S") + ", " + ov("R") + ") = (1, 1), Q giữ 1: J = 1 là thừa vì Q đã bằng 1. (b) (" + ov("S") + ", " + ov("R") + ") = (1, 1), Q giữ 0 dù J = K = 1.",
+        check: "Thử cả 16 tổ hợp (CK', J, K, Q): phương trình hai cổng NAND cho cùng Q mới với bảng chức năng của FF JK, và (" + ov("S") + ", " + ov("R") + ") không bao giờ bằng (0, 0).",
+        mistake: "Cho rằng J = 1 luôn làm Q = 1. Sai ở chỗ bỏ qua hồi tiếp: J chỉ “có tiếng nói” khi " + ov("Q") + " = 1, tức Q đang bằng 0.",
+      }),
       p("<span class='small text-2'>Tóm ý: JK = RS kích cạnh + hồi tiếp Q, " + ov("Q") + " về hai cổng ngõ vào. Hồi tiếp làm J chỉ có tác dụng khi Q = 0 và K chỉ có tác dụng khi Q = 1, nên hết trạng thái cấm.</span>"),
     ),
   );
@@ -137,8 +150,31 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "dùng cả cạnh lên lẫn cạnh xuống, hoặc lấy J, K <em>sau</em> cạnh. Quy ước: một FF chỉ có <strong>một</strong> loại cạnh tích cực, và J, K được lấy đúng tại thời điểm cạnh đó." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: theo dõi FF JK kích cạnh xuống qua cả cạnh lên và cạnh xuống", {
+        given: "FF JK kích cạnh <strong>xuống</strong>, Q ban đầu = 1. CK lần lượt có bốn cạnh: ↑, ↓, ↑, ↓. Giá trị (J, K) tại bốn cạnh đó là (0, 1), (0, 1), (1, 1), (1, 1). Tìm Q sau từng cạnh.",
+        steps: [
+          ["Cạnh 1 là ↑: FF này không phản ứng, Q giữ 1.", "Quy ước: FF kích cạnh xuống chỉ xét J, K tại cạnh ↓. Cạnh ↑ rơi vào hàng “không có cạnh tích cực” của bảng chức năng."],
+          ["Cạnh 2 là ↓, (J, K) = (0, 1): lệnh xóa. " + Qn + " = 1 → " + Qn1 + " = 0.", "Hàng (0, 1) của bảng chức năng cho Q = 0, và cạnh ↓ là cạnh tích cực."],
+          ["Cạnh 3 là ↑, (J, K) = (1, 1): bị bỏ qua, Q giữ 0.", "Dù J = K = 1 (đảo), cạnh ↑ không phải cạnh tích cực nên chưa có lệnh nào được thi hành."],
+          ["Cạnh 4 là ↓, (J, K) = (1, 1): lệnh đảo. " + Qn + " = 0 → " + Qn1 + " = 1.", "Cạnh tích cực, hàng (1, 1) cho Q đảo, nên 0 thành 1."],
+        ],
+        result: "Q sau bốn cạnh: <strong>1, 0, 0, 1</strong>. Chỉ hai cạnh ↓ làm Q có thể đổi.",
+        check: "Đối chiếu bảng chức năng: hai cạnh ↑ không xét J, K; hai cạnh ↓ lần lượt là xóa và đảo. Mô phỏng cả chuỗi trạng thái cũng cho cùng kết quả.",
+        mistake: "Áp lệnh đảo ngay tại cạnh 3 và ghi Q = 1. Sai vì cạnh 3 là cạnh ↑, không phải cạnh tích cực của FF này.",
+      }),
       el("h3", { text: "Vì sao JK cần xung hẹp?" }),
       p("Xét J = K = 1. Sau khi Q đảo, giá trị mới của Q và " + ov("Q") + " lại được hồi tiếp về hai cổng NAND. Nếu lúc đó CK' vẫn bằng 1 thì J = K = 1 vẫn đang “cho phép”, và Q đảo thêm lần nữa, rồi lần nữa… Hiện tượng này gọi là <strong>chạy vòng</strong> (race-around). Xung CK' chỉ rộng bằng độ trễ của một cổng NOT, đủ cho <strong>một</strong> lần đảo rồi tắt. Đó là lý do bài trước phải dạy mạch làm hẹp xung. Bạn sẽ tự thấy hiện tượng này ở phần mô phỏng."),
+      exampleCard("Ví dụ minh hoạ 3: đếm số lần đảo khi xung quá rộng", {
+        given: "J = K = 1, Q ban đầu = 0. Dùng mô hình đơn giản: mỗi “ô thời gian” là khoảng Q kịp đảo một lần khi CK' đang bằng 1. Tính Q sau khi xung CK' kết thúc nếu CK' rộng 1 ô, 2 ô và 4 ô.",
+        steps: [
+          ["Xung rộng 1 ô: có đúng một lần đảo, Q: 0 → 1.", "J = K = 1 và CK' = 1 cho lệnh đảo; hết ô thì CK' về 0 nên không đảo thêm."],
+          ["Xung rộng 2 ô: ô 1 đảo 0 → 1; ô 2, Q mới (1) được hồi tiếp, CK' vẫn bằng 1, nên đảo tiếp 1 → 0.", "Hồi tiếp làm cổng NAND nhánh K thấy Q = 1 trong khi J = K = CK' = 1, nên " + ov("R") + " = 0 và lõi Reset."],
+          ["Xung rộng 4 ô: Q đi 1, 0, 1, 0.", "Mỗi ô lặp lại cùng lý luận: Q mới lại được hồi tiếp và đảo tiếp."],
+        ],
+        result: "Q cuối lần lượt là <strong>1, 0, 0</strong> cho xung rộng 1, 2, 4 ô. Xung rộng 1 ô cho đúng một lần đảo. Xung rộng 2 hay 4 ô làm Q đảo hai hay bốn lần, nên nhìn bên ngoài như chưa đảo gì cả.",
+        check: "Đã mô phỏng w = 1, 2, 4 ô và cho đúng các chuỗi trên. Quy tắc: số lần đảo bằng số ô, nên Q cuối chỉ phụ thuộc số ô chẵn hay lẻ.",
+        mistake: "Kết luận “xung rộng hơn thì Q đảo chắc chắn đúng một lần”. Thực tế số lần đảo tăng theo độ rộng xung, và trên mạch thật độ rộng khó đoán nên Q cuối không đoán trước được. Vì vậy cần xung hẹp.",
+      }),
       el("h3", { text: "Ví dụ theo thời gian: tám cạnh lên liên tiếp" }),
       p("Q ban đầu = 0. Tại mỗi cạnh lên, ta lấy J, K, tra lệnh, rồi tính Q mới từ Q cũ."),
       seqTable(seq, seqSim),
@@ -155,6 +191,19 @@ function render(container) {
         edge: "rising",
         labels: seq.map((_, i) => String(i + 1)),
         width: 600,
+      }),
+      exampleCard("Ví dụ minh hoạ 4: đầu vào đổi giữa hai cạnh", {
+        given: "FF JK kích cạnh lên, Q ban đầu = 1. Giá trị (J, K) <em>tại</em> bốn cạnh ↑ liên tiếp là (0, 0), (0, 0), (1, 1), (0, 0). Ngoài ra, J còn nhảy lên 1 trong một khoảng ngắn nằm giữa cạnh 1 và cạnh 2 rồi về 0 trước khi cạnh 2 tới. Tìm Q sau từng cạnh.",
+        steps: [
+          ["Cạnh 1: (J, K) = (0, 0), lệnh giữ, Q = 1.", "Hàng 00 của bảng chức năng là giữ, nên " + Qn1 + " = " + Qn + " = 1."],
+          ["Khoảng giữa cạnh 1 và 2: J = 1 một lúc, nhưng không có cạnh ↑ nào.", "Không có cạnh tích cực thì FF không xét J, K, nên Q vẫn bằng 1."],
+          ["Cạnh 2: J đã về 0 nên (J, K) = (0, 0), giữ, Q = 1.", "FF chỉ lấy mẫu J, K tại đúng thời điểm cạnh. Lúc đó J = 0."],
+          ["Cạnh 3: (J, K) = (1, 1), lệnh đảo. " + Qn + " = 1 → " + Qn1 + " = 0.", "Hàng 11 của bảng chức năng; Q cũ là 1 nên Q mới là 0."],
+          ["Cạnh 4: (J, K) = (0, 0), giữ, Q = 0.", "Lệnh giữ chép lại Q cũ, mà Q cũ lúc này là 0."],
+        ],
+        result: "Q sau bốn cạnh: <strong>1, 1, 0, 0</strong>.",
+        check: "Mô phỏng với (J, K) chỉ lấy tại cạnh cho đúng chuỗi 1, 1, 0, 0. Mô phỏng này chỉ nhận giá trị tại cạnh, nên cũng xác nhận xung J giữa hai cạnh không ảnh hưởng.",
+        mistake: "Thấy J lên 1 giữa cạnh 1 và 2 rồi kết luận Q lên 1 (hoặc đảo) tại đó. Sai: Q chỉ đổi ngay sau cạnh tích cực, và chỉ theo J, K tại cạnh.",
       }),
       el("div", { class: "card card-soft-sky", style: { padding: "14px", marginTop: "10px" } }, [
         el("h3", { text: "Ví dụ thực tế: một nút nhấn bật/tắt đèn", style: { marginTop: 0 } }),
@@ -425,6 +474,24 @@ function jkCircuitSvg() {
 // ============================================================================
 // Tables
 // ============================================================================
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { text: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function bitTd(v, extra = {}) {
   return el("td", {
     class: "mono",

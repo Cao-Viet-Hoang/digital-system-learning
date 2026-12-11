@@ -67,6 +67,16 @@ function render(container) {
         el("strong", { text: "Quan trọng: " }),
         el("span", { html: "chính dãy bit <em>không</em> cho biết nó là số có dấu hay không dấu. Ta phải biết trước quy ước. Ví dụ <span class='mono'>1111 1111</span> là 255 nếu coi là không dấu, nhưng là −1 nếu coi là bù 2 (8 bit)." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: cùng dãy 1100, hai cách đọc", {
+        given: "Dãy 4 bit <span class='mono'>1100</span>. Hãy đọc nó (a) như số không dấu, (b) như số có dấu theo bù 2.",
+        steps: [
+          ["(a) Không dấu: mọi bit có trọng số dương 8, 4, 2, 1. Bit 1 ở trọng số 8 và 4, nên 8 + 4 = 12.", "số không dấu không có bit dấu, mọi bit đều là phần giá trị."],
+          ["(b) Có dấu: bit trái nhất là bit dấu, bằng 1 nên đây là số âm. Dù theo quy ước nào nó cũng không thể là 12.", "bit dấu 1 nghĩa là âm."],
+        ],
+        result: "<span class='mono'>1100</span> là <strong>12</strong> nếu không dấu, và là <strong>một số âm</strong> nếu có dấu.",
+        check: "12 > 0, còn số có dấu này < 0, nên hai cách đọc chắc chắn khác nhau.",
+        mistake: "Trả lời “1100 là bao nhiêu?” mà không hỏi “số có dấu hay không dấu?”. Dãy bit một mình không đủ để biết.",
+      }),
       el("h3", { text: "Ba quy ước cho số âm" }),
       p("Dùng số −5 với 4 bit làm ví dụ. Trước hết, +5 luôn là <span class='mono'>0101</span> trong cả ba cách."),
       el("div", { class: "grid grid-3", style: { gap: "10px" } }, [
@@ -90,6 +100,18 @@ function render(container) {
         ]),
       ]),
       p("<strong>Tóm ý:</strong> ba cách đều có bit dấu ở bên trái. Chúng khác nhau ở cách ghi phần còn lại của số âm."),
+      exampleCard("Ví dụ minh hoạ 2: viết −7 theo cả ba quy ước (4 bit)", {
+        given: "Viết −7 bằng 4 bit theo dấu-độ lớn, bù 1 và bù 2. Hãy tự làm trước, rồi mở đáp án.",
+        steps: [
+          ["Viết số dương +7: 7 = 4 + 2 + 1 nên 3 bit thấp là 111, bit dấu 0: <span class='mono'>0111</span>.", "số dương luôn giống nhau ở cả ba cách."],
+          ["Dấu-độ lớn: giữ độ lớn 111, đổi bit dấu thành 1: <span class='mono'>1111</span>.", "quy ước nói “bit dấu 1 là âm, các bit còn lại là độ lớn”."],
+          ["Bù 1: đảo cả 4 bit của 0111 được <span class='mono'>1000</span>.", "quy ước bù 1 là “đảo tất cả các bit”, kể cả bit dấu."],
+          ["Bù 2: lấy bù 1 cộng 1: 1000 + 1 = <span class='mono'>1001</span>.", "cột 0 là 0 + 1 = 1, không có số nhớ nên các cột khác giữ nguyên."],
+        ],
+        result: "−7 là <span class='mono'>1111</span> (dấu-độ lớn), <span class='mono'>1000</span> (bù 1) và <span class='mono'>1001</span> (bù 2).",
+        check: "Đọc ngược: dấu-độ lớn 1 | 111 = −7; bù 1: bit dấu 1, đảo lại 0111 = 7 nên −7; bù 2: đi ngược hai bước, 1001 − 1 = 1000, đảo lại được 0111 = 7, nên 1001 là bù 2 của +7, tức −7. Cả ba cùng cho −7.",
+        mistake: "Viết −7 là 1000 trong bù 2. Đó mới là bù 1, còn thiếu bước +1.",
+      }),
       el("h3", { text: "Vì sao “bù 1 rồi cộng 1” lại biểu diễn đúng số âm?" }),
       p(
         "Hãy thử cộng +5 với kết quả bù 1 của nó trong 4 bit. Ở mỗi cột, một số có bit 1 và số kia có bit 0, nên tổng mỗi cột là 1 và <em>không có số nhớ</em>:",
@@ -115,6 +137,18 @@ function render(container) {
         el("span", { html: "đồng hồ 3 chữ số quay đủ 1000 km thì về lại 000. Dãy 4 bit quay đủ 2⁴ = 16 bước thì về lại 0000. Nên “lùi 5” cũng giống “tiến 11” (16 − 5 = 11 = 1011)." }),
       ]),
       p("<strong>Tóm ý:</strong> bù 2 của x là số cộng với x cho tổng 2ⁿ, tức là 0 khi bỏ bit nhớ ra ngoài n bit. Nên nó hoạt động như −x."),
+      exampleCard("Ví dụ minh hoạ 3: kiểm tra x + (−x) = 0 với x = +2 (4 bit)", {
+        given: "Tìm bù 2 của <span class='mono'>0010</span> (+2), rồi cộng nó với chính 0010 và xem kết quả 4 bit.",
+        steps: [
+          ["Bù 1 của 0010: đảo bit được <span class='mono'>1101</span>.", "định nghĩa bù 1."],
+          ["Cộng 1: 1101 + 1 = <span class='mono'>1110</span>. Đây là bù 2, tức −2.", "định nghĩa bù 2 = bù 1 + 1."],
+          ["Cộng 0010 + 1110 theo cột: cột 0: 0 + 0 = 0; cột 1: 1 + 1 = 10, ghi 0 nhớ 1; cột 2: 0 + 1 + 1 (nhớ) = 10, ghi 0 nhớ 1; cột 3: 0 + 1 + 1 (nhớ) = 10, ghi 0 nhớ 1. Được <span class='mono'>1 0000</span>.", "đây là phép cộng có nhớ của bài 30, áp dụng đúng quy tắc từng cột."],
+          ["Giữ 4 bit thấp, bỏ bit nhớ ra ngoài: <span class='mono'>0000</span>.", "thanh ghi chỉ có 4 bit nên chỉ lưu được 4 bit."],
+        ],
+        result: "0010 + 1110 = 1 0000, giữ lại 4 bit là <strong>0000</strong> = 0, đúng như x + (−x) = 0.",
+        check: "Theo thập phân không dấu: 2 + 14 = 16 = 2⁴, đúng bằng tổng mà bài nói “bù 2 của x cộng x cho 2ⁿ”.",
+        mistake: "Cho rằng kết quả 1 0000 “sai” vì có 5 bit. Bit thứ 5 là số nhớ ra ngoài, bị bỏ; 4 bit còn lại mới là kết quả.",
+      }),
 
       el("h3", { text: "Đọc trực tiếp số bù 2: bit dấu có trọng số âm" }),
       p(
@@ -129,6 +163,17 @@ function render(container) {
         "<span class='small text-2'>Vì sao đúng? Với bit dấu = 1, giá trị không dấu của 4 bit là 8 + phần còn lại. Số âm tương ứng là giá trị đó trừ đi 16: (8 + phần còn lại) − 16 = −8 + phần còn lại. Ví dụ 11 − 16 = −5.</span>",
       ),
       p("<strong>Tóm ý:</strong> để đọc số bù 2, cộng các trọng số của bit 1, trong đó bit dấu tính là −2ⁿ⁻¹."),
+      exampleCard("Ví dụ minh hoạ 4: đọc số bù 2 8 bit 1010 0110", {
+        given: "Đổi <span class='mono'>1010 0110</span> (bù 2, 8 bit) sang thập phân bằng trọng số.",
+        steps: [
+          ["Ghi trọng số 8 bit từ trái sang phải: −128, 64, 32, 16, 8, 4, 2, 1.", "n = 8 nên bit dấu có trọng số −2⁷ = −128."],
+          ["Đặt các bit lên: 1, 0, 1, 0, 0, 1, 1, 0. Chọn các trọng số có bit 1: −128, 32, 4, 2.", "bit 0 đóng góp 0, bit 1 đóng góp đúng trọng số của nó."],
+          ["Cộng: −128 + 32 + 4 + 2 = −128 + 38 = −90.", "phép cộng thường; chỉ riêng bit dấu mang giá trị âm."],
+        ],
+        result: "<span class='mono'>1010 0110</span> = <strong>−90</strong>.",
+        check: "Lấy bù 2 để ra số dương: đảo thành 0101 1001, cộng 1 được 0101 1010 = 64 + 16 + 8 + 2 = 90. Vậy số ban đầu là −90. Dãy 1100 ở Ví dụ minh hoạ 1 theo bù 2 là −8 + 4 = −4.",
+        mistake: "Cộng mọi trọng số dương rồi chỉ thêm dấu “−” (kiểu dấu-độ lớn): −(32 + 4 + 2) = −38. Sai, vì ở bù 2 bit dấu là −128 chứ không chỉ là dấu.",
+      }),
 
       el("h3", { text: "Hai mẹo hay dùng" }),
       el("div", { class: "grid grid-2", style: { gap: "10px" } }, [
@@ -147,6 +192,18 @@ function render(container) {
       ]),
 
       p("<strong>Tóm ý:</strong> tìm bù 2 = đảo bit rồi +1, hoặc dùng mẹo “chép đến bit 1 đầu tiên, đảo phần còn lại”. Lấy bù 2 hai lần thì về số cũ."),
+      exampleCard("Ví dụ minh hoạ 5: dùng mẹo để đổi dấu +104 (8 bit)", {
+        given: "Tìm bù 2 của <span class='mono'>0110 1000</span> (+104) bằng mẹo “chép đến bit 1 đầu tiên”, rồi kiểm tra bằng cách đảo + 1, và bằng cách lấy bù 2 lần nữa.",
+        steps: [
+          ["Đi từ phải sang trái: ba bit 0 đầu tiên (000) rồi gặp bit 1 đầu tiên. Chép nguyên 1000 (ba bit 0 và bit 1 đó).", "ba bit 0 sau khi đảo thành 1 rồi +1 sẽ lan nhớ qua và trả về 0; bit 1 đầu tiên nhận nhớ rồi trở lại 1."],
+          ["Đảo các bit còn lại bên trái: 0110 thành 1001. Ghép lại: <span class='mono'>1001 1000</span>.", "các bit này không bị số nhớ tác động nên chỉ còn việc đảo."],
+          ["Kiểm tra bằng định nghĩa: đảo 0110 1000 được 1001 0111, cộng 1 được <span class='mono'>1001 1000</span>.", "đây là cách đầy đủ “bù 1 rồi +1”, ra cùng kết quả."],
+          ["Lấy bù 2 lần nữa của 1001 1000: đảo được 0110 0111, cộng 1 được <span class='mono'>0110 1000</span>.", "đổi dấu hai lần thì trở về số ban đầu."],
+        ],
+        result: "Bù 2 của 0110 1000 là <strong>1001 1000</strong> (= −104); lấy thêm một lần nữa thì về 0110 1000.",
+        check: "Đọc 1001 1000 theo trọng số: −128 + 16 + 8 = −104. Khớp với −(+104).",
+        mistake: "Đảo luôn cả bit 1 đầu tiên và các bit 0 bên phải nó, ra 1001 0111. Đó chỉ là bù 1 (−105 theo bù 2), thiếu mất bước +1.",
+      }),
 
       el("h3", { text: "Bảng so sánh ba cách (4 bit)" }),
       p("Hãy đọc bảng theo từng hàng và <strong>so sánh ba cột bên phải</strong>. Chú ý các số dương giống hệt nhau, còn số âm thì khác nhau; và chú ý hàng 0 và hàng −8."),
@@ -162,6 +219,17 @@ function render(container) {
         ]),
       ]),
       p("<strong>Tóm ý:</strong> dấu-độ lớn và bù 1 có hai số 0, còn bù 2 chỉ có một số 0 và có thêm số âm nhỏ nhất."),
+      exampleCard("Ví dụ minh hoạ 6: dãy 1000 (4 bit) trong ba quy ước", {
+        given: "Đọc dãy <span class='mono'>1000</span> theo dấu-độ lớn, bù 1 và bù 2. Dự đoán trước: ba giá trị có bằng nhau không?",
+        steps: [
+          ["Dấu-độ lớn: bit dấu 1 (âm), độ lớn là 000 = 0. Được −0.", "quy ước dấu-độ lớn chỉ tách bit dấu và độ lớn."],
+          ["Bù 1: bit dấu 1 nên là số âm. Đảo tất cả bit được 0111 = 7, vậy giá trị là −7.", "bù 1 của một số là số đối của nó, nên đảo lại để tìm độ lớn."],
+          ["Bù 2: bit dấu có trọng số −8, các bit khác bằng 0, nên giá trị là −8.", "cách đọc trọng số âm của bù 2."],
+        ],
+        result: "<span class='mono'>1000</span> là <strong>−0</strong> (dấu-độ lớn), <strong>−7</strong> (bù 1), <strong>−8</strong> (bù 2).",
+        check: "Đối chiếu bảng 4 bit ở trên: hàng 0 có 1000 ở cột dấu-độ lớn; hàng −7 có 1000 ở cột bù 1; hàng −8 có 1000 ở cột bù 2.",
+        mistake: "Cho rằng 1000 luôn là “−0”. Đó chỉ đúng với dấu-độ lớn; trong bù 2 nó là số âm nhỏ nhất, −8.",
+      }),
 
       el("h3", { text: "Phạm vi biểu diễn của n bit" }),
       p("n bit có 2ⁿ mã khác nhau. Cách chia các mã đó cho số âm và số dương tạo ra phạm vi khác nhau:"),
@@ -170,6 +238,18 @@ function render(container) {
         "<span class='small text-2'>Vì sao bù 2 lệch về phía âm? Mã 0 chiếm một mã ở “nửa dương” (bit dấu = 0), nên nửa dương chỉ có 2ⁿ⁻¹ − 1 số khác 0. Nửa âm (bit dấu = 1) có đủ 2ⁿ⁻¹ mã, đều là số âm.</span>",
       ),
       p("<strong>Tóm ý:</strong> bù 2 n bit biểu diễn từ −2ⁿ⁻¹ đến +(2ⁿ⁻¹ − 1). Với 8 bit là −128 … +127."),
+      exampleCard("Ví dụ minh hoạ 7: phạm vi của 6 bit", {
+        given: "Dùng công thức, tìm phạm vi 6 bit (a) không dấu, (b) bù 2. Sau đó cho biết +40 và −33 có biểu diễn được bằng bù 2 6 bit không.",
+        steps: [
+          ["Số mã: 2⁶ = 64.", "n bit có 2ⁿ mã khác nhau."],
+          ["(a) Không dấu: 0 … 2⁶ − 1 = 0 … 63.", "mọi mã đều là số không âm."],
+          ["(b) Bù 2: 2ⁿ⁻¹ = 2⁵ = 32, nên phạm vi là −32 … +(32 − 1) = −32 … +31.", "nửa âm có 32 mã (−32 … −1), nửa dương có 32 mã (0 … +31)."],
+          ["+40 > 31 nên không vừa. −33 < −32 nên cũng không vừa.", "một số chỉ biểu diễn được khi nằm trong phạm vi."],
+        ],
+        result: "Không dấu: <strong>0 … 63</strong>. Bù 2: <strong>−32 … +31</strong>. Cả +40 và −33 đều nằm ngoài phạm vi.",
+        check: "Mã nhỏ nhất 10 0000 = −32 và mã lớn nhất 01 1111 = +31; tổng số giá trị −32 … 31 là 64 = 2⁶, đủ khớp số mã.",
+        mistake: "Viết phạm vi là −31 … +31 hoặc −32 … +32. Hai nửa không đối xứng: nửa dương mất một mã cho số 0.",
+      }),
 
       el("h3", { text: "Mở rộng dấu khi thêm bit" }),
       p(
@@ -180,6 +260,17 @@ function render(container) {
         "Vì sao đúng? Xét 1011 = −8 + 3. Thêm một bit 1 bên trái ta có 11011, trong đó bit mới có trọng số −16. Giá trị là −16 + 8 + 3 = −5, vẫn bằng như cũ, vì −16 + 8 = −8 đúng bằng trọng số −8 trước đó. Với số dương, thêm bit 0 không đổi giá trị.",
       ),
       p("<strong>Tóm ý:</strong> mở rộng dấu = chép bit dấu sang trái. Thêm toàn bit 0 chỉ đúng với số dương."),
+      exampleCard("Ví dụ minh hoạ 8: mở rộng dấu −7 và +6 từ 4 lên 8 bit", {
+        given: "Mở rộng <span class='mono'>1001</span> (−7) và <span class='mono'>0110</span> (+6) từ 4 bit lên 8 bit, rồi kiểm tra giá trị không đổi.",
+        steps: [
+          ["1001: bit dấu là 1, chép 4 bit 1 sang trái: <span class='mono'>1111 1001</span>.", "mở rộng dấu = chép bit dấu."],
+          ["0110: bit dấu là 0, chép 4 bit 0: <span class='mono'>0000 0110</span>.", "với số dương, chép bit dấu chính là thêm 0."],
+          ["Đọc lại bằng trọng số 8 bit: 1111 1001 = −128 + 64 + 32 + 16 + 8 + 1 = −7; 0000 0110 = 4 + 2 = 6.", "trọng số −128 của bit dấu mới bù lại 64 + 32 + 16 + 8 = 120 của các bit thêm vào, nên giá trị không đổi."],
+        ],
+        result: "−7 thành <strong>1111 1001</strong>; +6 thành <strong>0000 0110</strong>. Giá trị giữ nguyên.",
+        check: "Thử cả 16 mã 4 bit: mở rộng dấu lên 8 bit đều giữ nguyên giá trị.",
+        mistake: "Thêm 0000 vào 1001 được 0000 1001 = +9, không phải −7.",
+      }),
       el("div", { class: "alert alert-info", style: { marginTop: "10px" } }, [
         el("strong", { text: "Vì sao máy tính chọn bù 2? " }),
         el("span", { html: "(1) Chỉ có <strong>một</strong> số 0. (2) Cộng số âm dùng <strong>đúng mạch cộng</strong> đã học cho số không dấu, không cần mạch riêng. Điều (2) sẽ được kiểm chứng ở bài tiếp theo." }),
@@ -397,6 +488,25 @@ function render(container) {
 const fmt = (bits) => String(bits).replace(/(\d)(?=(\d{4})+$)/g, "$1 ");
 const minus = (v) => (v < 0 ? "−" + Math.abs(v) : String(v));
 const signed = (v) => (v > 0 ? "+" + v : minus(v));
+
+// Worked-example card: given -> steps (each with a reason) -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
 
 // Prediction prompt + hidden answer.
 function revealTry(promptHtml, answerHtml) {

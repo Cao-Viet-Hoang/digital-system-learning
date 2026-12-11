@@ -86,6 +86,7 @@ function render(container) {
         el("span", { html: "số nhớ <em>ra</em> của tầng i (C<sub>i</sub>) cũng là số nhớ <em>vào</em> của tầng i + 1. Khi cộng tay, hàng “nhớ vào cột” ghi trên đầu từng cột chính là hàng C<sub>i</sub> dịch sang trái một cột: nhớ vào cột i = C<sub>i−1</sub>, và nhớ vào cột 0 = C<sub>I</sub> = 0." }),
       ]),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> n FA nối chuỗi, C<sub>O</sub> tầng i → C<sub>I</sub> tầng i + 1, C<sub>I</sub> của tầng 0 nối 0." }),
+      chainExample(),
 
       el("h3", { text: "Ghép hai khối 4 bit thành mạch 8 bit" }),
       p(
@@ -99,6 +100,7 @@ function render(container) {
       ]),
       p("Không có gì mới ở đây: ghép khối cũng là ghép chuỗi FA, chỉ là nhìn ở mức “hộp” thay vì từng FA. Cách này dùng được cho 16 bit, 32 bit… bằng cách nối thêm khối."),
       el("p", { class: "small text-2", html: "<strong>Tóm ý:</strong> mỗi khối có C<sub>I</sub> và C<sub>O</sub>, nên các khối nối được với nhau như các FA." }),
+      blockExample(),
 
       el("h3", { text: "Vì sao gọi là “ripple” và nó chậm ở đâu?" }),
       p(
@@ -115,6 +117,7 @@ function render(container) {
             el("tr", {}, r.map((c) => el("td", { class: "mono", style: { textAlign: "center" }, text: String(c) }))))),
         ]),
       ]),
+      delayExample(),
       el("div", { class: "card card-soft-sky", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Ví dụ thực tế: IC cộng 4 bit ghép thành bộ cộng 8 bit trong máy tính nhỏ" }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
@@ -542,6 +545,99 @@ function tryIt(question, answerHtml) {
       el("div", { class: "small", style: { padding: "6px 0 0 12px", lineHeight: "1.8" }, html: answerHtml }),
     ]),
   ]);
+}
+
+// ============================================================================
+// Worked-example cards (numbers come from addBits / simulateRipple, never typed by hand)
+// ============================================================================
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Example for the 4-FA chain: trace the signals through FA0..FA3 for 0010 + 0011.
+function chainExample() {
+  const a = "0010", b = "0011";
+  const { r, rows } = stageRows(a, b, 4);
+  const wrongCin = addBits(a, b, 4, 1);
+  const steps = rows.map((q) => {
+    const tot = q.x + q.y + q.cin;
+    const two = String(q.co) + String(q.s);
+    const from = q.i === 0 ? "C<sub>I</sub> (nối GND)" : "C" + sub(q.i - 1) + " từ FA" + sub(q.i - 1);
+    return [
+      `<strong>FA${sub(q.i)}:</strong> X${sub(q.i)} + Y${sub(q.i)} + ${from} = ${q.x} + ${q.y} + ${q.cin} = ${tot} = ${two}<sub>2</sub> ⇒ S${sub(q.i)} = ${q.s}, C${sub(q.i)} = ${q.co}`,
+      q.i === 0
+        ? "tầng đầu chưa có cột nào bên phải, nên số nhớ vào phải là 0; FA vẫn cộng đúng ba bit vào."
+        : `số nhớ vào của FA${sub(q.i)} chính là số nhớ ra của FA${sub(q.i - 1)} (quy tắc nối C<sub>O</sub> tầng i → C<sub>I</sub> tầng i + 1).`,
+    ];
+  });
+  return exampleCard("Ví dụ minh hoạ 1: lần theo tín hiệu qua bốn FA (0010 + 0011)", {
+    given: `X = <span class='mono'>${a}</span> (2), Y = <span class='mono'>${b}</span> (3), C<sub>I</sub> của FA₀ nối GND. Hãy cho biết mỗi FA nhận gì và trả ra gì, từ FA₀ đến FA₃. Dự đoán trước khi mở kết quả.`,
+    steps,
+    result: `S₃S₂S₁S₀ = <span class='mono'>${r.bits}</span> = ${r.sum}, số nhớ cuối C₃ = ${r.cout}. Chỉ có C₁ = 1 (từ cột 1 sang cột 2), các số nhớ khác bằng 0.`,
+    check: `Đổi về thập phân: 2 + 3 = 5 và <span class='mono'>${r.bits}</span> = ${r.sum} ✔.`,
+    mistake: `nối nhầm C<sub>I</sub> của FA₀ lên V<sub>CC</sub> (mức 1) thì mạch cộng thừa 1: S₃S₂S₁S₀ = <span class='mono'>${wrongCin.bits}</span> = ${wrongCin.sum}, sai (đúng là ${r.sum}). Nếu quên dây C₁ giữa FA₁ và FA₂, FA₂ nhận 0 + 0 + 0 và cho S₂ = 0, kết quả thành <span class='mono'>0001</span> = 1, cũng sai.`,
+  });
+}
+
+// Example for the two-block 8-bit adder: 0Ah + 0Bh, carry C3 crosses the block boundary.
+function blockExample() {
+  const x = 0x0a, y = 0x0b;
+  const lo = addBits(x & 15, y & 15, 4, 0);
+  const hi = addBits(x >> 4, y >> 4, 4, lo.cout);
+  const hiNo = addBits(x >> 4, y >> 4, 4, 0);
+  const full = parseInt(hi.bits + lo.bits, 2);
+  const wrong = parseInt(hiNo.bits + lo.bits, 2);
+  return exampleCard("Ví dụ minh hoạ 2: số nhớ băng qua ranh giới hai khối (0000 1010 + 0000 1011)", {
+    given: `X = <span class='mono'>${b8(x)}</span> (${x}), Y = <span class='mono'>${b8(y)}</span> (${y}). Khối cao của cả hai số toàn bit 0. Khối cao có còn việc gì để làm không?`,
+    steps: [
+      [`<strong>Khối thấp</strong>: <span class='mono'>${b4(x & 15)} + ${b4(y & 15)}</span> với C<sub>I</sub> = 0 cho <span class='mono'>${lo.cout} ${lo.bits}</span> ⇒ S₃…S₀ = ${lo.bits}, C₃ = ${lo.cout}.`, "khối thấp là chuỗi FA bình thường, C<sub>I</sub> nối GND."],
+      [`<strong>Dây nối</strong>: C₃ = ${lo.cout} đi vào C<sub>I</sub> của khối cao.`, "quy tắc ghép khối: C<sub>O</sub> khối thấp → C<sub>I</sub> khối cao."],
+      [`<strong>Khối cao</strong>: <span class='mono'>${b4(x >> 4)} + ${b4(y >> 4)} + ${lo.cout}</span> = <span class='mono'>${hi.bits}</span>, C₇ = ${hi.cout}.`, "hai bit dữ liệu đều 0 nhưng số nhớ vào là 1, nên bit 4 của tổng vẫn bằng 1."],
+    ],
+    result: `S₇…S₀ = <span class='mono'>${hi.bits} ${lo.bits}</span> = ${full}, C₇ = ${hi.cout} (không tràn 8 bit).`,
+    check: `${x} + ${y} = ${x + y} và <span class='mono'>${hi.bits} ${lo.bits}</span> = ${full} ✔.`,
+    mistake: `bỏ dây C₃: khối cao tính 0000 + 0000 + 0 = <span class='mono'>${hiNo.bits}</span> và kết quả thành <span class='mono'>${hiNo.bits} ${lo.bits}</span> = ${wrong}, thiếu 16.`,
+  });
+}
+
+// Example for the delay block: input changes 0000+0000 -> 0011+0001; carry dies out at stage 2.
+function delayExample() {
+  const n = 4, x = 0b0011, y = 0b0001;
+  const frames = simulateRipple(x, y, n);
+  const fin = addBits(x, y, n, 0);
+  const sB = (f) => f.s.slice().reverse().join("");
+  const cB = (f) => f.c.slice().reverse().join("");
+  let settle = n;
+  while (settle > 0 && sB(frames[settle - 1]) === sB(frames[n]) && cB(frames[settle - 1]) === cB(frames[n])) settle--;
+  const steps = frames.slice(1, n + 1).map((f, i) => {
+    const k = i + 1;
+    return [
+      `<strong>${k * DELAY_NS} ns:</strong> C₃C₂C₁C₀ = <span class='mono'>${cB(f)}</span>, S₃S₂S₁S₀ = <span class='mono'>${sB(f)}</span>.`,
+      k === 1 ? "mỗi FA tính lại dựa trên số nhớ vào mà nó thấy ở thời điểm 0 ns (toàn 0), nên chỉ giá trị của FA₀ (có C<sub>I</sub> = 0 chắc chắn) là đáng tin; các tầng còn lại đang dùng số nhớ cũ."
+        : `mỗi FA tính lại dựa trên số nhớ ra của tầng bên phải ở mốc ${(k - 1) * DELAY_NS} ns, nên thông tin đi thêm một tầng.`,
+    ];
+  });
+  return exampleCard("Ví dụ minh hoạ 3: ngõ ra ổn định lúc nào? (0000 + 0000 đổi thành 0011 + 0001)", {
+    given: `Ngõ vào đổi cùng lúc từ <span class='mono'>0000 + 0000</span> sang <span class='mono'>${b4(x)} + ${b4(y)}</span> (${x} + ${y}). Giả định mỗi FA trễ ${DELAY_NS} ns. Mỗi mốc ${DELAY_NS} ns, hãy liệt kê C₃…C₀ và S₃…S₀ rồi cho biết từ lúc nào chúng không đổi nữa.`,
+    steps,
+    result: `Kết quả cuối S₃S₂S₁S₀ = <span class='mono'>${fin.bits}</span> = ${fin.sum}. Ngõ ra ngừng đổi từ <strong>${settle * DELAY_NS} ns</strong>, sớm hơn mức xấu nhất ${n} × ${DELAY_NS} = ${n * DELAY_NS} ns, vì số nhớ tắt ở tầng 2 (C₂ = 0) nên không phải lan hết bốn tầng. Các giá trị tạm <span class='mono'>${sB(frames[1])}</span> và <span class='mono'>${sB(frames[2])}</span> đều sai.`,
+    check: `Cộng trực tiếp: 3 + 1 = 4 = <span class='mono'>0100</span> ✔, khớp với hàng cuối. Cận ${n * DELAY_NS} ns vẫn đúng vì ${settle * DELAY_NS} ns ≤ ${n * DELAY_NS} ns.`,
+    mistake: `đọc kết quả ở ${DELAY_NS * 2} ns sẽ được <span class='mono'>${sB(frames[2])}</span> = ${parseInt(sB(frames[2]), 2)}, không phải ${fin.sum} (theo mô hình lý tưởng: mọi FA trễ đúng ${DELAY_NS} ns; mạch thật có thể cho giá trị tạm khác). Mạch không tự báo “đã xong”, nên phải đợi theo cận xấu nhất ${n * DELAY_NS} ns.`,
+  });
 }
 
 // ============================================================================

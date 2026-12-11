@@ -52,6 +52,20 @@ function render(container) {
     ),
   );
 
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 1: Một khung 4 kênh đi qua dây chung", {
+      given: "Bốn nguồn D₀ = 0, D₁ = 1, D₂ = 1, D₃ = 0. Bộ đếm cho S₁S₀ chạy 00 → 01 → 10 → 11 (một khung), cả MUX và DEMUX dùng chung S₁S₀. Viết giá trị trên dây chung và bốn ngõ ra Y₀Y₁Y₂Y₃ ở mỗi nhịp.",
+      steps: [
+        ["S₁S₀ = 00: MUX chọn D₀ = 0 nên dây chung = 0; DEMUX mở Y₀ (nhận 0), các ngõ ra khác = 0 ⇒ Y₀Y₁Y₂Y₃ = 0000.", "MUX nối thông đúng kênh được chọn (bài 25); DEMUX đưa dữ liệu tới đúng ngõ ra có mã trùng, ngõ khác ra 0 (bài 26)."],
+        ["S₁S₀ = 01: dây chung = D₁ = 1; DEMUX mở Y₁ ⇒ Y₀Y₁Y₂Y₃ = 0100.", "Mã chọn hai đầu bằng nhau nên kênh 1 đi tới ngõ ra 1."],
+        ["S₁S₀ = 10: dây chung = D₂ = 1 ⇒ 0010. S₁S₀ = 11: dây chung = D₃ = 0 ⇒ 0000.", "Cùng quy tắc, mỗi nhịp một kênh chiếm dây chung."],
+      ],
+      result: "Dây chung theo thời gian: 0, 1, 1, 0 (đúng D₀D₁D₂D₃). Trong nhịp k, chỉ Y<sub>k</sub> nhận giá trị D<sub>k</sub>, ba ngõ ra còn lại = 0.",
+      check: "Đọc lại chuỗi trên dây chung: 0, 1, 1, 0 trùng với dữ liệu gửi đi theo thứ tự kênh. Thử cả bốn nhịp đều khớp.",
+      mistake: "Nếu DEMUX bị lệch mã: MUX đang ở S₁S₀ = 01 (dây chung = D₁ = 1) nhưng DEMUX ở 10 thì giá trị 1 rơi vào Y₂ (0010) thay vì Y₁ — dữ liệu sai đích.",
+    }),
+  );
+
   // ===== 3. BÀI TẬP 1: decoder 2->4 có Enable -> 3->8 =====
   container.appendChild(
     section(
@@ -79,6 +93,21 @@ function render(container) {
       p("<strong>Thử nghiệm:</strong> bấm A₂, A₁, A₀ và xem khối nào được bật (tô xanh) và ngõ ra nào tích cực."),
       decoder38Interactive(),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 2: Giải mã 3→8 với A₂A₁A₀ = 110", {
+      given: "Mạch 3→8 ghép từ hai bộ 2→4 có Enable (khối TRÊN: E = A₂, khối DƯỚI: E = " + ov("A₂") + "). Đầu vào A₂A₁A₀ = 110. Tìm ngõ ra tích cực.",
+      steps: [
+        ["A₂ = 1 nên E<sub>trên</sub> = A₂ = 1 và E<sub>dưới</sub> = " + ov("A₂") + " = 0.", "Enable chỉ là tín hiệu A₂ (hoặc đảo của nó) nên giá trị tính trực tiếp từ A₂."],
+        ["Khối DƯỚI bị khoá: Y₀ = Y₁ = Y₂ = Y₃ = 0.", "Y<sub>k</sub> = E · minterm, mà E = 0 thì tích bằng 0 với mọi minterm."],
+        ["Khối TRÊN được bật, nhận A₁A₀ = 10₂ = 2 ⇒ ngõ ra thứ 2 của khối này lên 1, ba ngõ kia = 0.", "Khối bật hoạt động như bộ giải mã 2→4 thường; nó phụ trách Y₄…Y₇ nên ngõ thứ 2 là Y<sub>4+2</sub>."],
+        ["Tổng hợp: Y₆ = 1, bảy ngõ ra còn lại = 0.", "Mỗi khối đóng góp 4 ngõ ra theo thứ tự Y₀…Y₃ và Y₄…Y₇."],
+      ],
+      result: "Chỉ Y₆ = 1.",
+      check: "110₂ = 1·4 + 1·2 + 0·1 = 6, mạch 3→8 phải kích hoạt Y₆. Khớp. Thử cả 8 tổ hợp A₂A₁A₀ đều khớp bảng.",
+      mistake: "Nối ngược Enable (E<sub>trên</sub> = " + ov("A₂") + ", E<sub>dưới</sub> = A₂) thì với 110 khối DƯỚI bật và chọn ngõ thứ 2 của nó: Y₂ = 1 thay vì Y₆ — sai đúng 4 vị trí.",
+    }),
   );
 
   // ===== 4. BÀI TẬP 2: decoder 2->4 KHÔNG Enable -> 3->8 =====
@@ -113,6 +142,21 @@ function render(container) {
     ),
   );
 
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 3: Không có Enable, A₂A₁A₀ = 011", {
+      given: "Một bộ giải mã 2→4 (không Enable) có ngõ ra D₀…D₃, cộng 8 cổng AND và một cổng đảo như trên. Đầu vào A₂A₁A₀ = 011. Tính D₀…D₃ rồi Y₀…Y₇.",
+      steps: [
+        ["A₁A₀ = 11₂ = 3 ⇒ D₃ = 1, D₀ = D₁ = D₂ = 0.", "Bộ giải mã 2→4 chỉ kích hoạt ngõ ra có chỉ số bằng giá trị A₁A₀."],
+        ["A₂ = 0 nên " + ov("A₂") + " = 1.", "Cổng đảo đổi 0 thành 1."],
+        ["Nửa dưới: Y₀ = " + ov("A₂") + "·D₀ = 0, Y₁ = 0, Y₂ = 0, Y₃ = " + ov("A₂") + "·D₃ = 1·1 = 1.", "Cổng AND chỉ cho 1 khi cả hai ngõ vào bằng 1; chỉ Y₃ có cả " + ov("A₂") + " và D₃ bằng 1."],
+        ["Nửa trên: Y₄ = A₂·D₀ = 0 … Y₇ = A₂·D₃ = 0·1 = 0.", "A₂ = 0 nên mọi cổng AND nửa trên cho 0."],
+      ],
+      result: "Chỉ Y₃ = 1.",
+      check: "011₂ = 3 ⇒ phải bật Y₃, và kết quả cũng trùng với mạch có Enable ở mọi tổ hợp (thử cả 8 tổ hợp đều khớp). Số linh kiện thêm: 8 AND + 1 cổng đảo = 9 cổng, so với 1 cổng đảo khi có Enable.",
+      mistake: "Quên cổng đảo, dùng thẳng A₂ cho cả 8 cổng AND thì với 011 mọi ngõ ra đều 0 (A₂ = 0), không có ngõ nào tích cực — nửa dưới không bao giờ bật.",
+    }),
+  );
+
   // ===== 5. BÀI TẬP 3: MUX 4 kênh có Enable -> 8 kênh =====
   container.appendChild(
     section(
@@ -135,8 +179,24 @@ function render(container) {
         el("strong", { text: "Vì sao OR mà không sợ trộn dữ liệu? " }),
         el("span", { html: "S₂ và " + ov("S₂") + " loại trừ nhau ⇒ một và chỉ một MUX hoạt động. Ngõ ra bộ kia bị ép 0, mà <span class='mono'>x + 0 = x</span>, nên OR chỉ “để lọt” đúng giá trị của kênh đang chọn. Tổng chi phí thêm: <strong>1 cổng đảo + 1 cổng OR</strong>." }),
       ]),
-      p("So với cách ghép ở phần mở đầu (dùng thêm một MUX 2→1 ở tầng cuối để chọn giữa hai nửa), cách dùng Enable + OR tiết kiệm hơn khi IC đã có sẵn ngõ Enable — ví dụ vi mạch <strong>74LS153</strong> (hai MUX 4→1) ghép với một cổng OR là thành MUX 8→1."),
+      p("So với cách ghép không dùng Enable (thêm một MUX 2→1 ở tầng cuối, lấy S₂ làm đường chọn để chọn giữa hai nửa), cách dùng Enable + OR tiết kiệm hơn khi IC đã có sẵn ngõ Enable — ví dụ vi mạch <strong>74LS153</strong> (hai MUX 4→1) ghép với một cổng OR là thành MUX 8→1."),
     ),
+  );
+
+  container.appendChild(
+    exampleCard("Ví dụ minh hoạ 4: MUX 8 kênh, S₂S₁S₀ = 110 rồi 001", {
+      given: "Dữ liệu D₀…D₇ = 1, 0, 0, 1, 0, 1, 1, 0 (D₀ trước). MUX TRÊN nhận D₄–D₇ với E = S₂; MUX DƯỚI nhận D₀–D₃ với E = " + ov("S₂") + "; hai ngõ ra qua cổng OR. Tính Y khi S₂S₁S₀ = 110, rồi khi S₂S₁S₀ = 001.",
+      steps: [
+        ["Trường hợp 110: S₂ = 1 ⇒ E<sub>trên</sub> = 1, E<sub>dưới</sub> = 0. S₁S₀ = 10₂ = 2.", "S₂ chọn khối, S₁S₀ chọn kênh trong khối."],
+        ["MUX TRÊN chọn kênh thứ 2 của nó, tức D₆ = 1 ⇒ Y<sub>trên</sub> = 1. MUX DƯỚI bị khoá ⇒ Y<sub>dưới</sub> = 0.", "Bộ có E = 0 luôn ra 0, bất kể dữ liệu."],
+        ["Y = Y<sub>trên</sub> + Y<sub>dưới</sub> = 1 + 0 = 1.", "x + 0 = x nên OR cho qua đúng giá trị của bộ đang bật."],
+        ["Trường hợp 001: S₂ = 0 ⇒ MUX DƯỚI bật, S₁S₀ = 01₂ = 1 ⇒ Y<sub>dưới</sub> = D₁ = 0. MUX TRÊN bị khoá ⇒ Y<sub>trên</sub> = 0 dù D₅ = 1.", "Dữ liệu D₅ = 1 của khối bị khoá không lọt qua vì bị Enable ép về 0."],
+        ["Y = 0 + 0 = 0.", "OR của hai số 0 bằng 0."],
+      ],
+      result: "S₂S₁S₀ = 110 ⇒ Y = D₆ = 1; S₂S₁S₀ = 001 ⇒ Y = D₁ = 0.",
+      check: "110₂ = 6 và 001₂ = 1: Y phải bằng D₆ = 1 và D₁ = 0. Khớp. Thử cả 8 mã chọn đều khớp bảng: Y luôn bằng D<sub>k</sub>.",
+      mistake: "Nối ngược Enable thì với 110, khối DƯỚI bật và chọn D₂ = 0 ⇒ Y = 0, sai (đáng ra là D₆ = 1).",
+    }),
   );
 
   // ===== 6. Lỗi thường gặp =====
@@ -251,6 +311,25 @@ function render(container) {
       ]),
     ),
   );
+}
+
+// Worked-example card: given -> steps (action + why) -> result/check hidden in <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 // ============================================================================

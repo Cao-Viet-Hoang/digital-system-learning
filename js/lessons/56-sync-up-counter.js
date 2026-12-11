@@ -79,6 +79,18 @@ function render(container) {
         el("strong", { html: fMax + "): " }),
         el("span", { text: "tần số CK cao nhất mà mạch còn đếm đúng. Công thức trên là cách tính đơn giản hóa để học: nó bỏ qua nhiều trễ khác (thời gian thiết lập của FF, trễ dây). Đừng xem nó là con số thật của một IC." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: mạch KĐB 3 bit quay vòng 111 → 000", {
+        given: "Mạch đếm KĐB 3 bit (cạnh xuống), mỗi FF có " + tD + " = 15 ns, đang ở Q2Q1Q0 = 111. Một xung CK đến lúc 0 ns. Hãy cho biết ngõ ra thay đổi thế nào theo thời gian và " + fMax + " của mạch.",
+        steps: [
+          ["Lúc 0 ns, cạnh xuống của CK đến FF0 (1 → 0). Sau 15 ns, Q0 = 0, ngõ ra tạm là <strong>110</strong>.", "Chỉ FF0 nhận CK, và nó cần đúng một " + tD + " để đổi xong."],
+          ["Q0 vừa rơi từ 1 xuống 0, đó là cạnh xuống nên FF1 lật (1 → 0). Sau thêm 15 ns (tổng 30 ns), ngõ ra tạm là <strong>100</strong>.", "CK của FF1 chính là Q0, nên FF1 chỉ bắt đầu sau khi Q0 đổi xong."],
+          ["Q1 cũng vừa rơi 1 → 0 nên FF2 lật (1 → 0). Sau 15 ns nữa (tổng 45 ns), ngõ ra là <strong>000</strong>.", "Cùng lý do: Q1 là CK của FF2. Cả 3 FF lật nối tiếp nên trễ cộng dồn 3 × 15 ns."],
+          ["Chu kỳ CK phải ≥ 45 ns, nên " + fMax + " = 1 / 45 ns ≈ 22,2 MHz.", "Công thức " + fMax + " = 1 / (n · " + tD + ") với n = 3."],
+        ],
+        result: "Dãy ngõ ra: 111 → 110 (15 ns) → 100 (30 ns) → 000 (45 ns); " + fMax + " ≈ 22,2 MHz. Hai trạng thái 110 và 100 là “rác” không nằm trong dãy đếm.",
+        check: "Mô phỏng mạch đếm không đồng bộ (3 bit, từ 111): trạng thái trung gian 110, 100, kết quả 000, 3 FF lật. Với mạch ĐB cùng " + tD + " thì " + fMax + " = 1 / 15 ns ≈ 66,7 MHz, gấp 3 lần (công thức ĐB ở đoạn ngay dưới).",
+        mistake: "Nếu cho CK kế tiếp đến sau 15 ns (66,7 MHz) thì ngõ ra mới là 110, mạch đếm tiếp từ 110 thay vì từ 000. Vì vậy chu kỳ CK phải dài hơn thời gian ổn định xấu nhất.",
+      }),
 
       el("h3", { text: "Mạch đếm đồng bộ: cả nhóm nghe chung một CK" }),
       el("div", { class: "card card-soft-mint", style: { padding: "12px" } }, [
@@ -86,6 +98,18 @@ function render(container) {
         el("span", { html: "xung CK được nối vào <strong>CK của tất cả FF</strong>. Mọi FF đổi trạng thái <em>cùng một lúc</em> tại cạnh CK, nên không có các trạng thái trung gian kéo dài (ở mức bài học, coi như nhảy thẳng)." }),
       ]),
       p("Thời gian ổn định chỉ còn khoảng một " + tD + " (các FF lật song song), nên " + fMax + " (ĐB) = 1 / " + tD + ". Cùng loại FF, mạch ĐB nhanh hơn mạch KĐB đúng n lần theo cách tính này. Chú ý: cách tính bỏ qua trễ của các cổng AND (xem bên dưới), nên con số thật thấp hơn một chút."),
+      exampleCard("Ví dụ minh hoạ 2: cùng một bước đếm, mạch KĐB và mạch ĐB", {
+        given: "Hai mạch đếm lên 4 bit, mỗi FF có " + tD + " = 12 ns, cùng đang ở 1101 và cùng nhận một xung CK. Hỏi: ngõ ra mỗi mạch đổi thế nào, và " + fMax + " của mỗi mạch (theo cách tính của bài) là bao nhiêu?",
+        steps: [
+          ["Mạch KĐB: FF0 lật (1 → 0) sau 12 ns, ngõ ra tạm là <strong>1100</strong>.", "Chỉ FF0 nhận CK."],
+          ["Q0 rơi 1 → 0 nên FF1 lật (0 → 1) sau 12 ns nữa (24 ns), ngõ ra là <strong>1110</strong>. Q1 tăng 0 → 1 là cạnh lên nên FF2 không lật, chuỗi dừng.", "Mạch dùng cạnh xuống, nên chỉ cạnh xuống của Q trước mới kích FF sau."],
+          ["Mạch ĐB: FF0 và FF1 cùng lật tại cạnh CK, sau 12 ns ngõ ra là <strong>1110</strong>, không qua 1100.", "Mọi FF nhận CK chung nên lật song song. Kết quả phải là 1101 + 1 = 1110; vì sao chỉ FF0, FF1 lật sẽ giải thích bằng ngõ T ở phần ngay sau."],
+          ["Tần số tối đa tính cho trường hợp xấu nhất: KĐB 4 × 12 = 48 ns ⇒ 1 / 48 ns ≈ 20,8 MHz; ĐB 12 ns ⇒ 1 / 12 ns ≈ 83,3 MHz.", "Thiết kế phải chịu được bước chuyển xấu nhất (0111 → 1000 hay 1111 → 0000, cả 4 FF lật), không chỉ bước 1101 → 1110."],
+        ],
+        result: "KĐB: 1101 → 1100 (12 ns) → 1110 (24 ns). ĐB: 1101 → 1110 (12 ns). " + fMax + ": KĐB ≈ 20,8 MHz, ĐB ≈ 83,3 MHz (gấp 4 lần).",
+        check: "Đã mô phỏng cả mạch không đồng bộ và mạch đồng bộ từ 1101: KĐB có 1 trạng thái trung gian (1100) và 2 FF lật; ĐB ra 1110 với FF0, FF1 lật. Duyệt cả 16 trạng thái: số FF lật nối tiếp nhiều nhất là 4 (ở 0111 và 1111), khớp 4 × 12 = 48 ns.",
+        mistake: "Dùng 24 ns (thời gian của bước 1101 → 1110) để tính " + fMax + " là sai: khi đếm tới 0111 mạch cần 48 ns, nên tần số CK phải thấp hơn hoặc bằng 20,8 MHz.",
+      }),
       p("<strong>Tóm ý:</strong> KĐB trễ cộng dồn n · " + tD + "; ĐB trễ chỉ khoảng " + tD + "."),
 
       el("h3", { text: "Nếu FF nào cũng nhận CK thì ai quyết định FF nào lật?" }),
@@ -104,13 +128,47 @@ function render(container) {
         el("div", { html: "T2 = Q1 · Q0" }),
         el("div", { html: "T3 = Q2 · Q1 · Q0" }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: áp quy tắc cho mạch 2 bit, quay vòng 11 → 00", {
+        given: "Mạch đếm lên ĐB 2 bit dùng FF T với T0 = 1, T1 = Q0, bắt đầu từ Q1Q0 = 00. Theo dõi T1T0 và các FF lật qua 5 xung CK.",
+        steps: [
+          ["Xung 1: Q1Q0 = 00 ⇒ T0 = 1, T1 = Q0 = 0. Chỉ FF0 lật ⇒ <strong>01</strong>.", "T0 = 1 nên FF0 lật ở mọi xung; Q0 = 0 nên chưa có “nhớ” lên bit 1."],
+          ["Xung 2: 01 ⇒ T0 = 1, T1 = Q0 = 1. FF0 và FF1 cùng lật ⇒ <strong>10</strong>.", "Q0 = 1 nghĩa là mọi bit bên dưới Q1 đều bằng 1, nên phép +1 nhớ lên Q1."],
+          ["Xung 3: 10 ⇒ T0 = 1, T1 = Q0 = 0. Chỉ FF0 lật ⇒ <strong>11</strong>. Xung 4: 11 ⇒ T1 = 1, cả hai lật ⇒ <strong>00</strong>.", "Ở xung 3, Q1 = 1 nhưng Q0 = 0 nên FF1 vẫn giữ; ở xung 4, nhớ lan lên và bit cao nhất đổi 1 → 0 (quay vòng)."],
+          ["Xung 5: lại 00 ⇒ <strong>01</strong>.", "Dãy lặp lại sau 4 xung vì mạch 2 bit có 2² = 4 trạng thái."],
+        ],
+        result: "00 → 01 → 10 → 11 → 00 → 01. FF1 chỉ lật ở xung 2 và 4 (khi Q0 = 1).",
+        check: "Đã mô phỏng mạch đếm lên đồng bộ 2 bit qua 5 xung: T1T0 = 01, 11, 01, 11, 01 và các trạng thái sau xung trùng với dãy trên. Kết quả cũng khớp dãy đếm nhị phân 0, 1, 2, 3, 0.",
+        mistake: "Đặt T1 = 1 (cho FF1 lật mọi xung) sẽ ra 00 → 11 → 00 → …, bỏ qua 01 và 10; FF1 phải chờ Q0 = 1.",
+      }),
       p("<strong>Dạng nối tiếp</strong> dễ mở rộng hơn: T<sub>i</sub> = Q<sub>i−1</sub> · T<sub>i−1</sub> (T2 = Q1 · T1, T3 = Q2 · T2). Đọc là “FF<sub>i</sub> lật khi bit ngay dưới nó bằng 1 <em>và</em> bit ngay dưới đó cũng đang được lật”. Mỗi bit thêm vào cần thêm <strong>một FF và một cổng AND 2 ngõ vào</strong>."),
       el("div", { class: "alert alert-warning", style: { marginTop: "8px" } }, [
         el("strong", { text: "Lưu ý: " }),
         el("span", { html: "ở dạng nối tiếp, tín hiệu T đi qua chuỗi cổng AND, mỗi cổng cũng mất một khoảng trễ nhỏ. Với mạch nhiều bit, trễ này đáng kể. Ở bài này ta bỏ qua trễ của cổng AND cho đơn giản." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: tính T bằng dạng nối tiếp và đối chiếu dạng trực tiếp", {
+        given: "Mạch 4 bit. Với hai trạng thái Q3Q2Q1Q0 = 1001 và 1010, tính T1, T2, T3 bằng T<sub>i</sub> = Q<sub>i−1</sub> · T<sub>i−1</sub> rồi đối chiếu với T2 = Q1·Q0, T3 = Q2·Q1·Q0.",
+        steps: [
+          ["Trạng thái 1001: Q0 = 1, Q1 = 0, Q2 = 0. T0 = 1; T1 = Q0·T0 = 1·1 = 1; T2 = Q1·T1 = 0·1 = 0; T3 = Q2·T2 = 0·0 = 0. Vậy T3T2T1T0 = <strong>0011</strong>.", "Mỗi bước nhân bit ngay bên dưới với T ngay bên dưới. Q1 = 0 nên chuỗi AND bị cắt từ T2 trở lên."],
+          ["Đối chiếu dạng trực tiếp: T2 = Q1·Q0 = 0·1 = 0; T3 = Q2·Q1·Q0 = 0·0·1 = 0. Hai dạng cho cùng kết quả.", "T2 = Q1·T1 = Q1·(Q0) = Q1·Q0, nên hai dạng là một biểu thức viết khác đi."],
+          ["Trạng thái 1010: Q0 = 0, Q1 = 1, Q2 = 0. T1 = Q0·T0 = 0·1 = 0; T2 = Q1·T1 = 1·0 = 0; T3 = Q2·T2 = 0. Vậy T3T2T1T0 = <strong>0001</strong>.", "T1 = 0 làm mọi T phía trên bằng 0, dù Q1 = 1: phép +1 không có nhớ khi Q0 = 0."],
+        ],
+        result: "1001: T3T2T1T0 = 0011 ⇒ FF0, FF1 lật ⇒ 1010. 1010: T3T2T1T0 = 0001 ⇒ chỉ FF0 lật ⇒ 1011.",
+        check: "Đã mô phỏng mạch và tính lại bằng công thức nối tiếp cho 1001 và 1010: cùng T3T2T1T0 (0011 và 0001) và cùng trạng thái kế (1010, 1011). Cũng khớp 1001 + 1 = 1010 và 1010 + 1 = 1011.",
+        mistake: "Ở 1010, thấy Q1 = 1 rồi cho T2 = 1 là sai: phải xét cả Q0. Với T2 = Q1·Q0 = 1·0 = 0 thì FF2 giữ.",
+      }),
       p("<strong>Tỉ lệ lật:</strong> FF0 lật ở mọi xung; FF1 lật ở 1 xung trong 2; FF2 ở 1 trong 4; FF3 ở 1 trong 8 (tức 50 %, 25 %, 12,5 % số xung đối với FF1, FF2, FF3). Đây là lý do mạch đếm chia tần số, như bài 52."),
       toggleRatioTable(),
+      exampleCard("Ví dụ minh hoạ 5: từ tỉ lệ lật suy ra tần số Q3", {
+        given: "Mạch đếm lên 4 bit nhận CK có tần số 64 kHz. Tính tần số của Q3. (Ta xét 32 xung, tức hai vòng đếm đầy đủ.)",
+        steps: [
+          ["Theo bảng trên, FF3 lật 1 lần trong 8 xung. Trong 32 xung FF3 lật 32 / 8 = <strong>4</strong> lần.", "Tỉ lệ lật 1 trong 8 xung áp dụng cho mọi đoạn 8 xung liên tiếp."],
+          ["Mỗi chu kỳ đầy đủ của Q3 gồm hai lần lật (lên rồi xuống), nên Q3 có 4 / 2 = <strong>2</strong> chu kỳ trong 32 xung.", "Một chu kỳ = 0 → 1 → 0, cần đúng hai lần đảo."],
+          ["Vậy một chu kỳ Q3 dài 32 / 2 = 16 xung CK, nên f(Q3) = 64 kHz / 16 = <strong>4 kHz</strong>.", "Tần số tỉ lệ nghịch với số xung CK trong một chu kỳ."],
+        ],
+        result: "Q3 có tần số 4 kHz, bằng 1/16 tần số CK.",
+        check: "Đã mô phỏng 32 xung của mạch đếm lên đồng bộ: số lần lật của FF0 đến FF3 là 32, 16, 8, 4; Q3 có 2 cạnh lên, quay lại 0000 sau 32 xung. 64 / 16 = 4.",
+        mistake: "Lấy “lật 1 trong 8 xung” rồi chia 64 kHz cho 8 ra 8 kHz là sai: đó là tần suất lật, còn một chu kỳ Q3 cần hai lần lật nên phải chia cho 16.",
+      }),
 
       el("h3", { text: "Cách phân tích: hai bước, lặp lại ở mỗi xung" }),
       el("ol", { style: { lineHeight: "1.9" } }, [
@@ -118,6 +176,16 @@ function render(container) {
         el("li", { html: "<strong>Tại cạnh CK:</strong> FF nào có T = 1 thì lật, FF nào có T = 0 thì giữ. Tất cả xảy ra cùng lúc." }),
       ]),
       p("Vì sao phải tách hai bước? Ở bước 2 các Q đổi, nên T cũng đổi theo. Nếu bạn tính T bằng Q <em>mới</em>, bạn sẽ dùng nhầm số của xung sau. T phải được tính từ Q <strong>ngay trước</strong> cạnh."),
+      exampleCard("Ví dụ minh hoạ 6: tính T từ Q trước cạnh và cái giá của việc tính nhầm", {
+        given: "Mạch đếm lên ĐB 4 bit đang ở 1001. Tìm trạng thái sau một xung bằng hai bước, rồi xem điều gì xảy ra nếu tính T từ Q đã lật.",
+        steps: [
+          ["Bước 1, trước cạnh: Q3Q2Q1Q0 = 1001 ⇒ T0 = 1; T1 = Q0 = 1; T2 = Q1·Q0 = 0·1 = 0; T3 = Q2·Q1·Q0 = 0. Vậy T3T2T1T0 = <strong>0011</strong>.", "T chỉ phụ thuộc Q hiện tại, nên tính xong trước khi FF nào đổi."],
+          ["Bước 2, tại cạnh: FF0 và FF1 có T = 1 nên lật (1 → 0 và 0 → 1); FF2, FF3 giữ. Kết quả <strong>1010</strong>.", "Mọi FF dùng T đã chốt ở bước 1 và đổi cùng lúc."],
+        ],
+        result: "1001 → 1010 (9 → 10).",
+        check: "Đã mô phỏng mạch đếm lên đồng bộ từ 1001: T3T2T1T0 = 0011, FF lật gồm FF0, FF1, trạng thái kế 1010.",
+        mistake: "Nếu lật FF0 trước (ra 1000) rồi mới tính T1 = Q0 mới = 0 thì FF1 giữ và kết quả là 1000, sai. Chính vì vậy T phải lấy từ Q ngay trước cạnh.",
+      }),
       p("<strong>Tóm ý:</strong> ĐB = CK chung + ngõ T điều khiển; đếm lên: T0 = 1, T<sub>i</sub> = Q<sub>i−1</sub>·T<sub>i−1</sub>; phân tích = tính T trước, lật sau."),
     ),
   );
@@ -175,6 +243,12 @@ function render(container) {
           el("li", { html: "FF4 chỉ được lật khi mọi bit bên dưới đều bằng 1: Q3 = Q2 = Q1 = Q0 = 1." }),
           el("li", { html: "Vậy T4 = Q3·Q2·Q1·Q0." }),
           el("li", { html: "Vì T3 = Q2·Q1·Q0 nên có thể viết gọn T4 = Q3 · T3: <strong>thêm một FF và một cổng AND 2 ngõ vào</strong> (một ngõ là Q3, ngõ kia lấy từ ngõ T3 đã có sẵn)." }),
+          el("li", { html: "Kiểm tra bằng số (5 bit): ở 01111, T3 = 1 và Q3 = 1 nên T4 = 1, cả 5 FF lật ⇒ 10000. Ở 01110, Q0 = 0 nên T3 = 0, T4 = 0, FF4 giữ ⇒ 01111." }),
+        ]),
+        el("p", { class: "small text-2", style: { marginBottom: 0, marginTop: "6px" }, html: "<strong>Tự thử:</strong> mạch 5 bit đang ở 10111, những FF nào lật? Tính T4T3T2T1T0 trước." }),
+        el("details", { style: { marginTop: "6px" } }, [
+          el("summary", { class: "small", style: { cursor: "pointer", fontWeight: "600" }, text: "Đáp án" }),
+          el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html: "Q3Q2Q1Q0 = 0111 nên T3 = 1, T4 = Q3·T3 = 0·1 = 0; T4T3T2T1T0 = 01111 ⇒ FF0 đến FF3 lật ⇒ <strong>11000</strong>." }),
         ]),
       ]),
       p("<strong>Tóm ý:</strong> mọi ví dụ đều theo cùng thủ tục: đọc Q hiện tại ⇒ tính T ⇒ FF có T = 1 lật cùng lúc."),
@@ -316,6 +390,24 @@ function render(container) {
 // ============================================================================
 // Static pieces
 // ============================================================================
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function mistake(title, html) {
   return el("div", { class: "card card-soft-peach" }, [
     el("h3", { text: title, style: { marginTop: 0 } }),

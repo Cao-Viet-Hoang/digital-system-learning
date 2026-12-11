@@ -63,16 +63,29 @@ function render(container) {
   );
 
   // ===== 3. Khái niệm cốt lõi =====
+  const eqMod3 = design([0, 1, 2], 2); // cho Ví dụ minh hoạ 3
   container.appendChild(
     section(
       "Khái niệm cốt lõi",
       el("h3", { text: "Nhớ lại: bảng kích thích của FF JK" }),
-      el("div", { class: "card card-soft-sky", style: { padding: "12px" } }, [
+      el("div", { class: "card card-soft-butter", style: { padding: "12px" } }, [
         el("strong", { text: "Nhớ lại bài 49: " }),
         el("span", { html: "<strong>bảng kích thích</strong> trả lời câu hỏi “muốn FF đi từ " + Qn + " sang " + Qn1 + " thì đặt J và K bằng bao nhiêu?”. Khác với <em>bảng đặc tính</em> (cho J, K, " + Qn + " rồi hỏi " + Qn1 + "), bảng kích thích đi theo chiều ngược lại." }),
       ]),
       excitationJKTable(),
       p("Ví dụ cho dòng 0 → 1: “đặt” (1, 0) hoặc “đảo” (1, 1) đều thành công, nên J = 1 còn K là X. Ba dòng còn lại suy ra tương tự; bạn đã làm ở bài 49 nên ở đây ta không suy lại."),
+      exampleCard("Ví dụ minh hoạ 1: tra bảng kích thích cho một FF theo từng cạnh CK", {
+        given: "Một FF JK đang có Q = 0. Ta muốn sau 4 cạnh CK liên tiếp, Q lần lượt bằng <strong>1, 0, 1, 1</strong>. Tìm (J, K) cần đặt trước mỗi cạnh.",
+        steps: [
+          ["Cạnh 1: Q đi 0 → 1. Tra dòng 0 → 1: <strong>(J, K) = (1, X)</strong>.", "Dòng 0 → 1 của bảng kích thích: lệnh đặt (1, 0) và lệnh đảo (1, 1) đều đưa Q lên 1, nên K tùy ý."],
+          ["Cạnh 2: Q đi 1 → 0. Tra dòng 1 → 0: <strong>(X, 1)</strong>.", "Lệnh xóa (0, 1) và lệnh đảo (1, 1) đều đưa Q về 0; hai lệnh chung nhau K = 1, khác nhau ở J."],
+          ["Cạnh 3: Q đi 0 → 1 (Q hiện tại là kết quả của cạnh 2, tức 0). Tra dòng 0 → 1: <strong>(1, X)</strong>.", Qn + " của mỗi cạnh là giá trị ngay trước cạnh đó, không phải giá trị ban đầu Q = 0."],
+          ["Cạnh 4: Q đi 1 → 1. Tra dòng 1 → 1: <strong>(X, 0)</strong>.", "Lệnh giữ (0, 0) và lệnh đặt (1, 0) đều để Q ở 1; K phải bằng 0, còn J tùy ý."],
+        ],
+        result: "(J, K) ở bốn cạnh: <strong>(1, X), (X, 1), (1, X), (X, 0)</strong>.",
+        check: "Thay mọi X bằng 0: các lệnh là (1, 0) đặt, (0, 1) xóa, (1, 0) đặt, (0, 0) giữ; Q đi 0 → 1 → 0 → 1 → 1. Thay mọi X bằng 1: (1, 1) đảo, (1, 1) đảo, (1, 1) đảo, (1, 0) đặt; Q cũng đi 0 → 1 → 0 → 1 → 1. Hai cách chọn X cho cùng dãy 1, 0, 1, 1 (đã mô phỏng FF JK), đúng ý nghĩa “X là gì cũng được”.",
+        mistake: "ở cạnh 4 ghi (1, X) vì nghĩ “muốn Q = 1 thì J = 1”. Nếu X được chọn bằng 1 thì JK = 11 là lệnh đảo, Q đang 1 sẽ xuống 0: sai. Khi Q đã là 1, ngõ quyết định là K, nên phải có K = 0.",
+      }),
 
       el("h3", { text: "Mẹo điền nhanh cho bảng nhiều bit" }),
       p("Khi điền bảng trạng thái của mạch đếm, bạn không cần tra bảng bốn dòng cho từng ô. Chỉ cần nhìn giá trị hiện tại " + Qn + " của bit đó:"),
@@ -81,12 +94,51 @@ function render(container) {
         el("li", { html: "<strong>" + Qn + " = 1:</strong> <strong>J = X</strong> và <strong>K = " + ov("Q<sub>n+1</sub>") + "</strong>. (Bit đang là 1; muốn về 0 thì K = 1, muốn ở lại 1 thì K = 0.)" }),
       ]),
       p("<strong>Vì sao K không quan trọng khi Q = 0?</strong> K là đường “đưa Q về 0” (lệnh xóa hoặc đảo). Nếu Q đã là 0 thì lệnh xóa không đổi gì; còn lệnh đảo chỉ xảy ra khi J = 1 và khi đó cũng đưa Q lên 1, giống lệnh đặt. Nên K không quyết định gì. Tương tự, khi Q = 1 thì J không quyết định gì. Đây cũng là lý do nửa số ô của bảng là X."),
+      exampleCard("Ví dụ minh hoạ 2: dùng mẹo để điền một hàng 3 bit", {
+        given: "Một mạch đếm 3 bit dùng FF JK phải đi từ trạng thái <strong>110</strong> sang <strong>011</strong> (viết Q2Q1Q0, bit 0 bên phải). Điền sáu ô J2, K2, J1, K1, J0, K0 của hàng này.",
+        steps: [
+          ["Tách từng bit: Q2 đi 1 → 0; Q1 đi 1 → 1; Q0 đi 0 → 1.", "Mỗi FF chỉ nhận J, K của riêng nó và chỉ quyết định bit của nó, nên ta xét từng bit độc lập."],
+          ["Bit Q2: " + Qn + " = 1 nên <strong>J2 = X</strong>, và K2 = " + ov("Q<sub>n+1</sub>") + " = " + ov("0") + " = <strong>1</strong>.", "Mẹo hàng " + Qn + " = 1: J = X, K = " + ov("Q<sub>n+1</sub>") + ". Bit phải về 0 nên K = 1."],
+          ["Bit Q1: " + Qn + " = 1 nên <strong>J1 = X</strong>, và K1 = " + ov("1") + " = <strong>0</strong>.", "Cùng mẹo hàng " + Qn + " = 1; bit ở lại 1 nên không được xóa: K = 0."],
+          ["Bit Q0: " + Qn + " = 0 nên <strong>K0 = X</strong>, và J0 = " + Qn1 + " = <strong>1</strong>.", "Mẹo hàng " + Qn + " = 0: K = X, J = " + Qn1 + ". Bit phải lên 1 nên J = 1."],
+        ],
+        result: "(J2, K2, J1, K1, J0, K0) = <strong>(X, 1, X, 0, 1, X)</strong>. Đúng ba ô X trên sáu ô, mỗi bit một ô.",
+        check: "Có 3 ô X nên có 2 × 2 × 2 = 8 cách chọn giá trị cho chúng. Đã thử cả 8 cách qua bảng chức năng JK: cách nào cũng ra 011. Ví dụ chọn mọi X = 0: FF2 nhận (0, 1) xóa ⇒ 0; FF1 nhận (0, 0) giữ ⇒ 1; FF0 nhận (1, 0) đặt ⇒ 1. Được 011.",
+        mistake: "viết K1 = " + Qn1 + " = 1 (quên gạch trên). Khi đó FF1 nhận K = 1 nên Q1 về 0 (dù J1 là 0 hay 1), mạch ra 001 thay vì 011.",
+      }),
 
       el("h3", { text: "Hai bìa K cho mỗi flip-flop" }),
       p("Mỗi FF D hoặc FF T có <strong>một</strong> ngõ vào nên cần một bìa K. FF JK có <strong>hai</strong> ngõ vào J và K nên cần hai bìa K: một cho J, một cho K. Mạch 3 bit có 6 cột (J2, K2, J1, K1, J0, K0). Với trạng thái không dùng (bài 62), ô tương ứng là X ở <em>cả hai</em> bìa."),
+      exampleCard("Ví dụ minh hoạ 3: mạch đếm mod 3 (0 → 1 → 2 → 0) dùng FF JK, bốn bìa K", {
+        given: "Thiết kế mạch đếm lên 00 → 01 → 10 → 00 bằng hai FF JK (Q1 là bit cao). Trạng thái 11 không dùng. Đây cố ý là cùng trình tự mod 3 đã thiết kế bằng FF D ở bài 63, để bạn so sánh.",
+        steps: [
+          ["Bảng trạng thái: 00 → 01, 01 → 10, 10 → 00; hàng 11 ghi X ở cột trạng thái kế.", "Trình tự do đề cho; 11 không nằm trong chu trình nên trạng thái kế của nó là “không quan tâm” (bài 62)."],
+          ["Điền J, K bằng mẹo. Hàng 00: (J1, K1) = (0, X), (J0, K0) = (1, X). Hàng 01: (1, X), (X, 1). Hàng 10: (X, 1), (0, X). Hàng 11: X ở cả bốn cột.", "Mẹo: " + Qn + " = 0 thì K = X, J = " + Qn1 + "; " + Qn + " = 1 thì J = X, K = " + ov("Q<sub>n+1</sub>") + ". Hàng không dùng là X ở <em>cả hai</em> bìa của mỗi FF."],
+          ["Bìa J1 (ô 0 đến 3 theo Q1Q0): 0, 1, X, X. Gom ô 1 với ô X là ô 3 thành nhóm {1, 3}: <strong>J1 = Q0</strong>.", "Ô 1 (01) và ô 3 (11) chỉ khác Q1 nên kề nhau; ô X được tính là 1 khi nó giúp nhóm to hơn."],
+          ["Bìa K1: X, X, 1, X. Mọi ô là 1 hoặc X nên một nhóm phủ cả bìa: <strong>K1 = 1</strong>.", "Nhóm 4 ô của bìa 2 biến loại hết cả hai biến, chỉ còn hằng 1."],
+          ["Bìa J0: 1, X, 0, X. Gom ô 0 với ô X là ô 1 thành nhóm {0, 1} (hàng Q1 = 0): <strong>J0 = " + ov("Q1") + "</strong>. Không thể phủ cả bìa vì ô 2 bằng 0.", "Ô 0 (00) và ô 1 (01) chỉ khác Q0, nên Q0 bị loại, còn lại " + ov("Q1") + "."],
+          ["Bìa K0: X, 1, X, X. Mọi ô là 1 hoặc X: <strong>K0 = 1</strong>.", "Giống bìa K1."],
+        ],
+        figures: [stateTableJK(eqMod3, 2, false), kmapRow(eqMod3, ["J1", "K1", "J0", "K0"], 2)],
+        result: "<strong>J1 = Q0, K1 = 1; J0 = " + ov("Q1") + ", K0 = 1</strong>. Mạch không cần cổng AND hay OR nào, chỉ một cổng NOT. Với FF D (bài 63) cùng mạch này cần D0 = " + ov("Q1") + ov("Q0") + ", tức một cổng AND.",
+        check: "Chạy lại mạch qua cả 4 trạng thái. 00: J1 = 0, K1 = 1 ⇒ Q1 = 0; J0 = K0 = 1 ⇒ Q0 đảo lên 1 ⇒ <strong>01</strong>. 01: J1 = K1 = 1 ⇒ Q1 đảo lên 1; J0 = K0 = 1 ⇒ Q0 đảo về 0 ⇒ <strong>10</strong>. 10: J1 = 0, K1 = 1 ⇒ Q1 = 0; J0 = 0, K0 = 1 ⇒ Q0 = 0 ⇒ <strong>00</strong>. Trạng thái thừa 11: J1 = K1 = 1 ⇒ Q1 đảo về 0; J0 = 0, K0 = 1 ⇒ Q0 = 0 ⇒ <strong>00</strong>. Chu trình đúng và 3 → 0 nên mạch <strong>tự khởi động</strong> (kết quả trùng khi mô phỏng cả 4 trạng thái).",
+        mistake: "điền 0 thay cho X ở hàng 11. Khi đó bìa K1 thành X, X, 1, 0 và K1 = " + ov("Q0") + " thay vì 1; ba phương trình còn lại cũng đổi (J1 = " + ov("Q1") + "Q0, J0 = K0 = " + ov("Q1") + "). Tệ hơn, ở hàng 11 cả bốn ngõ đều bằng 0 nên hai FF cùng giữ: mạch kẹt mãi ở 11 (bị khóa).",
+      }),
 
       el("h3", { text: "Khi J = K, FF JK trở thành FF T" }),
       p("Từ bài 47: J = K = 0 thì giữ, J = K = 1 thì đảo. Nếu hai phương trình giống nhau, J<sub>i</sub> = K<sub>i</sub> = A, thì FF đó giữ khi A = 0 và đảo khi A = 1; đó đúng là FF T với T = A. Ở kết quả bên dưới, bạn sẽ thấy nhiều FF của mạch đếm nhị phân rơi vào trường hợp này."),
+      exampleCard("Ví dụ minh hoạ 4: mạch JK có J = K, chạy thử và so với FF T", {
+        given: "Mạch đồng bộ 2 bit dùng FF JK, nối <strong>J1 = K1 = 1</strong> và <strong>J0 = K0 = Q1</strong>. Bắt đầu từ Q1Q0 = 00, tìm trạng thái sau mỗi xung CK cho tới khi quay lại 00. Sau đó so với mạch FF T có T1 = 1, T0 = Q1.",
+        steps: [
+          ["Từ 00: Q1 = 0 nên J0 = K0 = 0, FF0 <strong>giữ</strong> Q0 = 0; J1 = K1 = 1, FF1 <strong>đảo</strong> lên 1 ⇒ <strong>10</strong>.", "Bảng chức năng JK (bài 47): JK = 00 là giữ, JK = 11 là đảo."],
+          ["Từ 10: Q1 = 1 nên J0 = K0 = 1, FF0 đảo lên 1; FF1 đảo về 0 ⇒ <strong>01</strong>.", "J, K được tính từ trạng thái <em>hiện tại</em> (trước cạnh CK); cả hai FF cùng đổi ở một cạnh vì mạch đồng bộ."],
+          ["Từ 01: Q1 = 0, FF0 giữ Q0 = 1; FF1 đảo lên 1 ⇒ <strong>11</strong>.", "Như bước 1: Q1 = 0 nên J0 = K0 = 0."],
+          ["Từ 11: Q1 = 1, FF0 đảo về 0; FF1 đảo về 0 ⇒ <strong>00</strong>.", "Như bước 2: Q1 = 1 nên J0 = K0 = 1."],
+        ],
+        result: "00 → 10 → 01 → 11 → 00. FF1 có J = K = 1 nên luôn đảo: nó là FF T với T1 = 1. FF0 có J = K = Q1 nên giữ khi Q1 = 0, đảo khi Q1 = 1: nó là FF T với T0 = Q1.",
+        check: "Tính lại bằng quy tắc FF T (T = 1 đảo, T = 0 giữ): Q1 luôn đảo, Q0 đảo khi Q1 = 1; ra đúng bốn chuyển 00 → 10, 10 → 01, 01 → 11, 11 → 00. Đã so mạch JK và mạch T ở cả 4 trạng thái: giống nhau. (Đọc theo thứ tự Q0Q1 thì đây là 0 → 1 → 2 → 3: một mạch đếm lên 2 bit, chỉ là bit đổi nhanh nhất đặt ở FF1.)",
+        mistake: "tính J0 = K0 từ giá trị Q1 <em>sau</em> cạnh CK. Từ 00, nếu lấy Q1 mới = 1 thì FF0 đảo và mạch ra 11 thay vì 10. Mọi ngõ J, K đều đọc trạng thái trước cạnh.",
+      }),
 
       el("div", { class: "alert alert-warning", style: { marginTop: "8px" } }, [
         el("strong", { text: "Ba lỗi hay gặp: " }),
@@ -150,6 +202,7 @@ function render(container) {
           "Hai FF còn lại giống Ví dụ 1: <strong>J1 = K1 = Q0</strong>, <strong>J0 = K0 = 1</strong>.",
         ]),
         p("Kết quả: <strong>J0 = K0 = 1; J1 = K1 = Q0; J2 = K2 = Q1Q0</strong>. Mọi FF có J = K nên mạch này là mạch đếm dùng FF T của bài 60, và chỉ cần <strong>1 cổng AND</strong>. Với FF D (bài 63), cùng mạch này tốn nhiều cổng hơn hẳn."),
+        p("<strong>Kiểm tra hai hàng có Q2 đổi:</strong> hàng 011: J2 = K2 = Q1Q0 = 1 nên Q2 đảo lên 1; J1 = K1 = 1 nên Q1 đảo về 0; Q0 đảo về 0 ⇒ 100, đúng. Hàng 111: cả ba FF có J = K = 1, cùng đảo ⇒ 000, đúng. Mô phỏng cả 8 trạng thái bằng các phương trình trên cho đúng chu trình 0 → 1 → ... → 7 → 0."),
       ], { marginTop: "10px" }),
 
       // Ví dụ 3
@@ -224,6 +277,22 @@ function render(container) {
 
       el("h3", { text: "So sánh T, D và JK: dự đoán rồi xem số liệu" }),
       p("Chọn một trình tự, <strong>đoán</strong> loại FF nào cho số cổng ít nhất, rồi xem số liệu. Số cổng tính theo cổng 2 ngõ vào ở dạng tổng các tích; cổng NOT không tính; trạng thái thừa là ô X."),
+      exampleCard("Ví dụ minh hoạ 5: đếm literal và cổng cho mạch đếm mod 5", {
+        given: "Mạch đếm lên mod 5 (0 → 4 → 0, 3 FF, trạng thái thừa 5, 6, 7 là X). Rút gọn bằng bìa K như các ví dụ trên, ta được ba bộ phương trình:"
+          + "<br>FF T (bài 62): T2 = Q1Q0 + Q2, T1 = Q0, T0 = " + ov("Q2") + "."
+          + "<br>FF D (bài 63): D2 = Q1Q0, D1 = " + ov("Q1") + "Q0 + Q1" + ov("Q0") + " (tức Q1 ⊕ Q0, nhưng ở đây viết và đếm ở dạng tổng các tích), D0 = " + ov("Q2") + ov("Q0") + "."
+          + "<br>FF JK: J2 = Q1Q0, K2 = 1; J1 = K1 = Q0; J0 = " + ov("Q2") + ", K0 = 1."
+          + "<br>Đếm số literal (số lần một biến xuất hiện) và số cổng 2 ngõ vào của mỗi loại.",
+        steps: [
+          ["Quy tắc đếm: một tích có k literal cần k − 1 cổng AND; một tổng có m tích cần m − 1 cổng OR; hằng số và một biến đơn không cần cổng.", "Mỗi cổng 2 ngõ vào chỉ ghép được hai tín hiệu; cổng NOT không tính theo quy ước của bảng so sánh."],
+          ["FF T: T2 = Q1Q0 + Q2 có 3 literal, 1 AND + 1 OR = 2 cổng; T1 và T0 mỗi cái 1 literal, 0 cổng. Tổng: <strong>5 literal, 2 cổng</strong>.", "Q1Q0 là tích 2 literal (1 AND); hai tích Q1Q0 và Q2 ghép bằng 1 OR."],
+          ["FF D: D2 có 2 literal, 1 cổng; D1 có 4 literal, 2 AND + 1 OR = 3 cổng; D0 có 2 literal, 1 cổng. Tổng: <strong>8 literal, 5 cổng</strong>.", "D1 là tổng của hai tích 2 literal; " + ov("Q2") + ov("Q0") + " là một tích 2 literal (cổng NOT không tính)."],
+          ["FF JK: J2 có 2 literal, 1 cổng; K2 = 1 và K0 = 1 là hằng; J1, K1, J0 mỗi cái 1 literal. Tổng: <strong>5 literal, 1 cổng</strong>.", "Mỗi phương trình được đếm riêng, nên J1 và K1 (cùng bằng Q0) tính 2 literal."],
+        ],
+        result: "FF JK ít cổng nhất (1), rồi FF T (2), FF D nhiều nhất (5). Hai hằng K2 = 1 và K0 = 1 là nhờ các ô X của bảng kích thích JK.",
+        check: "Đếm lại số literal và số cổng (cùng cách tính với bảng so sánh bên dưới) cho mod 5 đúng các số T: 5 literal, 2 cổng; D: 8, 5; JK: 5, 1. Mô phỏng mạch JK: 0 → 1 → 2 → 3 → 4 → 0, trạng thái thừa 5 → 2, 6 → 2, 7 → 0, nên mạch tự khởi động.",
+        mistake: "đếm " + ov("Q2") + " là một cổng, hoặc đếm K2 = 1 là một literal. Theo quy ước ở trên, cổng NOT và hằng số không tính, nên JK chỉ tốn 1 cổng chứ không phải 2 hay 3.",
+      }),
       compareLab(),
       p("<strong>Tóm ý:</strong> JK thường gọn nhất hoặc gần gọn nhất nhờ nhiều ô X; T gọn với đếm nhị phân; D gọn với mã Gray. Không có loại FF nào tốt nhất cho mọi mạch."),
     ),
@@ -337,6 +406,26 @@ function render(container) {
 // =====================================================================
 // Hàm phụ (cục bộ cho bài này)
 // =====================================================================
+
+// Thẻ "Ví dụ minh hoạ": Đề -> các bước (kèm lý do) -> <details> chứa hình (nếu có), kết quả, kiểm tra, lỗi thường gặp.
+function exampleCard(title, { given, steps, figures = [], result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px", padding: "14px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Dự đoán trước, rồi xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      ...figures,
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
 
 const thStyle = { textAlign: "center", padding: "4px 10px" };
 const tdStyle = { textAlign: "center", padding: "3px 10px" };

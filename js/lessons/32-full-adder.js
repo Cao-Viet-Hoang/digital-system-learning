@@ -76,6 +76,17 @@ function render(container) {
         el("span", { html: "đếm số bit 1 trong ba ngõ vào, gọi là k. Khi đó <strong>S = 1 nếu k lẻ</strong> (k = 1 hoặc 3), và <strong>" + CO + " = 1 nếu k ≥ 2</strong>. Vì sao? Vì k viết dưới dạng nhị phân có bit cuối là S và bit đầu là " + CO + " (0 = 00, 1 = 01, 2 = 10, 3 = 11). Bit cuối của k bằng 1 đúng khi k lẻ." }),
       ]),
       p("Hàm cho ra 1 khi “ít nhất hai trong ba ngõ vào bằng 1” có tên riêng là <strong>hàm đa số (majority function)</strong>, vì ngõ ra theo ý kiến của số đông."),
+      exampleCard("Ví dụ minh hoạ 1: đọc bảng chân trị theo chiều ngược", {
+        given: "Một mạch cộng toàn phần cho ra số 2 bit " + CO + " S = <span class='mono'>10<sub>2</sub></span>. Hãy tìm mọi tổ hợp (" + CI + ", X, Y) có thể đã được đưa vào.",
+        steps: [
+          ["Đổi <span class='mono'>10<sub>2</sub></span> ra thập phân: 10₂ = 2. Vậy tổng ba bit phải là k = 2.", "Số " + CO + " S là biểu diễn nhị phân của k (" + CO + " là bit cao, S là bit thấp), nên đọc ngược được k."],
+          ["Tìm trong bảng các hàng có đúng hai bit 1: " + reverseRowsText(2) + ".", "Hàng có k = 2 là những hàng có " + CO + " S = 10; ta lọc theo cột “Số bit 1 (k)”."],
+          ["Thử lại từng hàng bằng phép cộng: " + reverseRowsCheck(2) + ".", "Mỗi phép cộng ba bit đều cho 2 = 10₂, đúng số đã cho."],
+        ],
+        result: "Có <strong>" + rowsWithK(2).length + "</strong> tổ hợp (" + CI + ", X, Y): " + reverseRowsText(2) + ".",
+        check: "Hàng 111 có k = 3 nên cho 11₂, không phải 10₂; các hàng có một bit 1 cho 01₂. Thử cả 8 hàng đều khớp bảng: đúng 3 hàng cho 10₂.",
+        mistake: "Nhớ lại ở mạch cộng bán phần chỉ có một hàng (1, 1) cho 10₂ rồi kết luận “chỉ có một cặp” là sai. Với FA có ba ngõ vào nên có <strong>3</strong> hàng cho cùng kết quả.",
+      }),
       el("div", { class: "grid grid-2", style: { marginTop: "10px" } }, [
         warnCard("Nhầm thứ tự đọc “" + CO + " S”", "Bit cao là " + CO + ", bit thấp là S. Hàng 1 + 1 + 0 cho " + CO + " S = <strong>10</strong>, tức " + CO + " = 1 và S = 0. Đừng đọc ngược thành S = 1."),
         warnCard("Nhầm thứ tự cột trong bảng", "Bảng này xếp cột theo thứ tự " + CI + ", X, Y. Phép cộng không phụ thuộc thứ tự, nhưng khi tra bảng hãy đọc đúng cột, nhất là hàng 1 0 1 và 1 1 0."),
@@ -123,6 +134,18 @@ function render(container) {
         el("strong", { text: "Khớp với quy tắc đếm: " }),
         el("span", { html: "XOR của nhiều bit bằng 1 khi <strong>số bit 1 là lẻ</strong>. Đó chính là điều kiện “k lẻ” ở phần trước, nên S = X ⊕ Y ⊕ " + CI + " đúng với cả 8 hàng. Kiểm tra hàng 111: 1 ⊕ 1 ⊕ 1 = 0 ⊕ 1 = 1 ✔." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 2: hai cách tính S cho cùng một hàng", {
+        given: "Tính S cho hai hàng (" + CI + ", X, Y) = (0, 1, 1) và (1, 1, 1), một lần bằng tổng các minterm ở bước 1, một lần bằng S = X ⊕ Y ⊕ " + CI + ".",
+        steps: [
+          ["Hàng (0, 1, 1), dạng minterm: cả bốn số hạng " + ov(CI) + ov("X") + "Y, " + ov(CI) + "X" + ov("Y") + ", " + CI + ov("X") + ov("Y") + ", " + CI + "XY đều bằng 0, nên S = 0.", "Mỗi số hạng chỉ bằng 1 ở đúng hàng của nó (001, 010, 100, 111); hàng 011 không phải hàng nào trong bốn hàng đó."],
+          ["Hàng (0, 1, 1), dạng XOR: X ⊕ Y = 1 ⊕ 1 = 0, rồi 0 ⊕ " + CI + " = 0 ⊕ 0 = 0.", "XOR cho 1 khi hai ngõ vào khác nhau; ở cả hai lần hai ngõ vào đều giống nhau."],
+          ["Hàng (1, 1, 1), dạng minterm: chỉ số hạng " + CI + "XY = 1·1·1 = 1, ba số hạng còn lại bằng 0, nên S = 1.", "Hàng 111 đúng là hàng của số hạng " + CI + "XY, và OR với các số 0 vẫn giữ nguyên 1."],
+          ["Hàng (1, 1, 1), dạng XOR: X ⊕ Y = 1 ⊕ 1 = 0, rồi 0 ⊕ " + CI + " = 0 ⊕ 1 = 1.", "Hai bit khác nhau (0 và 1) nên XOR cho 1."],
+        ],
+        result: "Hàng (0, 1, 1): S = 0. Hàng (1, 1, 1): S = 1. Hai cách cho cùng giá trị ở cả hai hàng.",
+        check: "Cộng trực tiếp: 0 + 1 + 1 = 2 = 10₂ nên S = 0; 1 + 1 + 1 = 3 = 11₂ nên S = 1. Cả hai khớp. Thử cả 8 hàng: dạng minterm và dạng XOR cho cùng kết quả ở mọi hàng.",
+        mistake: "Chỉ lấy S = X ⊕ Y (quên " + CI + ") cho hàng (1, 1, 1) được S = 0, sai, vì ba bit 1 là số lẻ. Đó là công thức của mạch cộng bán phần.",
+      }),
       p("<strong>Tóm ý:</strong> S = X ⊕ Y ⊕ " + CI + " — hai cổng XOR nối tiếp là đủ để tạo bit tổng."),
     ),
   );
@@ -145,6 +168,18 @@ function render(container) {
       p(
         "Mỗi số hạng có một ý nghĩa dễ hiểu: số nhớ ra xuất hiện khi <em>có hai bit 1 đứng cạnh nhau</em>, và ba số hạng liệt kê ba cặp có thể có: (X, Y), (" + CI + ", X), (" + CI + ", Y). Đây đúng là hàm đa số của ba biến.",
       ),
+      exampleCard("Ví dụ minh hoạ 3: tính " + CO + " bằng ba số hạng", {
+        given: "Tính " + CO + " = XY + " + CI + "X + " + CI + "Y cho hai hàng (" + CI + ", X, Y) = (0, 1, 1) và (0, 1, 0). Sau đó thử bỏ nhóm XY và xem điều gì xảy ra ở hàng (0, 1, 1).",
+        steps: [
+          ["Hàng (0, 1, 1): XY = 1·1 = 1, " + CI + "X = 0·1 = 0, " + CI + "Y = 0·1 = 0.", "Mỗi số hạng là một phép AND của hai bit, chỉ bằng 1 khi cả hai bit bằng 1."],
+          ["OR ba số hạng: " + CO + " = 1 + 0 + 0 = 1.", "Chỉ cần một số hạng bằng 1 là kết quả OR bằng 1."],
+          ["Hàng (0, 1, 0): XY = 1·0 = 0, " + CI + "X = 0, " + CI + "Y = 0, nên " + CO + " = 0 + 0 + 0 = 0.", "Cả ba cặp đều có ít nhất một bit 0, nên không có cặp nào gồm hai bit 1."],
+          ["Thử bỏ số hạng XY: hàng (0, 1, 1) còn " + CI + "X + " + CI + "Y = 0 + 0 = 0.", "Khi " + CI + " = 0 thì hai số hạng còn lại đều bằng 0, nên chỉ nhóm XY mới “bắt” được hàng này."],
+        ],
+        result: "Hàng (0, 1, 1): " + CO + " = 1. Hàng (0, 1, 0): " + CO + " = 0. Nếu bỏ nhóm XY thì hàng (0, 1, 1) bị tính sai thành 0.",
+        check: "Cộng trực tiếp: 0 + 1 + 1 = 10₂ nên " + CO + " = 1; 0 + 1 + 0 = 01₂ nên " + CO + " = 0. Khớp. Thử cả 8 hàng đều khớp bảng: ba số hạng cho đúng cột " + CO + " của bảng chân trị.",
+        mistake: "Khoanh thiếu một nhóm trên bìa Karnaugh (ví dụ quên nhóm XY) làm một ô 1 không được phủ, nên biểu thức cho " + CO + " = 0 ở hàng đáng ra là 1.",
+      }),
       warnCard("Viết thiếu điều kiện", CO + " = XY + " + CI + " là <strong>sai</strong>. Với " + CI + " = 1, X = 0, Y = 0 biểu thức này cho " + CO + " = 1, trong khi 1 + 0 + 0 = 01 nên " + CO + " phải bằng 0. Một mình " + CI + " = 1 chưa đủ để tạo nhớ ra; nó phải gặp thêm một bit 1 nữa."),
       p("<strong>Tóm ý:</strong> " + CO + " = XY + " + CI + "X + " + CI + "Y, tức ít nhất hai ngõ vào bằng 1."),
     ),
@@ -180,6 +215,17 @@ function render(container) {
         el("strong", { text: "Tổng cộng: " }),
         el("span", { html: "FA = <strong>2 HA + 1 OR</strong> = 2 cổng XOR + 2 cổng AND + 1 cổng OR. Mạch này tính được cả hai ngõ ra S và " + CO + " cho mọi tổ hợp ngõ vào." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 4: chạy mạch 2 HA + OR qua cả 8 hàng", {
+        given: "Với mỗi hàng (" + CI + ", X, Y), tính P, G, P·" + CI + ", S và " + CO + " theo ba bước ở trên. Hãy dự đoán: có hàng nào mà G và P·" + CI + " cùng bằng 1 không? Bao nhiêu hàng có số nhớ đến từ G, bao nhiêu hàng từ P·" + CI + "?",
+        steps: [
+          ["Với mỗi hàng, tính P = X ⊕ Y và G = XY từ HA thứ nhất.", "Đây là bước 1 của mạch: HA thứ nhất chỉ nhìn X và Y."],
+          ["Tính S = P ⊕ " + CI + " và P·" + CI + " từ HA thứ hai.", "HA thứ hai cộng P với " + CI + " nên cũng dùng XOR cho tổng và AND cho số nhớ."],
+          ["Tính " + CO + " = G + P·" + CI + " bằng cổng OR, rồi ghi G hay P·" + CI + " là nguồn của số nhớ.", "Cổng OR cho 1 khi ít nhất một trong hai số nhớ bằng 1."],
+        ],
+        result: "Bảng đầy đủ:<br>" + traceTableHtml() + "<br>Không có hàng nào mà G và P·" + CI + " cùng bằng 1. G = 1 ở 2 hàng (011, 111), P·" + CI + " = 1 ở 2 hàng (101, 110), 4 hàng còn lại không có nhớ.",
+        check: "Cột S và " + CO + " của bảng trùng cột S và " + CO + " của bảng chân trị ở phần 3 trên cả 8 hàng. Số nhớ ra bằng 1 ở 2 + 2 = 4 hàng, đúng bằng số hàng có ít nhất hai bit 1.",
+        mistake: "Thay cổng OR bằng cổng AND thì " + CO + " = G·P·" + CI + " luôn bằng 0 (vì G và P·" + CI + " không bao giờ cùng 1). Mạch sẽ không bao giờ tạo số nhớ ra.",
+      }),
       p("<strong>Tóm ý:</strong> HA₁ tạo (P, G) từ X, Y; HA₂ tạo (S, P·" + CI + ") từ P, " + CI + "; cổng OR gom G và P·" + CI + " thành " + CO + "."),
     ),
   );
@@ -228,7 +274,7 @@ function render(container) {
         {
           title: "Cổng OR",
           body: CO + " = 1 + 0 = 1",
-          why: "Lần này số nhớ ra đến từ <em>G</em> (X và Y cùng bằng 1), ngược với ví dụ 1.",
+          why: "Lần này số nhớ ra đến từ <em>G</em> (X và Y cùng bằng 1), ngược với Ví dụ 1 ở trên.",
         },
       ]),
       p("<strong>Kết quả:</strong> S = 1, " + CO + " = 1 ✔."),
@@ -249,7 +295,7 @@ function render(container) {
         el("strong", { text: "Ví dụ thực tế: bộ cộng trong ALU của CPU" }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
           el("li", { html: "<strong>ALU</strong> (arithmetic logic unit, khối số học và logic) là phần của CPU làm các phép tính. Phép cộng nằm ở đây, và mỗi bit của số cần một FA." }),
-          el("li", { html: "Một ALU 8 bit cần 8 FA xếp thành hàng. FA ở cột nào nhận số nhớ của cột bên phải, đúng như bảng ở Ví dụ 3." }),
+          el("li", { html: "Một ALU 8 bit cần 8 FA xếp thành hàng. FA ở cột nào nhận số nhớ của cột bên phải, đúng như bảng ở Ví dụ 3 (phần Ví dụ từng bước)." }),
           el("li", { html: "<strong>Nếu thiếu FA</strong> mà chỉ dùng HA ở mọi cột, số nhớ bị bỏ rơi. Thử với 0101 + 0011: cột 0 vẫn đúng, nhưng các cột 1, 2, 3 chỉ cộng hai bit dữ liệu nên được <span class='mono'>0110</span> = 6 thay vì 8. Máy tính sẽ cộng sai." }),
         ]),
         el("p", { class: "small text-2", style: { margin: "8px 0 0" }, html: "<strong>Hãy thử:</strong> trong mạch ở phần minh họa, đặt " + CI + " = 1, X = 0, Y = 1 (cột 1 của 0101 + 0011). Rồi bấm " + CI + " về 0 (giống như bỏ qua số nhớ): S đổi từ 0 sang 1, tức kết quả sai." }),
@@ -399,6 +445,58 @@ function render(container) {
 // ============================================================================
 // Helpers
 // ============================================================================
+
+// Worked-example card: given -> steps (each with a reason) -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("div", { style: { overflowX: "auto" }, html: "<p><strong>Kết quả:</strong> " + result + "</p>" }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Rows (C_I, X, Y) of the truth table whose number of 1-bits is k.
+function rowsWithK(k) {
+  const out = [];
+  for (let m = 0; m < 8; m++) {
+    const ci = (m >> 2) & 1, x = (m >> 1) & 1, y = m & 1;
+    if (ci + x + y === k) out.push([ci, x, y]);
+  }
+  return out;
+}
+function reverseRowsText(k) {
+  return rowsWithK(k).map((r) => "(" + r.join(", ") + ")").join("; ");
+}
+function reverseRowsCheck(k) {
+  return rowsWithK(k).map((r) => r.join(" + ") + " = " + k).join("; ");
+}
+
+// Trace table of the 2-HA + OR circuit over all 8 rows: P, G, P·C_I, S, C_O and the source of C_O.
+function traceTableHtml() {
+  const th = [CI, "X", "Y", "P = X⊕Y", "G = XY", "P·" + CI, "S = P⊕" + CI, CO + " = G + P·" + CI, "Nhớ ra đến từ"]
+    .map((h) => `<th style="text-align:center">${h}</th>`).join("");
+  const tr = [];
+  for (let m = 0; m < 8; m++) {
+    const ci = (m >> 2) & 1, x = (m >> 1) & 1, y = m & 1;
+    const P = x ^ y, G = x & y, PC = P & ci;
+    const S = P ^ ci, C = G | PC;
+    const from = G ? "G" : PC ? "P·" + CI : "không có";
+    const cells = [ci, x, y, P, G, PC, S, C, from]
+      .map((v) => `<td class="mono" style="text-align:center">${v}</td>`).join("");
+    tr.push(`<tr>${cells}</tr>`);
+  }
+  return `<table class="tbl tbl-bordered" style="width:auto;font-size:13px"><thead><tr>${th}</tr></thead><tbody>${tr.join("")}</tbody></table>`;
+}
 
 // Static table of 0101 + 0011 with the carry-in row; column 1 is highlighted.
 function carryColumnTable() {

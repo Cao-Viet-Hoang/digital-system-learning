@@ -81,6 +81,17 @@ function render(container) {
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "nghĩ rằng T = 1 nghĩa là “Q = 1”. Không phải. <strong>T = 1 nghĩa là đảo</strong>: Q đang 0 thì lên 1, Q đang 1 thì xuống 0. Ngõ vào T không nói Q bằng bao nhiêu, chỉ nói Q có đổi hay không." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: từ T suy ra lệnh JK", {
+        given: "FF JK kích cạnh lên có J và K nối chung thành T. Q ban đầu = 1. T tại ba cạnh lên liên tiếp là 0, 1, 0. Tìm lệnh JK và Q sau mỗi cạnh.",
+        steps: [
+          ["Cạnh 1: T = 0 nên J = K = 0, tra bảng JK ra lệnh <strong>giữ</strong>. Q cũ = 1 nên Q mới = 1.", "J và K nối chung nên luôn bằng T, chỉ có hai tổ hợp 00 và 11."],
+          ["Cạnh 2: T = 1 nên J = K = 1, lệnh <strong>đảo</strong>. Q cũ = 1 nên Q mới = 0.", "JK = 11 là hàng TT 7 của bảng JK, lệnh đảo, đổi Q bất kể Q cũ."],
+          ["Cạnh 3: T = 0, lệnh giữ. Q cũ = 0 nên Q mới = 0.", "Giữ thì chép lại Q cũ, và Q cũ lúc này là kết quả của cạnh 2."],
+        ],
+        result: "Q sau ba cạnh là <strong>1, 0, 0</strong> (giữ, đảo, giữ).",
+        check: "Đã mô phỏng mạch FF T qua ba xung: ra 1 (giữ), 0 (đảo), 0 (giữ). Cả bốn tổ hợp (T, Q) cũng được so với FF JK có J = K = T: giống nhau.",
+        mistake: "Đọc T = 1 là “Q = 1” rồi cho Q = 1 ở cạnh 2 là sai: Q cũ đã bằng 1 và T = 1 là lệnh đảo nên Q xuống 0.",
+      }),
       p("<span class='small text-2'>Tóm ý: FF T = FF JK với J = K = T. T = 0 ứng với JK = 00 (giữ), T = 1 ứng với JK = 11 (đảo).</span>"),
     ),
   );
@@ -95,6 +106,18 @@ function render(container) {
       p("Lấy bảng chức năng của FF JK, giữ lại hai hàng TT 4 và TT 7, rồi thay hai cột J, K bằng một cột T. Phần không đồng bộ (TT 0 đến 3) giống hệt FF JK. (Giáo trình gọi bảng này là “bảng trạng thái”; trong app ta dành tên đó cho mạch đếm và thanh ghi.)"),
       functionTable("T", { async: true, edge: "rising" }),
       p("<span class='small text-2'>X (tùy định) nghĩa là giá trị nào cũng cho cùng kết quả. Hàng TT 3: nếu không có cạnh ↑ thì T bị bỏ qua và FF giữ nguyên.</span>"),
+
+      exampleCard("Ví dụ minh hoạ 2: đọc bảng chức năng, hàng nào được áp dụng", {
+        given: "FF T kích cạnh lên, Q cũ = 0, T = 1. Ba tình huống: (a) " + ov("PRE") + " = " + ov("CLR") + " = 1, không có cạnh ↑; (b) " + ov("PRE") + " = 1, " + ov("CLR") + " = 0, vừa có cạnh ↑; (c) Q cũ = 1, T = 0, " + ov("PRE") + " = " + ov("CLR") + " = 1, vừa có cạnh ↑. Tìm Q mới và số TT của hàng được áp dụng.",
+        steps: [
+          ["(a) Hai ngõ không đồng bộ không tích cực, không có cạnh ↑: hàng TT 3. Q vẫn = 0.", "Không có cạnh thì ngõ T bị bỏ qua, dù T = 1."],
+          ["(b) " + ov("CLR") + " = 0 và " + ov("PRE") + " = 1: hàng TT 2 (xóa Q), Q = 0.", "Ngõ không đồng bộ được xét trước clock và T. Hàng TT 2 có CK = X, T = X."],
+          ["(c) " + ov("PRE") + " = " + ov("CLR") + " = 1, có cạnh ↑, T = 0: hàng TT 4 (giữ). Q = 1.", "Chỉ khi hai ngõ không đồng bộ không tích cực thì mới tới các hàng có CK, T."],
+        ],
+        result: "(a) Q = 0, TT 3. (b) Q = 0, TT 2. (c) Q = 1, TT 4.",
+        check: "Đã mô phỏng từng tình huống: ra không đổi, xóa, giữ. Ở (b), nếu coi T = 1 là lệnh đảo thì Q lên 1, khác kết quả của bảng nên đây là chỗ cần xét ngõ không đồng bộ trước.",
+        mistake: "Ở (b) tính “T = 1 nên đảo, Q = 1” là sai: " + ov("CLR") + " = 0 đã ép Q = 0 ngay, cạnh clock và T không còn tác dụng.",
+      }),
 
       el("h3", { text: "Bước 2. Bảng đặc tính" }),
       p("Từ bài trước ta biết <strong>bảng đặc tính</strong> liệt kê " + Qn1 + " cho mọi tổ hợp (ngõ vào, " + Qn + "). FF T có một ngõ vào và một " + Qn + ", nên chỉ cần bốn hàng. Mỗi hàng suy ra từ bảng chức năng:"),
@@ -112,6 +135,18 @@ function render(container) {
       ]),
       p("Đọc bằng lời: <strong>“Q mới = T xor Q cũ”</strong>. Nếu T = 0 thì Q ⊕ 0 = Q (giữ). Nếu T = 1 thì Q ⊕ 1 = " + QnBar + " (đảo). XOR với 1 luôn đảo bit, XOR với 0 luôn giữ bit."),
 
+      exampleCard("Ví dụ minh hoạ 3: thay số vào phương trình đặc tính", {
+        given: "Tính " + Qn1 + " bằng phương trình " + Qn1 + " = " + ov("T") + "·" + Qn + " + T·" + QnBar + " cho hai trường hợp: (T = 0, " + Qn + " = 1) và (T = 1, " + Qn + " = 1). Rồi đối chiếu với bảng đặc tính.",
+        steps: [
+          ["(T = 0, Qₙ = 1): " + ov("T") + " = 1 và " + QnBar + " = 0, nên " + Qn1 + " = 1·1 + 0·0 = 1 + 0 = 1.", "Số hạng thứ hai có T = 0 nên bằng 0, số hạng thứ nhất giữ nguyên giá trị Qₙ."],
+          ["(T = 1, Qₙ = 1): " + ov("T") + " = 0 và " + QnBar + " = 0, nên " + Qn1 + " = 0·1 + 1·0 = 0 + 0 = 0.", "Cả hai số hạng AND đều có một thừa số bằng 0 nên đều bằng 0."],
+          ["Viết dưới dạng XOR: T ⊕ " + Qn + " = 0 ⊕ 1 = 1 và 1 ⊕ 1 = 0.", "XOR bằng 1 khi hai bit khác nhau, đúng như biểu thức tổng các tích ở trên."],
+        ],
+        result: "Hàng (0, 1) cho " + Qn1 + " = <strong>1</strong> (giữ), hàng (1, 1) cho " + Qn1 + " = <strong>0</strong> (đảo).",
+        check: "Đã duyệt cả bốn hàng (T, Qₙ): phương trình tổng các tích, T ⊕ Qₙ, bảng chức năng FF T và FF JK với J = K = T cho cùng kết quả. Đối chiếu bảng đặc tính ở trên: hàng (0, 1) có " + Qn1 + " = 1 và hàng (1, 1) có " + Qn1 + " = 0.",
+        mistake: "Viết " + Qn1 + " = T·" + Qn + " + " + ov("T") + "·" + QnBar + " (đây là XNOR) sẽ cho 0 ở hàng (0, 1) và 1 ở hàng (1, 1), ngược hẳn bảng.",
+      }),
+
       el("h3", { text: "Bước 4. Bảng kích thích" }),
       p("Bây giờ làm ngược lại, như bài trước: biết Q cần đi từ " + Qn + " sang " + Qn1 + ", vậy phải đặt T bằng bao nhiêu? Với FF T câu trả lời rất ngắn: <em>cần đổi thì T = 1, không cần đổi thì T = 0</em>."),
       excTable(),
@@ -119,6 +154,18 @@ function render(container) {
         el("strong", { text: "Quy tắc: " }),
         el("span", { html: "<strong>T = " + Qn + " ⊕ " + Qn1 + "</strong>. XOR của hai giá trị bằng 1 đúng khi chúng khác nhau, tức là khi Q cần đổi. Ở Chương 8 ta sẽ dùng chính quy tắc này để tìm ngõ vào T cho mạch đếm. Khác với JK, bảng kích thích của T <strong>không có chữ X</strong>: mỗi chuyển trạng thái chỉ có đúng một giá trị T phù hợp." }),
       ]),
+
+      exampleCard("Ví dụ minh hoạ 4: tìm T để Q đi theo một dãy", {
+        given: "FF T kích cạnh lên. Q ban đầu = 1, ta muốn Q sau bốn cạnh liên tiếp là 0, 0, 1, 1. Tìm T tại mỗi cạnh.",
+        steps: [
+          ["Liệt kê các cặp chuyển " + Qn + " → " + Qn1 + ": 1→0, 0→0, 0→1, 1→1.", "Mỗi cạnh có một Qₙ (kết quả cạnh trước, hoặc Q ban đầu) và một Qₙ₊₁ mong muốn."],
+          ["Cặp 1→0 và 0→1 Q đổi nên T = 1. Cặp 0→0 và 1→1 Q giữ nên T = 0.", "Bảng kích thích T: cần đổi thì T = 1, không cần đổi thì T = 0."],
+          ["Ghép lại: T = 1, 0, 1, 0.", "Đúng bằng T = Qₙ ⊕ Qₙ₊₁ tính từng cặp: 1⊕0, 0⊕0, 0⊕1, 1⊕1."],
+        ],
+        result: "T = <strong>1, 0, 1, 0</strong>.",
+        check: "Mô phỏng FF T với T = 1, 0, 1, 0 từ Q = 1 cho Q = 0, 0, 1, 1: đúng dãy mong muốn.",
+        mistake: "Đặt T bằng chính Qₙ₊₁ mong muốn (T = 0, 0, 1, 1) là sai: mô phỏng cho Q = 1, 1, 0, 1, không phải 0, 0, 1, 1. T nói “đổi hay không”, không nói Q bằng mấy.",
+      }),
 
       el("h3", { text: "Bước 5. Tám cạnh lên liên tiếp" }),
       p("FF T kích cạnh lên, " + ov("PRE") + " = " + ov("CLR") + " = 1 (không dùng ngõ không đồng bộ), Q ban đầu = 0. Tại mỗi cạnh ta lấy T tại đúng cạnh đó, tra lệnh, rồi áp lệnh lên Q cũ."),
@@ -135,6 +182,17 @@ function render(container) {
         edge: "rising",
         labels: tSeq.map((_, i) => String(i + 1)),
         width: 600,
+      }),
+      exampleCard("Ví dụ minh hoạ 5: T chỉ được xét đúng tại cạnh clock", {
+        given: "FF T kích cạnh lên, Q ban đầu = 0. T = 0 trước cạnh 1, rồi T lên 1 ngay sau cạnh 1 nhưng trở về 0 trước cạnh 2. Sau cạnh 2, T lên 1 lần nữa và giữ ở 1 qua cạnh 3. Tìm Q sau cạnh 1, 2, 3.",
+        steps: [
+          ["Lấy giá trị T <strong>tại thời điểm từng cạnh lên</strong>: cạnh 1 có T = 0, cạnh 2 có T = 0, cạnh 3 có T = 1.", "FF chỉ đọc ngõ vào tại cạnh tích cực, giữa hai cạnh T đổi thế nào cũng bị bỏ qua."],
+          ["Cạnh 1: T = 0, giữ, Q = 0. Cạnh 2: T = 0, giữ, Q = 0.", "Xung T ngắn nằm lọt giữa hai cạnh nên không cạnh nào thấy nó."],
+          ["Cạnh 3: T = 1, đảo, Q cũ = 0 nên Q mới = 1.", "Tại cạnh này T = 1 nên có lệnh đảo."],
+        ],
+        result: "Q sau ba cạnh là <strong>0, 0, 1</strong>.",
+        check: "Mô phỏng FF T với T lấy mẫu tại cạnh là 0, 0, 1 cho Q = 0, 0, 1 (giữ, giữ, đảo).",
+        mistake: "Cho rằng T = 1 thoáng qua giữa hai cạnh làm Q đảo (Q = 1 từ cạnh 1) là sai. Khác với chốt không có clock, FF kích cạnh bỏ qua mọi thay đổi ngoài cạnh.",
       }),
       el("div", { class: "card card-soft-butter", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Tự thử: " }),
@@ -186,12 +244,34 @@ function render(container) {
           el("li", { html: "Ví dụ: CK = 8 kHz, tức 8000 chu kỳ mỗi giây. Q đảo mỗi chu kỳ CK, nên mỗi giây Q hoàn thành 4000 chu kỳ: <strong>Q = 4 kHz</strong>." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 6: đếm xung và tính chu kỳ cụ thể", {
+        given: "FF T có T = 1 nhận clock 5 kHz. Tính chu kỳ của CK, chu kỳ và tần số của Q, và đếm số chu kỳ của Q trong 16 chu kỳ CK.",
+        steps: [
+          ["Chu kỳ CK = 1 / 5000 s = 200 µs.", "Chu kỳ là nghịch đảo của tần số."],
+          ["Q đảo mỗi cạnh lên nên mỗi chu kỳ của Q chứa 2 chu kỳ CK: 2 × 200 = 400 µs. Tần số Q = 1 / 400 µs = 2500 Hz = 2,5 kHz.", "Q cần hai cạnh (một lần lên, một lần xuống) mới lặp lại hình dạng."],
+          ["16 chu kỳ CK kéo dài 16 × 200 = 3200 µs. Có 16 cạnh lên nên Q đảo 16 lần, tức 8 lần lên và 8 lần xuống.", "Mỗi chu kỳ của Q gồm một lần đảo lên và một lần đảo xuống, nên 16 lần đảo ứng với 16 / 2 = 8 chu kỳ."],
+        ],
+        result: "Chu kỳ CK = 200 µs. Chu kỳ Q = 400 µs. Tần số Q = <strong>2,5 kHz</strong>. 16 chu kỳ CK cho <strong>8 chu kỳ Q</strong>.",
+        check: "Đối chiếu: 8 chu kỳ trong 3200 µs là 8 / 3200 µs = 2500 Hz, trùng với 5 kHz / 2. Mô phỏng 16 cạnh với T = 1 cũng đếm được 8 lần Q lên.",
+        mistake: "Đếm 16 chu kỳ Q (mỗi cạnh một chu kỳ) là sai: mỗi cạnh chỉ làm Q đổi mức, chưa phải một chu kỳ trọn vẹn.",
+      }),
       el("h3", { text: "Nối tầng: chia 2 rồi lại chia 2" }),
       p("Ngõ ra Q của một FF cũng là một tín hiệu xung vuông, nên ta đưa nó làm clock cho FF T thứ hai (cũng có T = 1). FF thứ hai lại chia đôi tần số: 8 kHz → 4 kHz → <strong>2 kHz</strong>. Mỗi tầng chia 2, nên <strong>n tầng chia cho 2<sup>n</sup></strong>, không phải chia cho 2n. Ba tầng chia 8, tức 8 kHz → 1 kHz."),
       el("div", { class: "alert alert-warning" }, [
         el("strong", { text: "Lỗi thường gặp: " }),
         el("span", { html: "tính tần số khi ghép tầng bằng cách chia cho 2n (hai tầng chia 4 thì đúng, ba tầng chia 6 là sai). Hãy nhân 2 từng tầng: 2, 4, 8, 16, …" }),
       ]),
+      exampleCard("Ví dụ minh hoạ 7: cần bao nhiêu tầng để chia xuống một tần số cho trước", {
+        given: "Có clock 64 kHz. Cần tín hiệu 1 kHz bằng các FF T nối tầng (T = 1). Cần mấy FF?",
+        steps: [
+          ["Tỉ số cần chia: 64 kHz / 1 kHz = 64.", "Tần số ra = tần số vào chia cho tỉ số."],
+          ["Mỗi tầng nhân tỉ số với 2, nên n tầng cho tỉ số 2<sup>n</sup>. Cần 2<sup>n</sup> = 64.", "Quy tắc n tầng chia 2<sup>n</sup> đã nêu ở trên."],
+          ["Thử lần lượt: 2, 4, 8, 16, 32, 64 là n = 1, 2, 3, 4, 5, 6. Vậy n = 6.", "Dãy lũy thừa của 2 tăng gấp đôi mỗi bước nên chỉ có một n cho 64."],
+        ],
+        result: "Cần <strong>6 FF T</strong>. Các tần số qua từng tầng: 32, 16, 8, 4, 2, 1 kHz.",
+        check: "Thử n = 0 đến 8: chỉ n = 6 cho 64 kHz / 2<sup>n</sup> = 1 kHz. Dãy 64 → 32 → 16 → 8 → 4 → 2 → 1 có 6 lần chia.",
+        mistake: "Lấy n = 64 / 2 = 32 tầng (chia mỗi tầng như cộng) là sai: tỉ số tăng gấp đôi mỗi tầng, không phải tăng thêm 2.",
+      }),
       el("div", { class: "card card-soft-sky", style: { padding: "12px", marginTop: "10px" } }, [
         el("strong", { text: "Ví dụ thực tế: đồng hồ điện tử đếm giây" }),
         el("ul", { style: { lineHeight: "1.8", margin: "6px 0 0", paddingLeft: "20px" } }, [
@@ -214,6 +294,17 @@ function render(container) {
       p("Có một điều đáng chú ý khi ghép tầng. Dùng hai FF T kích <strong>cạnh xuống</strong>, T = 1. FF0 (FF của bit thấp Q₀) nhận CK. FF1 (FF của bit cao Q₁) nhận <strong>Q₀</strong> làm clock. Bắt đầu từ Q₁Q₀ = 00, ta ghi số sau mỗi cạnh xuống của CK. (Số được viết bit cao bên trái. Q₀, Q₁ ở đây là số thứ tự FF, đánh số từ 0.)"),
       cascadeTable(cascade),
       p("FF1 chỉ đảo khi Q₀ đi từ 1 xuống 0. Kết quả: Q₁Q₀ đi qua 00, 01, 10, 11, rồi về 00, tức <strong>đếm nhị phân 0, 1, 2, 3, 0, …</strong>. Chia tần số và đếm thực ra là hai mặt của cùng một mạch. Chi tiết sẽ học ở chương mạch đếm. <em>Lưu ý:</em> bảng trên là mô hình lý tưởng. Trong thực tế Q₁ đổi trễ hơn Q₀ một chút nên có trạng thái trung gian thoáng qua; bài 52 sẽ nói rõ."),
+      exampleCard("Ví dụ minh hoạ 8: theo dõi hai FF nối tầng từ một trạng thái khác", {
+        given: "Dùng lại mạch hai FF T kích cạnh xuống (T = 1, FF1 nhận Q₀ làm clock) nhưng bắt đầu từ Q₁Q₀ = 10. Tìm Q₁Q₀ sau ba cạnh xuống liên tiếp của CK.",
+        steps: [
+          ["Cạnh 1: Q₀ từ 0 lên 1 (cạnh lên của Q₀), FF1 không có cạnh xuống nên đứng yên. Q₁Q₀ trước = 10, sau = 11.", "FF1 chỉ đảo khi Q₀ đi từ 1 xuống 0."],
+          ["Cạnh 2: Q₀ từ 1 xuống 0 (cạnh xuống), FF1 đảo từ 1 xuống 0. Trước = 11, sau = 00.", "Có cạnh xuống ở clock của FF1 và T = 1 nên FF1 đảo."],
+          ["Cạnh 3: Q₀ từ 0 lên 1, FF1 đứng yên. Trước = 00, sau = 01.", "Giống cạnh 1: Q₀ đi lên thì FF1 không đổi."],
+        ],
+        result: "Q₁Q₀ đi qua <strong>11, 00, 01</strong> (tức 3, 0, 1 theo số thập phân).",
+        check: "Chuỗi đếm lên 2 → 3 → 0 → 1 (đếm vòng 0 đến 3): bắt đầu từ 2, cộng ba lần được 5, mà 5 vượt 3 một vòng (trừ 4) nên còn 1 = 01. Mô phỏng cho đúng 11, 00, 01.",
+        mistake: "Cho rằng Q₁ đảo ở mỗi cạnh xuống của CK là sai: Q₁ chỉ đảo ở cạnh 2, tức mỗi hai cạnh một lần, vì nó chia đôi tần số của Q₀.",
+      }),
       p("<span class='small text-2'>Tóm ý: T = 1 cố định thì Q = CK chia 2. Nối n FF T liên tiếp thì chia 2<sup>n</sup>, và các ngõ Q tạo thành số đếm.</span>"),
     ),
   );
@@ -343,6 +434,25 @@ function render(container) {
       ]),
     ),
   );
+}
+
+// Worked-example card: given, steps (each with the rule that justifies it), then answer in <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
 }
 
 // ============================================================================

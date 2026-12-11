@@ -83,10 +83,34 @@ function render(container) {
           html: "mạch logic thật chỉ cần V<sub>C</sub> vượt <em>ngưỡng</em> mức 1 (nhỏ hơn Vcc nhiều) là coi như " + CLRb + " = 1, nên thời điểm nhả reset thật có thể sớm hơn 5RC. Ta lấy 5RC làm <strong>mốc an toàn</strong> để ước lượng. Giá trị ngưỡng thực tế phụ thuộc họ IC (chương 10).",
         }),
       ]),
+      exampleCard("Ví dụ minh hoạ 1: điện áp tụ theo thời gian và những xung CK bị bỏ qua", {
+        given: "Vcc = 5 V, R = 5 kΩ, C = 4 µF. Ngưỡng mức 1 lấy ở Vcc/2 = 2,5 V (chỉ để minh hoạ). Xung CK có tần số 1 kHz (chu kỳ 1 ms), cạnh tích cực thứ k xảy ra ở t = k ms. (a) Tính τ và V<sub>C</sub> tại t = τ, 2τ, 3τ, 5τ. (b) Tìm thời điểm V<sub>C</sub> chạm ngưỡng. (c) Bao nhiêu cạnh CK bị bỏ qua?",
+        steps: [
+          ["Đổi đơn vị: R = 5·10³ Ω, C = 4·10⁻⁶ F. τ = R·C = 5·10³ × 4·10⁻⁶ = 20·10⁻³ = <strong>0,02 s = 20 ms</strong>.", "Công thức τ = R·C cho ra giây khi R tính bằng ohm và C bằng farad."],
+          ["Thay vào V<sub>C</sub>(t) = Vcc·(1 − e<sup>−t/τ</sup>): t = τ ⇒ 5 × (1 − e⁻¹) ≈ <strong>3,161 V</strong>; t = 2τ ⇒ ≈ <strong>4,323 V</strong>; t = 3τ ⇒ ≈ <strong>4,751 V</strong>; t = 5τ = 100 ms ⇒ ≈ <strong>4,966 V</strong> (99,3% Vcc).", "Đây là công thức nạp tụ từ 0 V đã nêu ở trên; chỉ việc thay t/τ = 1, 2, 3, 5."],
+          ["Ngưỡng: Vcc/2 = Vcc·(1 − e<sup>−t/τ</sup>) ⇒ e<sup>−t/τ</sup> = 1/2 ⇒ t = τ·ln 2 ≈ 0,693 × 20 ms ≈ <strong>13,86 ms</strong>.", "Chia hai vế cho Vcc rồi lấy logarit tự nhiên (ln 2 ≈ 0,693, bấm máy tính). Sớm hơn nhiều so với mốc 5RC = 100 ms."],
+          ["Các cạnh CK ở t = 1, 2, …, 13 ms đều xảy ra khi V<sub>C</sub> còn dưới 2,5 V (vì 13 ms &lt; 13,86 ms) nên " + CLRb + " = 0 và bị bỏ qua: <strong>13 cạnh</strong>. Cạnh ở t = 14 ms là cạnh đầu tiên được đếm.", "Khi " + CLRb + " = 0, FF bị xóa không đồng bộ nên cạnh CK không có tác dụng (bảng chức năng ở bài 48)."],
+        ],
+        result: "τ = 20 ms; V<sub>C</sub> = 3,161 / 4,323 / 4,751 / 4,966 V tại τ / 2τ / 3τ / 5τ; chạm ngưỡng lúc 13,86 ms; 13 cạnh CK bị bỏ qua, mạch đếm 0000 → 0001 ở cạnh t = 14 ms. Nếu chờ đủ 5RC = 100 ms thì khoảng 100 cạnh bị bỏ qua: an toàn hơn nhưng khởi động chậm hơn.",
+        check: "Đã tính lại: V<sub>C</sub> từng mốc, t ngưỡng = 13,86 ms và duyệt từng cạnh CK (k = 1, 2, …): 13 cạnh có V<sub>C</sub> &lt; 2,5 V, cạnh 14 là cạnh đầu tiên có V<sub>C</sub> ≥ 2,5 V. Kiểm bằng cách khác: tại τ = 20 ms V<sub>C</sub> = 3,161 V đã vượt 2,5 V, khớp với 13,86 ms &lt; 20 ms.",
+        mistake: "Cho rằng " + CLRb + " lên 1 đúng lúc 5RC (tức 100 ms) rồi kết luận khoảng 100 cạnh bị bỏ qua. 5RC chỉ là mốc an toàn; mạch logic nhả reset ngay khi V<sub>C</sub> vượt ngưỡng. Một lỗi nữa: quên đổi µF sang F nên τ sai 10⁶ lần.",
+      }),
       el("h3", { text: "Nút nhấn S: reset bằng tay" }),
       p(
         "Nối một nút nhấn S <strong>song song với tụ</strong>. Khi nhấn S, hai đầu tụ bị nối tắt nên tụ <strong>xả</strong> về 0 V ⇒ " + CLRb + " = 0 ⇒ mạch bị xóa. Buông S ra, tụ nạp lại qua R như lúc mới bật nguồn. Đây là <strong>reset bằng tay</strong> (manual reset): cùng một mạch RC, thêm một nút nhấn.",
       ),
+      exampleCard("Ví dụ minh hoạ 2: nhấn nút S khi mạch đang chạy", {
+        given: "Cùng mạch ở Ví dụ minh hoạ 1 (Vcc = 5 V, τ = 20 ms, ngưỡng 2,5 V, CK 1 kHz). Mạch đã chạy lâu, V<sub>C</sub> ≈ 5 V. Bạn nhấn S rất nhanh (vài ms) rồi buông. " + CLRb + " ở mức 0 trong bao lâu kể từ lúc buông S, và có bao nhiêu cạnh CK bị bỏ qua sau lúc buông?",
+        steps: [
+          ["Lúc nhấn S, tụ bị nối tắt nên V<sub>C</sub> = 0 V ⇒ " + CLRb + " = 0 ngay, mạch đếm bị xóa về 0000.", "Nút S song song với tụ nên hai đầu tụ cùng điện thế (0 V) khi S đóng."],
+          ["Lúc buông S, tụ <strong>bắt đầu nạp lại từ 0 V</strong> qua R, giống hệt lúc mới bật nguồn.", "Tụ vừa xả hết nên điều kiện đầu giống lúc cấp điện: V<sub>C</sub>(0) = 0."],
+          ["Thời gian " + CLRb + " còn ở mức 0 sau khi buông = thời gian nạp tới ngưỡng = τ·ln 2 ≈ <strong>13,86 ms</strong> (đã tính ở Ví dụ minh hoạ 1).", "Cùng R, C, cùng ngưỡng nên cùng kết quả."],
+          ["Số cạnh CK rơi vào khoảng 13,86 ms là <strong>13 hoặc 14</strong> tuỳ vào lúc buông S nằm ở đâu trong chu kỳ 1 ms.", "13,86 ms dài hơn 13 chu kỳ nhưng ngắn hơn 14 chu kỳ; số cạnh nằm trong một khoảng dài 13,86 chu kỳ là 13 hoặc 14."],
+        ],
+        result: "Sau khi buông S, " + CLRb + " vẫn bằng 0 thêm khoảng 13,86 ms; 13 hoặc 14 cạnh CK bị bỏ qua; rồi mạch đếm lại từ 0000.",
+        check: "Đã mô phỏng với nhiều pha khác nhau của CK: pha 0 và 0,9 ms cho 13 cạnh, pha 0,3 và 0,5 ms cho 14 cạnh. Không có pha nào cho số khác 13 hoặc 14.",
+        mistake: "Nghĩ rằng phải giữ S suốt 5RC mới reset được. Sai: chỉ cần S đóng đủ lâu để tụ xả; thời gian giữ mức 0 sau đó do tụ nạp lại quyết định, không phụ thuộc bạn giữ S bao lâu.",
+      }),
       p("<span class='small text-2'>Tóm ý: tụ rỗng lúc bật nguồn kéo " + CLRb + " xuống 0; tụ nạp qua R trong khoảng 5RC thì " + CLRb + " tự lên 1; nút S xả tụ để reset lại bất cứ lúc nào.</span>"),
       el("h3", { text: "Bốn biến thể cần biết" }),
       el("div", { class: "grid grid-2", style: { gap: "10px" } }, [
@@ -107,6 +131,52 @@ function render(container) {
           el("span", { html: "FF nào cần bắt đầu bằng <strong>1</strong> thì nối RC vào " + PREb + " (chân " + CLRb + " giữ 1). FF nào cần bắt đầu bằng <strong>0</strong> thì nối RC vào " + CLRb + " (chân " + PREb + " giữ 1). Ví dụ 1000: " + PREb + "<sub>3</sub>, " + CLRb + "<sub>2</sub>, " + CLRb + "<sub>1</sub>, " + CLRb + "<sub>0</sub> nối RC." }),
         ]),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: mạch đếm xuống bắt đầu từ 1111", {
+        given: "Mạch đếm xuống 4 bit, " + PREb + " của cả bốn FF nối vào RC, " + CLRb + " nối mức 1. Hãy cho biết dãy 5 trạng thái đầu tiên Q3Q2Q1Q0 kể từ lúc bật nguồn (không tính thời gian giữ reset).",
+        steps: [
+          ["Lúc bật nguồn " + PREb + " = 0 ở cả bốn FF ⇒ mọi Q = 1 ⇒ Q3Q2Q1Q0 = <strong>1111</strong>.", PREb + " = 0 là mức tích cực, ép Q = 1 không cần clock (bài 48). " + CLRb + " = 1 nên không tranh chấp."],
+          ["Khi V<sub>C</sub> vượt ngưỡng (chắc chắn sau khoảng 5RC), " + PREb + " = 1, mạch đếm xuống: mỗi cạnh CK trừ 1: 1111 − 1 = <strong>1110</strong>.", "Mạch đếm xuống giảm giá trị nhị phân đi 1 ở mỗi xung (bài 53)."],
+          ["Tiếp tục: 1110 − 1 = 1101; 1101 − 1 = 1100; 1100 − 1 = 1011.", "Cùng quy tắc trừ 1, mượn từ bit cao hơn khi bit thấp bằng 0."],
+        ],
+        result: "Dãy: <strong>1111 → 1110 → 1101 → 1100 → 1011</strong>.",
+        check: "Đã mô phỏng (bắt đầu 15, trừ 1 mỗi lần, lấy 4 bit): 1111, 1110, 1101, 1100, 1011. Đối chiếu thập phân: 15, 14, 13, 12, 11.",
+        mistake: "Nối RC vào " + CLRb + " rồi mong bắt đầu từ 1111: sai, " + CLRb + " = 0 đưa mạch về 0000. Muốn Q = 1 phải dùng " + PREb + ".",
+      }),
+      exampleCard("Ví dụ minh hoạ 4: AND hay OR khi vừa bật nguồn mod 10", {
+        given: "Mạch mod 10 ở bài 54 (xóa về 0000 khi NAND(Q3, Q1) = 0) có thêm mạch RC. Vừa bật nguồn, " + CLRb + "<sub>RC</sub> = 0, và các FF đang ở trạng thái ngẫu nhiên. Xét hai trạng thái ngẫu nhiên: (a) Q3Q2Q1Q0 = 1011, (b) Q3Q2Q1Q0 = 0110. Tính " + CLRb + " nếu ghép bằng AND và nếu ghép nhầm bằng OR.",
+        steps: [
+          ["(a) Q3 = 1, Q1 = 1 ⇒ NAND(Q3, Q1) = 0. AND(0, 0) = 0, OR(0, 0) = 0. Cả hai cho " + CLRb + " = 0: mạch bị xóa.", "NAND ra 0 chỉ khi cả hai ngõ vào bằng 1."],
+          ["(b) Q3 = 0, Q1 = 1 ⇒ NAND(Q3, Q1) = 1. AND(" + CLRb + "<sub>RC</sub> = 0, 1) = <strong>0</strong>, nhưng OR(0, 1) = <strong>1</strong>.", "AND ra 0 nếu có một ngõ vào bằng 0; OR chỉ ra 0 khi cả hai bằng 0."],
+          ["Với OR, ở trạng thái (b) " + CLRb + " = 1 nên mạch <strong>không được xóa</strong> dù RC đang đòi xóa. Với AND, mạch được xóa về 0000.", "Yêu cầu của RC (mức 0) bị NAND (mức 1) lấn át khi dùng OR."],
+          ["Duyệt cả 16 trạng thái ngẫu nhiên: AND xóa được cả 16; OR chỉ xóa được 4 (các trạng thái có Q3 = Q1 = 1: 1010, 1011, 1110, 1111) và <strong>bỏ sót 12</strong> trạng thái.", "Chỉ 4 trong 16 trạng thái có đồng thời Q3 = 1 và Q1 = 1."],
+        ],
+        result: "(a) AND và OR đều ra 0. (b) AND ra 0 (xóa), OR ra 1 (không xóa). Cổng đúng là AND.",
+        check: "Đã thử cả 16 trạng thái, đều khớp, với " + CLRb + "<sub>RC</sub> = 0: AND ra 0 ở 16/16 trạng thái, OR ra 1 ở 12/16 trạng thái. Kiểm bằng cách khác: vì AND có một ngõ vào bằng 0 nên ra 0 bất kể ngõ vào kia.",
+        mistake: "Chọn OR vì “hai tín hiệu cùng làm một việc” (xóa). Với tín hiệu tích cực mức 0, “một trong hai tích cực” nghĩa là “có ít nhất một ngõ vào bằng 0”, đó là AND.",
+      }),
+      exampleCard("Ví dụ minh hoạ 5: FF có CLR tích cực mức cao, đổi chỗ R và C", {
+        given: "Vcc = 5 V, R = 5 kΩ, C = 4 µF (τ = 20 ms), ngưỡng 2,5 V. C nối Vcc, R nối mass, CLR (tích cực mức 1) nối vào điểm giữa. Tính điện áp điểm giữa V<sub>N</sub> tại t = 0, τ, 2τ, 5τ và thời gian CLR còn ở mức 1.",
+        steps: [
+          ["t = 0: tụ rỗng nên điện áp hai đầu tụ bằng 0 ⇒ V<sub>N</sub> = Vcc − 0 = <strong>5 V</strong> ⇒ CLR = 1 (xóa).", "Điểm giữa nằm thấp hơn Vcc đúng bằng điện áp trên tụ."],
+          ["Điện áp tụ tăng theo V<sub>C</sub>(t) = Vcc·(1 − e<sup>−t/τ</sup>), nên V<sub>N</sub>(t) = Vcc − V<sub>C</sub>(t) = Vcc·e<sup>−t/τ</sup>: t = τ ⇒ <strong>1,839 V</strong>; 2τ ⇒ <strong>0,677 V</strong>; 5τ ⇒ <strong>0,034 V</strong>.", "Trừ công thức nạp tụ đã biết khỏi Vcc."],
+          ["V<sub>N</sub> chạm ngưỡng 2,5 V khi e<sup>−t/τ</sup> = 1/2 ⇒ t = τ·ln 2 ≈ <strong>13,86 ms</strong>. Sau đó V<sub>N</sub> &lt; 2,5 V ⇒ CLR = 0 ⇒ mạch đếm bình thường.", "Cùng phép giải như Ví dụ minh hoạ 1, chỉ khác chiều: điện áp đi từ Vcc xuống 0."],
+        ],
+        result: "V<sub>N</sub> = 5 V, 1,839 V, 0,677 V, 0,034 V tại 0, τ, 2τ, 5τ; CLR = 1 trong 13,86 ms đầu rồi về 0.",
+        check: "Đã tính lại: V<sub>N</sub> + V<sub>C</sub> = 5 V ở mỗi mốc (vd. tại τ: 1,839 + 3,161 = 5,000). Thời gian chạm ngưỡng trùng với mạch mức thấp ở Ví dụ minh hoạ 1 (13,86 ms) vì cùng R, C, ngưỡng.",
+        mistake: "Dùng mạch mức thấp (R nối Vcc, C nối mass) cho CLR tích cực mức 1: lúc bật nguồn chân ở 0 V, tức không tích cực, nên mạch <strong>không được xóa</strong>.",
+      }),
+      exampleCard("Ví dụ minh hoạ 6: bắt đầu từ giá trị bất kỳ, 1001", {
+        given: "Mạch đếm lên 4 bit, " + PREb + " và " + CLRb + " tích cực mức thấp. Khi cấp điện phải bắt đầu ở Q3Q2Q1Q0 = <span class='mono'>1001</span>. Nối RC vào chân nào, và mạch đếm qua những trạng thái nào sau đó?",
+        steps: [
+          ["Viết từng bit: Q3 = 1, Q2 = 0, Q1 = 0, Q0 = 1.", "Mỗi FF có giá trị khởi động riêng, nên xét từng FF."],
+          ["Bit bằng 1 (Q3, Q0): RC → " + PREb + "<sub>3</sub>, " + PREb + "<sub>0</sub>. Bit bằng 0 (Q2, Q1): RC → " + CLRb + "<sub>2</sub>, " + CLRb + "<sub>1</sub>.", PREb + " = 0 ép Q = 1, " + CLRb + " = 0 ép Q = 0. Mỗi FF chỉ nối RC vào một chân."],
+          ["Bốn chân còn lại (" + PREb + "<sub>2</sub>, " + PREb + "<sub>1</sub>, " + CLRb + "<sub>3</sub>, " + CLRb + "<sub>0</sub>) nối mức 1.", "Nếu để chúng ở mức 0 hoặc để hở sẽ tranh với RC."],
+          ["Khi V<sub>C</sub> vượt ngưỡng (chắc chắn sau khoảng 5RC), mạch đếm lên: 1001 → 1010 → 1011 → 1100 → 1101 → 1110 → 1111 → 0000.", "Sau reset, mạch chỉ là mạch đếm lên 4 bit bình thường, đủ 16 trạng thái."],
+        ],
+        result: "RC nối vào " + PREb + "<sub>3</sub>, " + PREb + "<sub>0</sub>, " + CLRb + "<sub>2</sub>, " + CLRb + "<sub>1</sub>. Dãy sau khi nhả reset: 1001, 1010, 1011, 1100, 1101, 1110, 1111, 0000.",
+        check: "Đã mô phỏng (bắt đầu 9, cộng 1, lấy 4 bit): đúng dãy trên; sau 1111 là 0000 chứ không quay lại 1001.",
+        mistake: "Tưởng mạch sẽ quay về 1001 sau mỗi vòng đếm. Sai: RC chỉ tạo mức 0 một lần lúc bật nguồn hoặc nhấn S.",
+      }),
       p("<span class='small text-2' style='display:block;margin-top:8px'>Giá trị khởi động chỉ xuất hiện <strong>một lần</strong>, lúc bật nguồn hoặc khi nhấn S. Sau đó mạch đếm theo quy luật bình thường của nó.</span>"),
       el("div", { class: "alert alert-warning", style: { marginTop: "8px" } }, [
         el("strong", { text: "Lưu ý khi đối chiếu giáo trình: " }),
@@ -295,6 +365,24 @@ function reveal(label, html) {
   return el("details", { style: { marginTop: "6px" } }, [
     el("summary", { class: "small", style: { cursor: "pointer", color: COLORS.text2, fontWeight: "600" }, text: label }),
     el("div", { class: "small", style: { padding: "6px 0 0 12px" }, html }),
+  ]);
+}
+
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
   ]);
 }
 

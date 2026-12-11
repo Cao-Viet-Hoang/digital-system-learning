@@ -96,6 +96,32 @@ function render(container) {
         },
       ]),
       p("<strong>Vì sao đúng?</strong> Khi nhóm mượn, nhị phân tính <span class='mono'>16 + a − b − " + BI + "</span>. Giá trị đúng theo thập phân phải là <span class='mono'>10 + a − b − " + BI + "</span>. Hai số chênh đúng 6, nên trừ 6 là đủ."),
+      exampleCard("Ví dụ minh hoạ 1: một nhóm 4 − 6, mượn vào " + BI + " = 0", {
+        given: "Một nhóm có chữ số bị trừ a = 4 (<span class='mono'>0100</span>), chữ số trừ b = 6 (<span class='mono'>0110</span>). Nhóm bên phải không mượn nên " + BI + " = 0. Đi lần lượt qua ba bước.",
+        steps: [
+          ["Bước 1: trừ nhị phân <span class='mono'>0100 − 0110</span> từng bit, từ bit 0. Bit 0: 0 − 0 = 0. Bit 1: 0 − 1 phải mượn, ghi 1. Bit 2: 1 − 1 − 1 phải mượn, ghi 1. Bit 3: 0 − 0 − 1 phải mượn, ghi 1. Thô = <span class='mono'>1110</span> (14).",
+            "Đây đúng là quy tắc trừ nhị phân có mượn của bài 36; mạch trừ 4 bit chỉ làm việc này, không biết gì về BCD."],
+          ["Bước 2: bit 3 vẫn phải mượn, nên " + BO + " = 1. Đối chiếu: a − b − " + BI + " = 4 − 6 − 0 = −2 &lt; 0, và thô = 16 + (−2) = 14.",
+            "Mượn ra của bit 3 chính là " + BO + " của cả nhóm; " + BO + " = 1 ⇔ a − b − " + BI + " &lt; 0."],
+          ["Bước 3: " + BO + " = 1 nên trừ thêm 0110: <span class='mono'>1110 − 0110 = 1000</span> (8). Phép trừ này không phải mượn bit nào.",
+            "Nhóm đã mượn được cộng 16 thay vì 10; trừ 6 để trả lại phần thừa."],
+        ],
+        result: "Chữ số của nhóm là <span class='mono'>1000</span> (8), và nhóm gửi " + BO + " = 1 sang nhóm bên trái (nhóm đó phải trừ thêm 1).",
+        check: "Theo thập phân: mượn 1 chục thì nhóm có 10 + 4 = 14, và 14 − 6 = 8 ✔. Cũng khớp công thức “chữ số đúng = 10 + a − b − " + BI + "” = 10 − 2 = 8.",
+        mistake: "Dừng ở bước 1 và ghi <span class='mono'>1110</span>: đó là 14, một trạng thái bỏ (mã 1010 đến 1111, bài 42), không phải chữ số thập phân nào.",
+      }),
+      exampleCard("Ví dụ minh hoạ 2: cùng nhóm 5 − 5, chỉ khác mượn vào", {
+        given: "a = 5 (<span class='mono'>0101</span>), b = 5 (<span class='mono'>0101</span>). Tính hai lần: (A) " + BI + " = 0; (B) " + BI + " = 1, tức nhóm bên phải đã mượn.",
+        steps: [
+          ["(A) Gọi t = a − b − " + BI + ". Ở đây t = 5 − 5 − 0 = 0 ≥ 0 ⇒ thô = <span class='mono'>0000</span>, " + BO + " = 0.", "Bước 1 và 2: kết quả không âm nên nhóm không mượn."],
+          ["(A) " + BO + " = 0 ⇒ giữ nguyên <span class='mono'>0000</span> (0).", "Bước 3: không mượn thì không có phần thừa 6 nào để trừ."],
+          ["(B) t = 5 − 5 − 1 = −1 &lt; 0 ⇒ mượn, thô = 16 − 1 = 15 = <span class='mono'>1111</span>, " + BO + " = 1.", BI + " = 1 là một phần của phép trừ ở bước 1; chính nó làm t âm."],
+          ["(B) " + BO + " = 1 ⇒ <span class='mono'>1111 − 0110 = 1001</span> (9).", "Bước 3: nhóm đã mượn nên trừ 6."],
+        ],
+        result: "(A) cho <span class='mono'>0000</span>, không mượn. (B) cho <span class='mono'>1001</span> = 9 và mượn ra 1. Chỉ khác " + BI + " mà nhóm chuyển từ “không sửa” sang “phải sửa”.",
+        check: "(B) theo thập phân: mượn 1 chục được 10 + 5 = 15, trừ 5 rồi trừ 1 (đã bị nhóm phải mượn) còn 9 ✔.",
+        mistake: "Quên " + BI + " ở trường hợp (B), tính 5 − 5 = 0 rồi ghi <span class='mono'>0000</span>, không mượn: chữ số sai (0 thay vì 9), và nhóm bên trái cũng thiếu một lần trừ 1.",
+      }),
       el("h3", { text: "Nhìn mọi trường hợp có mượn", style: { fontSize: "16px", margin: "14px 0 4px" } }),
       p("Khi nhóm có mượn, <span class='mono'>t = a − b − " + BI + "</span> chỉ có thể là −10, −9, …, −1 (số nhỏ nhất là 0 − 9 − 1 = −10). Bảng dưới liệt kê cả 10 trường hợp:"),
       borrowCaseTable(),
@@ -104,7 +130,45 @@ function render(container) {
         el("li", { html: "<strong>Kết quả thô luôn từ 6 đến 15.</strong> Nên trừ 0110 (6) không bao giờ làm kết quả âm, tức <strong>không gây thêm mượn</strong>. Sau khi trừ ta luôn nhận được chữ số từ 0 đến 9." }),
         el("li", { html: "<strong>4 dòng đầu (thô từ 6 đến 9) trông là chữ số BCD hợp lệ</strong> nhưng vẫn sai. Nếu chỉ kiểm tra “kết quả có lớn hơn 9 không” như một số người quen khi cộng, ta sẽ bỏ sót đúng 4 dòng này, giống tình huống 40 − 18 ở đầu bài." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 3: tra bảng cho nhóm 2 − 9 và nhóm 0 − 9 − 1", {
+        given: "Nhóm P: a = 2, b = 9, " + BI + " = 0. Nhóm Q: a = 0, b = 9, " + BI + " = 1 (trường hợp nhỏ nhất của bảng). Tìm dòng tương ứng trong bảng, rồi tự trừ 0110 từng bit để thấy phép sửa không gây thêm mượn.",
+        steps: [
+          ["Nhóm P: t = 2 − 9 − 0 = −7 ⇒ dòng t = −7: thô = <span class='mono'>1001</span> (9), trông như chữ số hợp lệ.",
+            "t &lt; 0 nên nhóm có mượn, và thô = 16 + t = 16 − 7 = 9."],
+          ["Trừ <span class='mono'>1001 − 0110</span> từng bit: bit 0: 1 − 0 = 1. Bit 1: 0 − 1 phải mượn, ghi 1. Bit 2: 0 − 1 − 1 phải mượn, ghi 0. Bit 3: 1 − 0 − 1 = 0, không mượn. Được <span class='mono'>0011</span> (3).",
+            "Bên trong nhóm có mượn giữa các bit, nhưng bit 3 không mượn ra ngoài, vì thô 9 ≥ 6."],
+          ["Nhóm Q: t = 0 − 9 − 1 = −10 ⇒ dòng đầu: thô = <span class='mono'>0110</span> (6), thô nhỏ nhất có thể.",
+            "−10 là giá trị nhỏ nhất của t, nên 16 + t nhỏ nhất là 6."],
+          ["<span class='mono'>0110 − 0110 = 0000</span> (0), không mượn.",
+            "Thô nhỏ nhất bằng đúng 6, nên trừ 6 về đúng 0, không bao giờ xuống số âm."],
+        ],
+        result: "P cho <span class='mono'>0011</span> (3), Q cho <span class='mono'>0000</span> (0). Cả hai có thô trông hợp lệ nhưng đều phải sửa, và phép trừ 0110 không gửi thêm mượn nào sang trái.",
+        check: "Theo thập phân: P: 10 + 2 − 9 = 3 ✔. Q: 10 + 0 − 9 − 1 = 0 ✔. Cả hai khớp cột “Chữ số đúng = 10 + t”. Thử mọi a, b từ 0 đến 9 với " + BI + " = 0 và 1 (200 trường hợp) đều khớp bảng: khi có mượn, thô luôn từ 6 đến 15, và thô − 6 luôn từ 0 đến 9.",
+        mistake: "Thấy thô <span class='mono'>1001</span> không lớn hơn 9 nên giữ nguyên: nhóm P sẽ ra 9 thay vì 3, lệch đúng 6.",
+      }),
       p("Giáo trình phát biểu: kết quả sai khi “rơi vào 6 trạng thái bỏ (1010 đến 1111) <em>hoặc</em> bit mượn bằng 1”. Khi trừ từng nhóm, mọi trường hợp rơi vào trạng thái bỏ đều đã có mượn rồi (xem bảng), nên ta chỉ cần nhìn <strong>bit mượn</strong>, gọn hơn và không sót."),
+      exampleCard("Ví dụ minh hoạ 4: so hai cách phát hiện trên ba nhóm", {
+        given: "Ba nhóm (a − b − " + BI + "): <span class='mono'>7 − 2 − 0</span>, <span class='mono'>3 − 8 − 0</span>, <span class='mono'>1 − 8 − 1</span>. Với mỗi nhóm, quyết định có sửa không theo cách của giáo trình (trạng thái bỏ <em>hoặc</em> bit mượn) và theo cách của bài (chỉ bit mượn).",
+        steps: [
+          ["Nhóm 7 − 2 − 0: t = 5 ≥ 0, thô <span class='mono'>0101</span> không phải trạng thái bỏ, " + BO + " = 0. Cả hai cách: không sửa, ghi <span class='mono'>0101</span>.",
+            "Hai vế của “hoặc” đều sai nên giáo trình nói không sửa; bit mượn bằng 0 cũng nói vậy."],
+          ["Nhóm 3 − 8 − 0: t = −5, thô <span class='mono'>1011</span> (11) là trạng thái bỏ, và " + BO + " = 1. Cả hai cách: sửa, <span class='mono'>1011 − 0110 = 0101</span>.",
+            "Hai vế của “hoặc” đều đúng; riêng bit mượn đã đủ báo."],
+          ["Nhóm 1 − 8 − 1: t = −8, thô <span class='mono'>1000</span> (8) không phải trạng thái bỏ, nhưng " + BO + " = 1. Cả hai cách: sửa, <span class='mono'>1000 − 0110 = 0010</span>.",
+            "Vế “bit mượn bằng 1” bắt được nhóm này. Đây là kiểu nhóm mà cách “chỉ xét lớn hơn 9” bỏ sót."],
+        ],
+        table: smallTable(
+          ["Nhóm", "Thô", "Trạng thái bỏ?", BO, "Giáo trình", "Bài này", "Chỉ xét &gt; 9", "Chữ số đúng"],
+          [
+            ["7 − 2 − 0", "0101", "không", "0", "không sửa", "không sửa", "không sửa", "0101"],
+            ["3 − 8 − 0", "1011", "có", "1", "sửa", "sửa", "sửa", "0101"],
+            ["1 − 8 − 1", "1000", "không", "1", "sửa", "sửa", "<b>không sửa ✘</b>", "0010"],
+          ],
+        ),
+        result: "Cách của giáo trình và cách chỉ nhìn " + BO + " cho cùng quyết định ở cả ba nhóm. Chữ số: 5, 5 và 2.",
+        check: "Nhóm không mượn: 7 − 2 = 5 ✔. Nhóm có mượn: chữ số đúng = 10 + t, tức 10 − 5 = 5 ✔ và 10 − 8 = 2 ✔. Thử cả 200 bộ (a, b, " + BI + ") đều khớp: không bộ nào rơi vào trạng thái bỏ mà không mượn, nên hai cách trùng nhau ở cả 200 bộ; có đúng 16 bộ có mượn mà thô vẫn từ 6 đến 9.",
+        mistake: "Dùng “chỉ sửa khi lớn hơn 9” cho nhóm 1 − 8 − 1 sẽ giữ <span class='mono'>1000</span> (8), lệch 6 so với chữ số đúng 2.",
+      }),
       el("div", { class: "grid grid-2", style: { marginTop: "10px" } }, [
         warnCard("Chỉ sửa khi kết quả lớn hơn 9", "Đây là lỗi hay gặp nhất, do học từ phép cộng. Phép trừ thì khác: <span class='mono'>40 − 18</span> cho thô 8, vẫn nhỏ hơn 9 nhưng phải sửa thành 2. Hãy nhìn bit mượn, đừng nhìn giá trị."),
         warnCard("Trừ 6 vào nhóm không mượn", "Nhóm không mượn thì không có gì thừa. Ví dụ <span class='mono'>8 − 3 = 0101</span>: trừ 6 ở đây sẽ ra kết quả sai (và âm)."),
@@ -116,6 +180,22 @@ function render(container) {
           "Nếu <strong>nhóm cao nhất vẫn phải mượn</strong>, bên trái nó không còn nhóm nào để mượn. Đó là <strong>mượn cuối = 1</strong>: số bị trừ nhỏ hơn số trừ, hiệu thật là số âm. Kết quả các nhóm khi đó không phải hiệu thật mà là <strong>bù 10</strong> của hiệu (ten’s complement: lấy 10<sup>n</sup> trừ đi độ lớn của hiệu, n là số chữ số).<br>" +
           "Ví dụ <span class='mono'>789 − 987</span>: đơn vị 9 − 7 = 2; chục 8 − 8 = 0; trăm 7 − 9 phải mượn, thô <span class='mono'>1110</span> (14), trừ 6 còn <span class='mono'>1000</span> (8). Các nhóm cho <span class='mono'>802</span> với mượn cuối 1. Hiệu thật có độ lớn <span class='mono'>1000 − 802 = 198</span>, nên kết quả là <strong>−198</strong>. Kiểm tra: 789 − 987 = −198 ✔. Bạn có thể thử phép này ở phần minh họa." }),
       ]),
+      exampleCard("Ví dụ minh hoạ 5 (nâng cao): 23 − 47, mượn cuối = 1", {
+        given: "23 = <span class='mono'>0010 0011</span>, 47 = <span class='mono'>0100 0111</span> (n = 2 nhóm). Số bị trừ nhỏ hơn số trừ; xem mạch báo điều đó ra sao và đọc hiệu thật.",
+        steps: [
+          ["Nhóm đơn vị: 3 − 7 − 0 = −4 &lt; 0 ⇒ mượn, thô = 16 − 4 = 12 = <span class='mono'>1100</span>; trừ 0110 ⇒ <span class='mono'>0110</span> (6). " + BO + " = 1.",
+            "Ba bước của quy tắc; t = −4 ứng với dòng −4 của bảng trên."],
+          ["Nhóm chục: 2 − 4 − 1 = −3 &lt; 0 ⇒ mượn, thô = 16 − 3 = 13 = <span class='mono'>1101</span>; trừ 0110 ⇒ <span class='mono'>0111</span> (7). " + BO + " = 1.",
+            BI + " = 1 vì nhóm đơn vị đã mượn."],
+          ["Nhóm chục là nhóm cao nhất mà vẫn mượn ⇒ <strong>mượn cuối = 1</strong>. Các nhóm cho <span class='mono'>0111 0110</span> = 76.",
+            "Bên trái không còn nhóm nào cho mượn, nên mượn này báo số bị trừ nhỏ hơn số trừ."],
+          ["76 là bù 10 của độ lớn hiệu: độ lớn = 10² − 76 = 100 − 76 = 24. Vậy hiệu = −24.",
+            "Theo định nghĩa trong khung trên: bù 10 = 10<sup>n</sup> − độ lớn, ở đây n = 2."],
+        ],
+        result: "Hiệu là <strong>−24</strong> (các nhóm cho <span class='mono'>0111 0110</span>, mượn cuối 1).",
+        check: "23 − 47 = −24 ✔. Kiểm thêm: mượn cuối giống như đã mượn thêm 100, và 100 + 23 − 47 = 76, đúng là số các nhóm cho ra. Nếu nhập 23 − 47 vào phần minh họa bên dưới (luôn dùng 3 nhóm), nhóm trăm 0 − 0 − 1 cũng mượn nên các nhóm cho 976; khi đó lấy 1000 − 976 = 24, cùng đáp số.",
+        mistake: "Đọc luôn 76 (hoặc +76) là đáp số. Mượn cuối = 1 nghĩa là hiệu âm; phải lấy 10<sup>n</sup> − 76 rồi thêm dấu trừ.",
+      }),
       p("<strong>Tóm ý:</strong> trừ từng nhóm như nhị phân; nhóm nào có mượn ra thì trừ thêm 0110; nhìn bit mượn chứ không nhìn giá trị kết quả thô."),
     ),
   );
@@ -132,6 +212,7 @@ function render(container) {
         { title: "Trừ nhị phân", body: "1000 − 0011 = 0101 (5)", why: "8 − 3 = 5 không âm nên không cần mượn." },
         { title: "Hiệu chỉnh?", body: BO + " = 0 ⇒ giữ nguyên <strong>0101</strong> = 5", why: "Không mượn thì không có phần thừa 6 nào, nên không được trừ thêm." },
       ]),
+      p("<strong>Kết quả:</strong> <span class='mono'>0101</span> = 5. Kiểm tra bằng cộng: 5 + 3 = 8 ✔."),
 
       el("h3", { html: "Ví dụ 2: 52 − 27, nhóm đơn vị phải mượn", style: { fontSize: "16px", margin: "18px 0 4px" } }),
       stepList([
@@ -184,7 +265,8 @@ function render(container) {
       ]),
       p("Nhóm chục có thô là <span class='mono'>1010</span> (10), một trạng thái bỏ: mạch thấy ngay đây không phải chữ số hợp lệ. Còn nhóm đơn vị có thô 13, cũng là trạng thái bỏ. Cả hai đều có mượn, nên bit mượn phát hiện được cả hai."),
       bcdTable(803, 456, 3),
-      p("<strong>Kết quả:</strong> <span class='mono'>0011 0100 0111</span> = 347 ✔ (803 − 456 = 347)."),
+      p("<strong>Vì sao hợp lệ:</strong> mỗi nhóm đi đúng ba bước của quy tắc; nhóm chục phải trừ thêm 1 vì nhóm đơn vị đã mượn, nhóm trăm cũng trừ thêm 1 vì nhóm chục đã mượn. Nhóm trăm không mượn nên không sửa."),
+      p("<strong>Kết quả:</strong> <span class='mono'>0011 0100 0111</span> = 347. Kiểm tra bằng cộng: 347 + 456 = 803 ✔."),
       tryIt(
         "Tự thử: tính <span class='mono'>700 − 235</span>. Có bao nhiêu nhóm phải hiệu chỉnh?",
         "700 = 0111 0000 0000, 235 = 0010 0011 0101. Đơn vị: 0 − 5 ⇒ mượn, thô 1011 (11), trừ 6 ⇒ <span class='mono'>0101</span>. Chục: 0 − 3 − 1 ⇒ mượn, thô 1100 (12), trừ 6 ⇒ <span class='mono'>0110</span>. Trăm: 7 − 2 − 1 = 4 = <span class='mono'>0100</span>, không mượn. Hai nhóm phải hiệu chỉnh. Kết quả <span class='mono'>0100 0110 0101</span> = 465 ✔.",
@@ -365,6 +447,37 @@ function stepList(steps) {
       ]),
     ]),
   ));
+}
+
+// Worked-example card: given -> steps (each with a reason) -> optional table -> hidden result/check/mistake.
+function exampleCard(title, { given, steps, table, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, b]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + b + "</span>" }),
+      )),
+    ]),
+    ...(table ? [table] : []),
+    el("details", {}, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
+// Small static table (header row + rows of html cells), scrolls sideways on mobile.
+function smallTable(head, rows) {
+  return el("div", { style: { overflowX: "auto", marginBottom: "8px" } }, [
+    el("table", { class: "tbl tbl-bordered", style: { width: "auto", margin: "0 auto", fontSize: "14px" } }, [
+      el("thead", {}, [el("tr", {}, head.map((h) => el("th", { html: h, style: { textAlign: "center" } })))]),
+      el("tbody", {}, rows.map((r) =>
+        el("tr", {}, r.map((c) => el("td", { class: "mono", style: { textAlign: "center" }, html: String(c) }))))),
+    ]),
+  ]);
 }
 
 // "Try it yourself" box with a collapsible answer.

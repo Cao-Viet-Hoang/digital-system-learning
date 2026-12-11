@@ -57,6 +57,25 @@ function tryIt(promptHtml, answerHtml) {
   ]);
 }
 
+// Worked-example card: Đề -> từng bước (kèm lý do) -> đáp án giấu trong <details>.
+function exampleCard(title, { given, steps, result, check, mistake }) {
+  return el("div", { class: "card card-soft-sky", style: { marginTop: "12px" } }, [
+    el("h3", { html: title, style: { marginTop: 0 } }),
+    el("p", { html: "<strong>Đề:</strong> " + given }),
+    el("div", { style: { overflowX: "auto" } }, [
+      el("ol", { style: { lineHeight: "1.7", paddingLeft: "20px" } }, steps.map(([a, why]) =>
+        el("li", { html: a + "<br><span class='small text-3'>Vì sao hợp lệ: " + why + "</span>" }),
+      )),
+    ]),
+    el("details", { style: { marginTop: "8px" } }, [
+      el("summary", { text: "Xem kết quả và kiểm tra", style: { cursor: "pointer", fontWeight: "600" } }),
+      el("p", { html: "<strong>Kết quả:</strong> " + result }),
+      el("p", { html: "<strong>Kiểm tra:</strong> " + check }),
+      ...(mistake ? [el("p", { html: "<strong>Lỗi thường gặp:</strong> " + mistake })] : []),
+    ]),
+  ]);
+}
+
 function render(container) {
   resetSectionCounter();
   clear(container);
@@ -112,6 +131,18 @@ function render(container) {
       el("h3", { text: "Nhắc lại và đặt tên" }),
       p("Một nhóm BCD hợp lệ có giá trị từ " + b("0000") + " đến " + b("1001") + " (0 đến 9). Sáu tổ hợp " + b("1010") + " … " + b("1111") + " (10 đến 15) không biểu diễn chữ số nào; ta gọi chúng là <strong>trạng thái bỏ</strong> (còn gọi là nibble không hợp lệ ở bài 10)."),
       p("Khi cộng hai chữ số BCD X và Y, mạch cộng 4 bit cho ra " + mono("C<sub>O</sub> P₃P₂P₁P₀") + ". Đây là <strong>kết quả thô</strong>: kết quả của phép cộng nhị phân thông thường, <em>trước</em> khi sửa. Trong đó " + CO + " là số nhớ ra, còn P₃P₂P₁P₀ là bốn bit tổng thô. Nếu có thêm số nhớ vào " + CI + " từ chữ số thấp hơn, tổng thật là X + Y + " + CI + "; vì mỗi chữ số tối đa 9 nên tổng thật tối đa 9 + 9 + 1 = <strong>19</strong>."),
+      exampleCard("Ví dụ minh hoạ 1: đọc kết quả thô " + CO + " P₃P₂P₁P₀", {
+        given: "Hai trường hợp: (a) X = " + b("0110") + " (6), Y = " + b("0011") + " (3), " + CI + " = 0; (b) X = " + b("0101") + " (5), Y = " + b("0101") + " (5), " + CI + " = 1 (có số nhớ vào từ chữ số thấp hơn). Với mỗi trường hợp, ghi kết quả thô và cho biết P₃P₂P₁P₀ có phải chữ số BCD hợp lệ không.",
+        steps: [
+          ["(a) Cộng nhị phân: " + b("0110") + " + " + b("0011") + " = " + b("1001") + ". Không có nhớ ra nên " + CO + " = 0. Kết quả thô = " + mono("0 1001") + ".", "mạch cộng 4 bit (bài 33) cộng như nhị phân thường; tổng 9 nhỏ hơn 16 nên không sinh bit nhớ ra."],
+          ["(a) P₃P₂P₁P₀ = " + b("1001") + " = 9, nằm trong khoảng " + b("0000") + " … " + b("1001") + " ⇒ <strong>hợp lệ</strong>.", "nhóm BCD hợp lệ có giá trị 0 đến 9; 9 là giá trị lớn nhất còn hợp lệ."],
+          ["(b) Cộng cả số nhớ vào: " + b("0101") + " + " + b("0101") + " + 1 = " + b("1011") + ". " + CO + " = 0. Kết quả thô = " + mono("0 1011") + ".", CI + " đi vào cột bit 0 như ở bài 33, nên tổng thật là X + Y + " + CI + " = 5 + 5 + 1 = 11."],
+          ["(b) P₃P₂P₁P₀ = " + b("1011") + " = 11, nằm trong " + b("1010") + " … " + b("1111") + " ⇒ <strong>trạng thái bỏ</strong>.", "sáu tổ hợp 10 đến 15 không ứng với chữ số thập phân nào."],
+        ],
+        result: "(a) thô " + mono("0 1001") + ", hợp lệ (chữ số 9). (b) thô " + mono("0 1011") + ", rơi vào trạng thái bỏ.",
+        check: "Đổi về thập phân: (a) 6 + 3 = 9 = " + b("1001") + " ✔; (b) 5 + 5 + 1 = 11 = " + b("1011") + " ✔. Cả hai tổng đều không vượt quá 19.",
+        mistake: "quên cộng " + CI + " ở (b): " + b("0101") + " + " + b("0101") + " = " + b("1010") + " (10). Kết quả vẫn là trạng thái bỏ nhưng sai giá trị (10 thay vì 11), nên chữ số cuối cùng sẽ lệch đi 1.",
+      }),
 
       el("h3", { text: "Quy tắc hiệu chỉnh" }),
       el("div", { class: "card card-soft-sky", style: { padding: "12px" } }, [
@@ -122,6 +153,18 @@ function render(container) {
         ]),
       ]),
       p("<span class='small text-2'><strong>Số nhớ BCD</strong> là số nhớ sang chữ số thập phân kế tiếp (mang giá trị 10), khác với " + CO + " là số nhớ của phép cộng nhị phân (mang giá trị 16). Hai số nhớ này có thể khác nhau, và ta sẽ thấy vì sao ngay sau đây.</span>"),
+      exampleCard("Ví dụ minh hoạ 2: áp dụng quy tắc cho hai nhánh “lớn hơn 9” và “có nhớ ra”", {
+        given: "(a) X = " + b("0100") + " (4), Y = " + b("0101") + " (5), " + CI + " = 1. (b) X = " + b("1001") + " (9), Y = " + b("1001") + " (9), " + CI + " = 1 (tổng lớn nhất có thể, 19). Áp dụng ba bước của quy tắc. Hãy dự đoán trước: trường hợp nào rơi vào nhánh “lớn hơn 9”, trường hợp nào rơi vào nhánh “có nhớ ra”?",
+        steps: [
+          ["(a) Bước 1: " + b("0100") + " + " + b("0101") + " + 1 = " + b("1010") + ", " + CO + " = 0. Thô = " + mono("0 1010") + ".", "cộng như nhị phân, gồm cả số nhớ vào."],
+          ["(a) Bước 2: P = " + b("1010") + " = 10 > 9 ⇒ cộng " + b("0110") + ": " + b("1010") + " + " + b("0110") + " = " + b("1 0000") + ". Giữ 4 bit " + b("0000") + ", số nhớ BCD = 1.", "nhánh “lớn hơn 9” của quy tắc; 10 là 1 chục và 0 đơn vị."],
+          ["(b) Bước 1: " + b("1001") + " + " + b("1001") + " + 1 = " + b("1 0011") + ". Thô: " + CO + " = 1, P = " + b("0011") + ".", "tổng 19 ≥ 16 nên mạch cộng 4 bit sinh nhớ ra."],
+          ["(b) Bước 2: P = " + b("0011") + " = 3 <em>không</em> lớn hơn 9, nhưng " + CO + " = 1 ⇒ vẫn cộng " + b("0110") + ": " + b("0011") + " + " + b("0110") + " = " + b("1001") + ". Số nhớ BCD = 1.", "nhánh “có nhớ ra” của quy tắc; chỉ cần một trong hai điều kiện đúng là phải hiệu chỉnh."],
+        ],
+        result: "(a) số nhớ BCD 1, chữ số " + b("0000") + " ⇒ BCD <strong>0001 0000</strong> = 10. (b) số nhớ BCD 1, chữ số " + b("1001") + " ⇒ BCD <strong>0001 1001</strong> = 19.",
+        check: "Số nhớ BCD × 10 + chữ số: (a) 1 × 10 + 0 = 10 = 4 + 5 + 1 ✔; (b) 1 × 10 + 9 = 19 = 9 + 9 + 1 ✔. Để ý ở (b): phép cộng " + b("0011") + " + " + b("0110") + " <em>không</em> sinh nhớ, nhưng số nhớ BCD vẫn là 1 vì đã có " + CO + " = 1. Đó là lý do số nhớ BCD và " + CO + " là hai thứ khác nhau.",
+        mistake: "ở (b), chỉ xét “lớn hơn 9” rồi giữ nguyên " + b("0011") + ", đọc thành 1 | 3 = 13 thay vì 19.",
+      }),
 
       el("h3", { text: "Vì sao cộng đúng 6?" }),
       p("Thử mọi tổng thật từ 10 đến 19. Với mỗi tổng, ta muốn có <em>số nhớ BCD = 1</em> và chữ số = (tổng − 10). Bảng cho thấy +6 làm được điều đó ở cả hai trường hợp:"),
@@ -132,6 +175,17 @@ function render(container) {
       ]),
       p("Lý do gốc: nhóm 4 bit “đầy” sau 16 giá trị, còn chữ số thập phân “đầy” sau 10. Chênh nhau <strong>16 − 10 = 6</strong>, đúng bằng số trạng thái bỏ. Cộng 6 là nhảy qua chúng."),
       warnBox("Lỗi hay gặp:", "chỉ hiệu chỉnh khi kết quả thô <em>lớn hơn 9</em>. Với 9 + 8 = " + b("1 0001") + ", phần 4 bit " + b("0001") + " trông hợp lệ, nhưng đã có nhớ ra nên vẫn <strong>phải cộng 6</strong>. Hãy luôn kiểm tra cả " + CO + "."),
+      exampleCard("Ví dụ minh hoạ 3: vì sao +6 cho đúng chữ số với tổng 11", {
+        given: "Lấy lại kết quả thô " + mono("0 1011") + " (tổng 11) ở Ví dụ minh hoạ 1(b). Chữ số đơn vị cần có là 11 − 10 = 1, nhớ 1 chục. Hãy cho thấy “cộng " + b("0110") + " rồi giữ 4 bit thấp” chính là “bớt đi 10”.",
+        steps: [
+          ["Cộng 6: " + b("1011") + " + " + b("0110") + " = " + b("1 0001") + ", tức 11 + 6 = 17.", "cộng nhị phân thường; 17 cần 5 bit nên sinh bit nhớ ra."],
+          ["Giữ 4 bit thấp " + b("0001") + ", tách bit nhớ ra (bit này mang giá trị 16): 17 − 16 = 1.", "nhóm 4 bit chỉ giữ được 0 đến 15; bit thứ năm có trọng số 2⁴ = 16."],
+          ["Gộp hai bước: +6 rồi −16 tức là −10. Chữ số còn lại " + b("0001") + " = 11 − 10.", "6 − 16 = −10: ta đã “trả” đúng 10 cho hàng chục, và bit nhớ ra trở thành số nhớ BCD."],
+        ],
+        result: "Chữ số " + b("0001") + ", nhớ BCD 1 ⇒ BCD <strong>0001 0001</strong> = 11.",
+        check: "Dòng tổng 11 trong bảng phía trên cũng cho " + b("0001") + " ✔. Với nhánh có nhớ ra (Ví dụ minh hoạ 2(b), tổng 19): P = " + b("0011") + " = 19 − 16, cộng 6 được " + b("1001") + " = 9 = 19 − 10 ✔. Cả hai nhánh đều bớt đúng 10.",
+        mistake: "nghĩ rằng phải cộng 10 vì “một chục là 10”: " + b("1011") + " + " + b("1010") + " = " + b("1 0101") + ", 4 bit thấp " + b("0101") + " (5) là sai. Ta cần <em>bớt</em> 10 khỏi nhóm này; trong nhóm 4 bit, bớt 10 tương đương cộng 6 rồi bỏ bit 16.",
+      }),
 
       el("h3", { text: "Mạch phát hiện: lập biểu thức V" }),
       p("Mạch không “nhìn” rồi tự quyết như người. Ta cần một tín hiệu <strong>V</strong> (V = 1 nghĩa là cần hiệu chỉnh) tính từ " + CO + " và P₃P₂P₁P₀. Đây là bài toán thiết kế mạch tổ hợp quen thuộc (bài 18): lập bảng chân trị, rồi rút gọn. Có 5 đầu vào, nhưng chỉ có các tổng thật 0 đến 19 xảy ra:"),
@@ -146,6 +200,17 @@ function render(container) {
       el("div", { class: "card mono", style: { padding: "12px", textAlign: "center", fontSize: "18px", fontWeight: "700" }, html: VEXPR }),
       p("Đọc bằng lời: “cần hiệu chỉnh nếu có nhớ ra, hoặc P ≥ 12 (P₃P₂), hoặc P là 10, 11, 14, 15 (P₃P₁)”. Mạch chỉ cần <strong>2 cổng AND và 1 cổng OR</strong> (OR ba ngõ vào, hoặc hai OR hai ngõ vào ghép nối)."),
       warnBox("Đừng nhầm V với cờ tràn:", "ở bài 35, chữ <strong>V</strong> là cờ tràn số của số có dấu. Trong bài này, theo cách gọi của giáo trình, V là tín hiệu “cần hiệu chỉnh”, đồng thời là số nhớ BCD. Hai thứ này không liên quan nhau."),
+      exampleCard("Ví dụ minh hoạ 4: tính V cho ba kết quả thô", {
+        given: "Tính " + VEXPR + " cho: (a) thô " + mono("0 1001") + " (tổng 9); (b) thô " + mono("0 1010") + " (tổng 10); (c) thô " + mono("1 0000") + " (tổng 16).",
+        steps: [
+          ["(a) " + CO + " = 0; P₃P₂ = 1·0 = 0; P₃P₁ = 1·0 = 0 ⇒ V = 0 + 0 + 0 = <strong>0</strong>.", "AND bằng 1 chỉ khi cả hai bit bằng 1; OR bằng 0 khi mọi số hạng bằng 0."],
+          ["(b) " + CO + " = 0; P₃P₂ = 1·0 = 0; P₃P₁ = 1·1 = 1 ⇒ V = 0 + 0 + 1 = <strong>1</strong>.", "chỉ cần một số hạng bằng 1 thì OR bằng 1. Trên bìa Karnaugh, ô 10 nằm trong nhóm xanh " + P3P1 + "."],
+          ["(c) " + CO + " = 1; P₃P₂ = 0·0 = 0; P₃P₁ = 0·0 = 0 ⇒ V = 1 + 0 + 0 = <strong>1</strong>.", "số hạng " + CO + " một mình đã bằng 1, dù cả 4 bit P đều bằng 0."],
+        ],
+        result: "(a) V = 0, giữ nguyên; (b) V = 1; (c) V = 1.",
+        check: "Đối chiếu bảng chân trị V phía trên: tổng 9 thuộc dòng “0 … 9” có V = 0; dòng 10 và dòng 16 có V = 1 ✔. Cũng khớp quy tắc bằng lời: 9 không lớn hơn 9 và không có nhớ ra; 10 > 9; 16 có nhớ ra.",
+        mistake: "bỏ số hạng " + CO + " (dùng V = " + P3P2 + " + " + P3P1 + ") thì (c) cho V = 0, mạch quên sửa tổng 16. Còn nếu dùng mỗi P₃ thì (a) cho V = 1, mạch sửa nhầm chữ số 9 vốn hợp lệ.",
+      }),
 
       el("h3", { text: "Sơ đồ mạch cộng BCD một chữ số" }),
       p("Dòng tín hiệu đi qua mạch (hình sống ở phần Minh họa bên dưới) như sau:"),
@@ -156,8 +221,32 @@ function render(container) {
         el("li", { html: "<strong>V chính là số nhớ BCD</strong> đưa sang chữ số kế. Số nhớ ra của mạch cộng thứ hai được bỏ qua, vì V đã nói đủ." }),
       ]),
       p("<strong>Vì sao ngõ vào “0VV0”?</strong> Số hiệu chỉnh chỉ có thể là " + b("0000") + " hoặc " + b("0110") + ". Viết bit 3 đến bit 0: bit 3 và bit 0 luôn bằng 0 nên nối thẳng xuống đất (GND); bit 2 và bit 1 luôn bằng nhau và bằng V. Không cần thêm mạch nào khác."),
+      exampleCard("Ví dụ minh hoạ 5: lần theo tín hiệu qua từng khối của mạch", {
+        given: "Lần theo tín hiệu qua mạch với hai bộ đầu vào: (a) X = " + b("0100") + " (4), Y = " + b("1001") + " (9), " + CI + " = 1; (b) X = " + b("0010") + " (2), Y = " + b("0101") + " (5), " + CI + " = 1. Ghi giá trị ở ngõ ra của từng khối.",
+        steps: [
+          ["<strong>Mạch cộng thứ nhất:</strong> (a) " + b("0100") + " + " + b("1001") + " + 1 = " + mono("0 1110") + "; (b) " + b("0010") + " + " + b("0101") + " + 1 = " + mono("0 1000") + ".", "khối này chỉ cộng nhị phân, kể cả " + CI + "; nó chưa biết gì về BCD."],
+          ["<strong>Mạch phát hiện:</strong> (a) P₃P₂ = 1·1 = 1 và P₃P₁ = 1·1 = 1, cả hai cổng AND đều ra 1 ⇒ V = 1; (b) P₃ = 1 nhưng P₂ = P₁ = 0 nên hai cổng AND ra 0, " + CO + " = 0 ⇒ V = 0.", VEXPR + ". Ở (a), P = 14 là ô cam trên bìa Karnaugh (thuộc cả hai nhóm)."],
+          ["<strong>Ngõ vào thứ hai của mạch cộng thứ hai:</strong> (a) " + mono("0VV0") + " = " + b("0110") + "; (b) " + mono("0VV0") + " = " + b("0000") + ".", "bit 3 và bit 0 nối GND, bit 2 và bit 1 nối V."],
+          ["<strong>Mạch cộng thứ hai:</strong> (a) " + b("1110") + " + " + b("0110") + " = " + b("1 0100") + " ⇒ S₃…S₀ = " + b("0100") + ", bỏ bit nhớ ra; (b) " + b("1000") + " + " + b("0000") + " = " + b("1000") + " ⇒ S₃…S₀ = " + b("1000") + ".", "nhớ ra của mạch cộng thứ hai bị bỏ qua; số nhớ BCD đưa sang chữ số kế là V."],
+        ],
+        result: "(a) nhớ BCD V = 1, S₃…S₀ = " + b("0100") + " ⇒ <strong>0001 0100</strong> = 14. (b) nhớ BCD V = 0, S₃…S₀ = " + b("1000") + " ⇒ <strong>0000 1000</strong> = 8.",
+        check: "(a) 4 + 9 + 1 = 14 ✔; (b) 2 + 5 + 1 = 8 ✔. Ở (b), P₃ = 1 mà V vẫn bằng 0: đúng vì 8 là chữ số hợp lệ. Bạn có thể chọn X = 4, Y = 9, " + CI + " = 1 ở widget phần Minh họa để thấy đúng các đèn này sáng.",
+        mistake: "lấy nhớ ra của mạch cộng thứ hai làm số nhớ BCD. Ở (a) tình cờ đúng (cùng bằng 1), nhưng với tổng 19 ở Ví dụ minh hoạ 2(b), mạch thứ hai cộng " + b("0011") + " + " + b("0110") + " = " + b("1001") + " không sinh nhớ, nên sẽ mất một chục: đọc thành 9 thay vì 19.",
+      }),
       el("h3", { text: "Nhiều chữ số" }),
       p("Mỗi chữ số thập phân dùng một khối như trên. Giống bài 33, ta nối <strong>V của khối thấp vào " + CI + " của mạch cộng thứ nhất ở khối cao</strong>. Chữ số đơn vị cộng trước (" + CI + " = 0), rồi V của nó “chảy” sang chữ số chục, v.v. Khối cao nhất cho V cuối cùng; nếu V cuối bằng 1 thì kết quả dài thêm một chữ số."),
+      exampleCard("Ví dụ minh hoạ 6: nối hai khối để cộng 18 + 25", {
+        given: "18 = " + b("0001 1000") + " và 25 = " + b("0010 0101") + " (BCD). Dùng hai khối mạch cộng BCD: khối đơn vị và khối chục. Dây nào nối hai khối với nhau?",
+        steps: [
+          ["<strong>Khối đơn vị</strong> (" + CI + " = 0): " + b("1000") + " + " + b("0101") + " = " + mono("0 1101") + " (13). P₃P₂ = 1 ⇒ V = 1 ⇒ " + b("1101") + " + " + b("0110") + " = " + b("1 0011") + " ⇒ S = " + b("0011") + ".", "chữ số đơn vị cộng trước, với " + CI + " = 0 vì không có chữ số nào thấp hơn."],
+          ["<strong>Dây nối:</strong> V = 1 của khối đơn vị đi vào " + CI + " của mạch cộng thứ nhất ở khối chục.", "V là số nhớ BCD, mang giá trị một chục sang chữ số kế."],
+          ["<strong>Khối chục</strong> (" + CI + " = 1): " + b("0001") + " + " + b("0010") + " + 1 = " + mono("0 0100") + " (4). " + CO + " = 0, P₃ = 0 ⇒ V = 0 ⇒ cộng " + b("0000") + ", S = " + b("0100") + ".", "V = 0 nên mạch cộng thứ hai giữ nguyên P."],
+          ["<strong>V cuối</strong> của khối chục = 0 ⇒ không có thêm chữ số hàng trăm.", "chỉ khi V của khối cao nhất bằng 1 thì kết quả mới dài thêm một chữ số."],
+        ],
+        result: "BCD <strong>0100 0011</strong> = 43.",
+        check: "18 + 25 = 43 ✔ (chục 4, đơn vị 3).",
+        mistake: "nối " + CO + " của mạch cộng thứ nhất ở khối đơn vị sang khối chục thay vì V. Vì 8 + 5 = 13 < 16 nên " + CO + " = 0; khối chục nhận 0 và cho " + b("0011") + ", kết quả sai thành 33. Phải nối V.",
+      }),
       keyIdea("cộng BCD = cộng nhị phân + hiệu chỉnh 6. Cần hiệu chỉnh khi <strong>" + VEXPR + "</strong> bằng 1; V cũng là số nhớ sang chữ số kế."),
     ),
   );
@@ -191,7 +280,7 @@ function render(container) {
         p("<strong>Đầu vào:</strong> " + b("0111") + " (7) và " + b("0101") + " (5)."),
         steps([
           "<strong>Cộng nhị phân:</strong> " + b("0111") + " + " + b("0101") + " = " + b("1100") + ". Thô = " + b("0 1100") + " (12), nằm trong sáu trạng thái bỏ.",
-          "<strong>Xét V:</strong> " + CO + " = 0, nhưng P₃P₂ = 1·1 = 1 ⇒ V = 1. Cần hiệu chỉnh.",
+          "<strong>Xét V:</strong> " + CO + " = 0, nhưng P₃P₂ = 1·1 = 1 ⇒ V = 1. Cần hiệu chỉnh. <em>Vì sao đúng:</em> theo " + VEXPR + ", chỉ một số hạng bằng 1 là đủ; 12 > 9.",
           "<strong>Cộng 0110:</strong> " + b("1100") + " + " + b("0110") + " = " + b("1 0010") + ". Giữ 4 bit thấp " + b("0010") + " (chữ số 2); bit nhớ ra 1 chính là nhớ BCD. <em>Vì sao hợp lệ:</em> 12 − 10 = 2 và nhớ một chục.",
           "<strong>Ghép:</strong> nhớ BCD 1 thành chữ số chục " + b("0001") + ", đơn vị " + b("0010") + ": BCD <strong>0001 0010</strong> = 12. ✔",
         ]),
@@ -204,7 +293,7 @@ function render(container) {
         steps([
           "<strong>Cộng nhị phân:</strong> " + b("1001") + " + " + b("1000") + " = " + b("1 0001") + ". Thô: " + CO + " = 1, P = " + b("0001") + ".",
           "<strong>Xét V:</strong> " + CO + " = 1 ⇒ V = 1 (dù P₃P₂ = 0 và P₃P₁ = 0). Phần " + b("0001") + " <em>trông</em> hợp lệ nhưng đã mất 16 do quay vòng, nên sai.",
-          "<strong>Cộng 0110:</strong> " + b("0001") + " + " + b("0110") + " = " + b("0111") + " (7). Nhớ BCD = V = 1.",
+          "<strong>Cộng 0110:</strong> " + b("0001") + " + " + b("0110") + " = " + b("0111") + " (7). Nhớ BCD = V = 1. <em>Vì sao hợp lệ:</em> 4 bit đã mất 16, cộng 6 bù lại để được 17 − 10 = 7.",
           "<strong>Ghép:</strong> BCD <strong>0001 0111</strong> = 17. ✔ (Nếu quên hiệu chỉnh, ta sẽ đọc nhầm thành 1 | 1 = 11.)",
         ]),
         tryIt("tính 9 + 9 bằng BCD.", "1001 + 1001 = 1 0010 (" + CO + " = 1) ⇒ V = 1. 0010 + 0110 = 1000 (8), nhớ 1. Kết quả <strong>0001 1000</strong> = 18."),
@@ -215,7 +304,7 @@ function render(container) {
         p("<strong>Đầu vào:</strong> 47 = " + b("0100 0111") + " và 38 = " + b("0011 1000") + ". Cộng từng chữ số, <em>bắt đầu từ đơn vị</em>, rồi chuyển nhớ BCD sang chục."),
         steps([
           "<strong>Đơn vị:</strong> " + b("0111") + " + " + b("1000") + " = " + b("1111") + " (15), P₃P₂ = 1 ⇒ V = 1. Cộng " + b("0110") + ": " + b("1111") + " + " + b("0110") + " = " + b("1 0101") + ". Ghi " + b("0101") + " (5), nhớ BCD = 1.",
-          "<strong>Chục:</strong> " + b("0100") + " + " + b("0011") + " + <em>1 (nhớ từ đơn vị)</em> = " + b("1000") + " (8). " + CO + " = 0, P₃P₂ = 0, P₃P₁ = 0 ⇒ V = 0, giữ nguyên.",
+          "<strong>Chục:</strong> " + b("0100") + " + " + b("0011") + " + <em>1 (nhớ từ đơn vị)</em> = " + b("1000") + " (8). " + CO + " = 0, P₃P₂ = 0, P₃P₁ = 0 ⇒ V = 0, giữ nguyên. <em>Vì sao phải cộng 1:</em> V của chữ số đơn vị là số nhớ vào " + CI + " của chữ số chục.",
           "<strong>Kết quả:</strong> BCD <strong>1000 0101</strong> = 85. ✔ (47 + 38 = 85.)",
         ]),
         warnBox("Lỗi hay gặp:", "quên cộng số nhớ BCD vào chữ số kế. Nếu bỏ nhớ ở bước 2, chục sẽ là 4 + 3 = 7 và kết quả sai thành 75. Cũng đừng cộng 6 vào mọi chữ số; chữ số chục ở đây không cần."),
