@@ -64,6 +64,35 @@ import lesson62 from "./lessons/62-mod-counter-design.js";
 import lesson63 from "./lessons/63-counter-design-d.js";
 import lesson64 from "./lessons/64-counter-design-jk.js";
 import lesson65 from "./lessons/65-custom-sequence-counter.js";
+import lesson66 from "./lessons/66-register-basics.js";
+import lesson67 from "./lessons/67-siso-shift-register.js";
+import lesson68 from "./lessons/68-sipo-shift-register.js";
+import lesson69 from "./lessons/69-parallel-load-registers.js";
+import lesson70 from "./lessons/70-bidirectional-shift-register.js";
+import lesson71 from "./lessons/71-ring-counter.js";
+import lesson72 from "./lessons/72-johnson-counter.js";
+import lesson73 from "./lessons/73-shift-register-ics.js";
+import lesson74 from "./lessons/74-logic-families-noise-margin.js";
+import lesson75 from "./lessons/75-power-delay-fanout.js";
+import lesson76 from "./lessons/76-cmos-gates-open-drain-tristate.js";
+import lesson77 from "./lessons/77-logic-gate-oscillators.js";
+import lesson78 from "./lessons/78-ic555-astable.js";
+import lesson79 from "./lessons/79-monostable-one-shot.js";
+import lesson80 from "./lessons/80-memory-cells-capacity.js";
+import lesson81 from "./lessons/81-memory-read-write.js";
+import lesson82 from "./lessons/82-sram-cell.js";
+import lesson83 from "./lessons/83-async-sram.js";
+import lesson84 from "./lessons/84-memory-timing.js";
+import lesson85 from "./lessons/85-sync-sram-cache.js";
+import lesson86 from "./lessons/86-dram-cell-refresh.js";
+import lesson87 from "./lessons/87-dram-addressing.js";
+import lesson88 from "./lessons/88-rom-basics.js";
+import lesson89 from "./lessons/89-rom-logic-design.js";
+import lesson90 from "./lessons/90-rom-internal-access.js";
+import lesson91 from "./lessons/91-prom-eprom-eeprom.js";
+import lesson92 from "./lessons/92-flash-memory.js";
+import lesson93 from "./lessons/93-memory-word-expansion.js";
+import lesson94 from "./lessons/94-memory-depth-expansion.js";
 
 export const lessons = [
   lesson01,
@@ -131,6 +160,35 @@ export const lessons = [
   lesson63,
   lesson64,
   lesson65,
+  lesson66,
+  lesson67,
+  lesson68,
+  lesson69,
+  lesson70,
+  lesson71,
+  lesson72,
+  lesson73,
+  lesson74,
+  lesson75,
+  lesson76,
+  lesson77,
+  lesson78,
+  lesson79,
+  lesson80,
+  lesson81,
+  lesson82,
+  lesson83,
+  lesson84,
+  lesson85,
+  lesson86,
+  lesson87,
+  lesson88,
+  lesson89,
+  lesson90,
+  lesson91,
+  lesson92,
+  lesson93,
+  lesson94,
 ];
 
 export function getLesson(id) {

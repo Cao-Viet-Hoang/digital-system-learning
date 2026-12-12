@@ -199,17 +199,17 @@ Nguồn: `Giáo trình KTS - new.pdf` (435 trang, bản scan). Mục lục lấy
 
 | Mục | Trang PDF | Bài |
 |---|---|---|
-| I. Giới thiệu | 251 | — |
-| II. Các chức năng cơ bản của thanh ghi dịch | 251 | — |
-| III. Vào nối tiếp – ra nối tiếp (SISO) | 252 | — |
-| IV. Vào nối tiếp – ra song song (SIPO) | 257 | — |
-| V. Vào song song – ra nối tiếp (PISO) | 258 | — |
-| VI. Vào song song – ra song song (PIPO) | 259 | — |
-| VII. Thanh ghi dịch hai chiều | 260 | — |
-| – 1. Mạch đếm Johnson | 261 | — |
-| – 2. Mạch đếm vòng (ring counter) | 263 | — |
+| I. Giới thiệu | 251 | 66 |
+| II. Các chức năng cơ bản của thanh ghi dịch | 251 | 66 |
+| III. Vào nối tiếp – ra nối tiếp (SISO) | 252 | 67 |
+| IV. Vào nối tiếp – ra song song (SIPO) | 257 | 68 |
+| V. Vào song song – ra nối tiếp (PISO) | 258 | 69 |
+| VI. Vào song song – ra song song (PIPO) | 259 | 69 |
+| VII. Thanh ghi dịch hai chiều | 260 | 70 |
+| – 1. Mạch đếm Johnson | 261 | 72 |
+| – 2. Mạch đếm vòng (ring counter) | 263 | 71 |
 | VIII. Bài tập | 265 | — |
-| X. Giới thiệu các IC (theo bookmark) | 268 | — |
+| X. Giới thiệu các IC (theo bookmark) | 268 | 73 |
 
 ## Chương 10. Đặc tính IC số họ TTL, CMOS và mạch giao tiếp (PDF 272)
 
@@ -220,36 +220,36 @@ Thiên về điện tử; dùng khi muốn mở rộng, không bắt buộc cho 
 | I. Giới thiệu | 273 | — |
 | II. Các thông số và đặc tính hoạt động cơ bản | 273 | — |
 | – 1. Nguồn cung cấp DC | 273 | — |
-| – 2. Mức điện áp logic họ CMOS | 275 | — |
-| – 3. Mức điện áp logic họ TTL | 276 | — |
-| – 4. Miền nhiễu | 276 | — |
-| – 5. Lề nhiễu | 277 | — |
-| – 6. Công suất tiêu tán | 278 | — |
-| – 7. Thời gian trì hoãn truyền | 280 | — |
-| – 8. Tích công suất và tốc độ | 281 | — |
-| – 9. Tải và hệ số tải | 282 | — |
+| – 2. Mức điện áp logic họ CMOS | 275 | 74 |
+| – 3. Mức điện áp logic họ TTL | 276 | 74 |
+| – 4. Miền nhiễu | 276 | 74 |
+| – 5. Lề nhiễu | 277 | 74 |
+| – 6. Công suất tiêu tán | 278 | 75 |
+| – 7. Thời gian trì hoãn truyền | 280 | 75 |
+| – 8. Tích công suất và tốc độ | 281 | 75 |
+| – 9. Tải và hệ số tải | 282 | 75 |
 | III. Các mạch điện họ CMOS | 284 | — |
-| – 1. Transistor MOSFET | 284 | — |
-| – 2. Cổng NOT dùng MOSFET | 285 | — |
-| – 3. Cổng NAND dùng MOSFET | 286 | — |
-| – 4. Cổng NOR dùng MOSFET | 287 | — |
-| – 5. Cổng với cực máng để hở | 287 | — |
-| – 6. Cổng CMOS ba trạng thái | 288 | — |
-| – 7. Các tình huống phòng ngừa khi dùng CMOS | 289 | — |
+| – 1. Transistor MOSFET | 284 | 76 |
+| – 2. Cổng NOT dùng MOSFET | 285 | 76 |
+| – 3. Cổng NAND dùng MOSFET | 286 | 76 |
+| – 4. Cổng NOR dùng MOSFET | 287 | 76 |
+| – 5. Cổng với cực máng để hở | 287 | 76 |
+| – 6. Cổng CMOS ba trạng thái | 288 | 76 |
+| – 7. Các tình huống phòng ngừa khi dùng CMOS | 289 | 76 |
 | IV. Các mạch điện họ TTL | 290 | — |
 | – 1. Transistor BJT | 290 | — |
 | – 2. Cổng NOT họ TTL | 291 | — |
 | – 3. Cổng NAND họ TTL | 292 | — |
-| – 4. Cổng TTL cực thu để hở | 294 | — |
-| – 5. Cổng TTL ba trạng thái | 294 | — |
+| – 4. Cổng TTL cực thu để hở | 294 | 76 |
+| – 5. Cổng TTL ba trạng thái | 294 | 76 |
 | – 6. Họ TTL Schottky | 295 | — |
 | V. Các vấn đề thực tế khi dùng IC họ TTL | 296 | — |
-| – 1. Dòng vào và dòng ra | 296 | — |
-| – 2. Cổng cực thu để hở nối theo hàm AND | 298 | — |
-| – 3. Kết nối các ngõ ra Totem-pole | 301 | — |
-| – 4. Mạch đệm/thúc cực thu để hở | 301 | — |
-| – 5. Các ngõ vào TTL không sử dụng | 303 | — |
-| VI. So sánh hiệu suất CMOS và TTL | 305 | — |
+| – 1. Dòng vào và dòng ra | 296 | 75 |
+| – 2. Cổng cực thu để hở nối theo hàm AND | 298 | 76 |
+| – 3. Kết nối các ngõ ra Totem-pole | 301 | 76 |
+| – 4. Mạch đệm/thúc cực thu để hở | 301 | 76 |
+| – 5. Các ngõ vào TTL không sử dụng | 303 | 76 |
+| VI. So sánh hiệu suất CMOS và TTL | 305 | 75 |
 | VII. Họ IC ECL | 306 | — |
 | VIII. Họ IC PMOS, NMOS, E²CMOS | 307 | — |
 | – 1. Họ PMOS | 307 | — |
@@ -262,20 +262,20 @@ Thiên về điện tử; dùng khi muốn mở rộng, không bắt buộc cho 
 | Mục | Trang PDF | Bài |
 |---|---|---|
 | I. Giới thiệu | 319 | — |
-| II. Mạch dao động logic | 319 | — |
-| – 1. Dao động tạo hai tín hiệu đối xứng dùng NAND | 319 | — |
-| – 2. Dao động dùng NOT Schmitt trigger | 321 | — |
-| – 3. Dao động dùng cổng NAND | 325 | — |
-| – 4. Dao động vòng tròn dùng cổng NOT | 326 | — |
+| II. Mạch dao động logic | 319 | 77 |
+| – 1. Dao động tạo hai tín hiệu đối xứng dùng NAND | 319 | 77 |
+| – 2. Dao động dùng NOT Schmitt trigger | 321 | 77 |
+| – 3. Dao động dùng cổng NAND | 325 | 77 |
+| – 4. Dao động vòng tròn dùng cổng NOT | 326 | 77 |
 | – 5. Dao động dùng thạch anh | 328 | — |
-| III. Mạch đơn ổn (monostable) | 328 | — |
-| – 1. Đơn ổn dùng NAND | 328 | — |
-| – 2. Đơn ổn dùng NOR | 330 | — |
-| – 3. Đơn ổn dùng IC 74LS121 | 332 | — |
-| IV. Khảo sát vi mạch 555 | 332 | — |
-| – 1. Cấu trúc vi mạch 555 | 332 | — |
-| – 2. Mạch dao động dùng 555 | 334 | — |
-| – 3. Mạch đơn ổn dùng 555 | 340 | — |
+| III. Mạch đơn ổn (monostable) | 328 | 79 |
+| – 1. Đơn ổn dùng NAND | 328 | 79 |
+| – 2. Đơn ổn dùng NOR | 330 | 79 |
+| – 3. Đơn ổn dùng IC 74LS121 | 332 | 79 |
+| IV. Khảo sát vi mạch 555 | 332 | 78 |
+| – 1. Cấu trúc vi mạch 555 | 332 | 78 |
+| – 2. Mạch dao động dùng 555 | 334 | 78 |
+| – 3. Mạch đơn ổn dùng 555 | 340 | 79 |
 | V. Bài tập | 344 | — |
 
 ## Chương 12. Bộ nhớ (PDF 347)
@@ -284,38 +284,38 @@ Số trang in của mục III (ROM) trong mục lục bị lộn thứ tự; tra
 
 | Mục | Trang PDF | Bài |
 |---|---|---|
-| I. Bộ nhớ bán dẫn | 349 | — |
-| – 1. Ma trận bộ nhớ bán dẫn | 349 | — |
-| – 2. Địa chỉ và dung lượng bộ nhớ | 350 | — |
-| – 3. Hoạt động cơ bản của bộ nhớ | 350 | — |
-| – 4. Bộ nhớ RAM và ROM | 353 | — |
-| II. Bộ nhớ RAM | 353 | — |
-| – 1. Họ bộ nhớ RAM | 353 | — |
-| – 2. RAM tĩnh (SRAM) | 355 | — |
-| – 3. Tổ chức SRAM không đồng bộ | 359 | — |
-| – 4. Tổ chức cơ bản SRAM đồng bộ | 363 | — |
-| – 5. Tăng địa chỉ SRAM đồng bộ | 364 | — |
-| – 6. Bộ nhớ cache | 365 | — |
-| – 7. Tế bào nhớ DRAM | 366 | — |
-| – 8. Các loại DRAM | 371 | — |
-| III. Bộ nhớ ROM | 372 | — |
-| – 1. Họ ROM | 372 | — |
-| – 2. ROM mặt nạ | ~380 | — |
-| – 3. ROM đơn giản | ~380 | — |
-| – 4. Tổ chức bên trong ROM | ~383 | — |
-| – 5. Thời gian truy xuất ROM | ~384 | — |
-| – 6. ROM lập trình được (PROM) | ~378 | — |
-| – 7. EPROM | ~380 | — |
-| IV. Bộ nhớ Flash | 382 | — |
-| – 1. Tế bào nhớ Flash | 383 | — |
-| – 2. Hoạt động cơ bản | 383 | — |
-| – 3. Ma trận bộ nhớ Flash | 385 | — |
-| – 4. So sánh Flash với ROM, EPROM, EEPROM | 385 | — |
-| – 5. So sánh Flash với SRAM | 386 | — |
-| – 6. So sánh Flash với DRAM | 386 | — |
-| V. Mở rộng bộ nhớ | 387 | — |
-| – 1. Mở rộng từ dữ liệu | 387 | — |
-| – 2. Mở rộng từ dung lượng bộ nhớ | 389 | — |
+| I. Bộ nhớ bán dẫn | 349 | 80 |
+| – 1. Ma trận bộ nhớ bán dẫn | 349 | 80 |
+| – 2. Địa chỉ và dung lượng bộ nhớ | 350 | 80 |
+| – 3. Hoạt động cơ bản của bộ nhớ | 350 | 81 |
+| – 4. Bộ nhớ RAM và ROM | 353 | 81 |
+| II. Bộ nhớ RAM | 353 | 82 |
+| – 1. Họ bộ nhớ RAM | 353 | 82 |
+| – 2. RAM tĩnh (SRAM) | 355 | 82 |
+| – 3. Tổ chức SRAM không đồng bộ | 359 | 83, 84 |
+| – 4. Tổ chức cơ bản SRAM đồng bộ | 363 | 85 |
+| – 5. Tăng địa chỉ SRAM đồng bộ | 364 | 85 |
+| – 6. Bộ nhớ cache | 365 | 85 |
+| – 7. Tế bào nhớ DRAM | 366 | 86 |
+| – 8. Các loại DRAM | 371 | 87 |
+| III. Bộ nhớ ROM | 372 | 88 |
+| – 1. Họ ROM | 372 | 88 |
+| – 2. ROM mặt nạ | ~380 | 88 |
+| – 3. ROM đơn giản | ~380 | 88, 89 |
+| – 4. Tổ chức bên trong ROM | ~383 | 90 |
+| – 5. Thời gian truy xuất ROM | ~384 | 90 |
+| – 6. ROM lập trình được (PROM) | ~378 | 91 |
+| – 7. EPROM | ~380 | 91 |
+| IV. Bộ nhớ Flash | 382 | 92 |
+| – 1. Tế bào nhớ Flash | 383 | 92 |
+| – 2. Hoạt động cơ bản | 383 | 92 |
+| – 3. Ma trận bộ nhớ Flash | 385 | 92 |
+| – 4. So sánh Flash với ROM, EPROM, EEPROM | 385 | 92 |
+| – 5. So sánh Flash với SRAM | 386 | 92 |
+| – 6. So sánh Flash với DRAM | 386 | 92 |
+| V. Mở rộng bộ nhớ | 387 | 93, 94 |
+| – 1. Mở rộng từ dữ liệu | 387 | 93 |
+| – 2. Mở rộng từ dung lượng bộ nhớ | 389 | 94 |
 | VI. Bài tập | 391 | — |
 
 ## Chương 13. Chuyển đổi số sang tương tự – DAC (PDF 397)
