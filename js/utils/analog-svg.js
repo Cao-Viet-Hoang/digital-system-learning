@@ -1,7 +1,7 @@
 // SVG symbols for analog / electronic circuits (analog-svg.js).
 // Spec owner: docs/outlines/C13-C14.md section "js/utils/analog-svg.js"; extra requests of C10-C11
-// in docs/outlines/C10-C11.md section "(1)". Signatures are fixed; later chapters may add the
-// remaining functions (drawSwitch, drawOnOffSwitch, drawIC) without changing these.
+// in docs/outlines/C10-C11.md section "(1)". Signatures are fixed; drawSwitch and drawIC were added for
+// C13; drawOnOffSwitch is still to be added by C10-C11 without changing the existing functions.
 //
 // Style follows gates.js: functions append to the given <svg>, colors come from COLORS, and
 // connection points are returned in absolute SVG coordinates. Every `label` may be rich text
@@ -18,6 +18,10 @@
 //                                                                           -> { plus, minus, out }
 //   drawBlock(svg, x, y, w, h, label, { fill, stroke, fontSize, pins: [{ name, side, at }] })
 //            -> { x, y, w, h, center, left, right, top, bottom, pins: { [name]: { x, y } } }
+//   drawSwitch(svg, x, y, state, { labels: [top, bottom], label, colorOn, colorOff })
+//            -> { common, top, bottom }   two-position switch (V_REF / ground of a DAC, V_in / −V_REF of the ADC)
+//   drawIC(svg, x, y, pins: [{ num, name, side }], { w, pitch, stub, label, fill, stroke, highlight })
+//            -> { x, y, w, h, pins: { [num]: { x, y, side } } }   IC package with numbered pins (MC1408)
 //   drawSchmittMark(svg, cx, cy, { size, stroke })                          -> void
 //   labelWidth(str, size = 12)                                              -> px estimate
 // Points are { x, y }.
@@ -326,6 +330,85 @@ export function drawBlock(svg, x, y, w, h, label, opts = {}) {
     bottom: { x: x + w / 2, y: y + h },
     pins,
   };
+}
+
+// Two-position switch (changeover): a lever from the common terminal to one of two contacts.
+// drawSwitch(svg, x, y, state, { labels: [top, bottom], label, colorOn, colorOff }) -> { common, top, bottom }
+//   (x, y) = common terminal (the pivot, left). state 1 (or true) -> lever up to the top contact (V_REF),
+//   state 0 -> lever down to the bottom contact (ground). The selected side is drawn in colorOn
+//   (default COLORS.logic1) for state 1 and in COLORS.logic0 for state 0.
+//   labels: [top, bottom] names written right of the two contact ends (e.g. ["V<sub>REF</sub>", "0 V"],
+//   ["V<sub>in</sub>", "−V<sub>REF</sub>"]); label: name written left-above the pivot (e.g. "b<sub>3</sub>").
+// Returned points are absolute: common = (x, y); top = (x + 36, y - 28); bottom = (x + 36, y + 28) -
+// run wires from them (V_REF bus above, ground below).
+export function drawSwitch(svg, x, y, state, opts = {}) {
+  const up = state === 1 || state === true;
+  const stroke = COLORS.text;
+  const active = up ? opts.colorOn || COLORS.logic1 : opts.colorOff || COLORS.logic0;
+  const g = node("g", {}, svg);
+  const cx = x + 36;
+  const topPt = { x: cx, y: y - 28 };
+  const botPt = { x: cx, y: y + 28 };
+  const line = (x1, y1, x2, y2, extra = {}) =>
+    node("line", { x1, y1, x2, y2, stroke, "stroke-width": 2, "stroke-linecap": "round", ...extra }, g);
+  // Fixed contacts: short leads ending in a dot, the unselected one stays dark, the selected one coloured.
+  const contactTopY = y - 16;
+  const contactBotY = y + 16;
+  line(cx, contactTopY, cx, topPt.y, up ? { stroke: active } : {});
+  line(cx, contactBotY, cx, botPt.y, up ? {} : { stroke: active });
+  node("circle", { cx, cy: contactTopY, r: 3.2, fill: up ? active : COLORS.surface, stroke: up ? active : stroke, "stroke-width": 1.8 }, g);
+  node("circle", { cx, cy: contactBotY, r: 3.2, fill: up ? COLORS.surface : active, stroke: up ? stroke : active, "stroke-width": 1.8 }, g);
+  // Lever from the pivot to the selected contact (stops a little short so the contact dot stays visible).
+  const tx = cx - 4;
+  const ty = up ? contactTopY + 2 : contactBotY - 2;
+  line(x, y, tx, ty, { stroke: active, "stroke-width": 2.6 });
+  node("circle", { cx: x, cy: y, r: 3, fill: stroke }, g);
+  const lb = opts.labels || [];
+  if (lb[0] != null) text(g, cx + 8, topPt.y + 4, lb[0], { size: 11, anchor: "start", weight: up ? "700" : "400", fill: up ? COLORS.text : COLORS.text3 });
+  if (lb[1] != null) text(g, cx + 8, botPt.y + 4, lb[1], { size: 11, anchor: "start", weight: up ? "400" : "700", fill: up ? COLORS.text3 : COLORS.text });
+  if (opts.label) text(g, x - 6, y - 8, opts.label, { size: 12, anchor: "end", weight: "600", fill: COLORS.text });
+  return { common: { x, y }, top: topPt, bottom: botPt };
+}
+
+// IC package: rectangle with numbered pins (e.g. MC1408, 16 pins in two columns of 8).
+// drawIC(svg, x, y, pins, { w = 120, pitch = 24, label, fill, stroke, stub = 16, highlight })
+//   -> { x, y, w, h, pins: { [num]: { x, y, side } } }
+//   (x, y) = top-left corner of the body. pins: [{ num, name, side: "left" | "right" }] - listed top to bottom
+//   on each side (the DIP numbering of a real chip: left column 1…n/2 downwards, right column n…n/2+1 upwards,
+//   so pass the right pins already in top-to-bottom order). `name` is written inside the body (rich text
+//   allowed, e.g. "V<sub>REF+</sub>"), `num` outside next to the pin end. A notch marks the top edge.
+//   `highlight`: pin number (or array) drawn in COLORS.logic1 for the wire stub. Returned pin points are
+//   the OUTER ends of the stubs, ready for wires.
+export function drawIC(svg, x, y, pins, opts = {}) {
+  const w = opts.w > 0 ? opts.w : 120;
+  const pitch = opts.pitch > 0 ? opts.pitch : 24;
+  const stub = opts.stub > 0 ? opts.stub : 16;
+  const list = (pins || []).filter((p) => p && p.num != null);
+  const left = list.filter((p) => p.side !== "right");
+  const right = list.filter((p) => p.side === "right");
+  const rows = Math.max(left.length, right.length, 1);
+  const h = rows * pitch + pitch / 2;
+  const hl = new Set([].concat(opts.highlight == null ? [] : opts.highlight).map(String));
+  const g = node("g", {}, svg);
+  node("rect", { x, y, width: w, height: h, rx: 4, fill: opts.fill || COLORS.surface, stroke: opts.stroke || COLORS.text, "stroke-width": 2 }, g);
+  node("path", { d: `M${x + w / 2 - 8} ${y} A8 8 0 0 0 ${x + w / 2 + 8} ${y}`, fill: "none", stroke: opts.stroke || COLORS.text, "stroke-width": 1.6 }, g);
+  if (opts.label) text(g, x + w / 2, y + h + 15, opts.label, { size: 12, weight: "600", fill: COLORS.text });
+  const out = {};
+  const place = (arr, side) => {
+    arr.forEach((p, i) => {
+      const py = y + pitch * (i + 1);
+      const edge = side === "left" ? x : x + w;
+      const end = side === "left" ? x - stub : x + w + stub;
+      const color = hl.has(String(p.num)) ? COLORS.logic1 : opts.stroke || COLORS.text;
+      node("line", { x1: edge, y1: py, x2: end, y2: py, stroke: color, "stroke-width": hl.has(String(p.num)) ? 3 : 2, "stroke-linecap": "round" }, g);
+      text(g, side === "left" ? x - stub / 2 : x + w + stub / 2, py - 4, p.num, { size: 10, fill: COLORS.text3 });
+      if (p.name != null) text(g, side === "left" ? x + 6 : x + w - 6, py + 4, p.name, { size: 11, anchor: side === "left" ? "start" : "end", fill: COLORS.text2 });
+      out[p.num] = { x: end, y: py, side };
+    });
+  };
+  place(left, "left");
+  place(right, "right");
+  return { x, y, w, h, pins: out };
 }
 
 // Small hysteresis glyph (Schmitt trigger mark) centred at (cx, cy); put it inside a buffer / NOT

@@ -240,6 +240,28 @@ const TERMS = [
   { term: "Mở rộng độ rộng từ", def: "Nối song song nhiều chip: chung địa chỉ và điều khiển, mỗi chip lái một nhóm bit dữ liệu riêng." },
   { term: "Mở rộng dung lượng (Depth expansion)", def: "Dùng bit địa chỉ cao qua NOT hoặc decoder để chọn chip; các chip chung bus dữ liệu nhờ ngõ ra ba trạng thái." },
   { term: "Bank bộ nhớ / bản đồ bộ nhớ (Memory map)", def: "Bank là hàng chip được chọn cùng lúc; bản đồ bộ nhớ cho biết dải địa chỉ của từng bank." },
+
+  // Chương 13 — DAC (chuyển đổi số sang tương tự)
+  { term: "Bước nhảy SS (Step size)", def: "Độ tăng của điện áp ra DAC khi mã vào tăng 1 đơn vị, bằng điện áp của 1 LSB; V_a = N·SS." },
+  { term: "Toàn giai FS (Full scale)", def: "Điện áp ra lớn nhất của DAC, bằng (2ⁿ − 1)·SS khi mã vào toàn 1." },
+  { term: "Điện áp chuẩn V_REF", def: "Điện áp tham chiếu cố định mà các công tắc của DAC nối vào; mọi điện áp ra đều tỉ lệ với nó." },
+  { term: "Trọng số bit (Bit weight)", def: "Phần điện áp ra mà một bit bằng 1 đóng góp: 2ᵏ·SS cho bit b_k." },
+  { term: "Độ phân giải của DAC", def: "Bước nhảy nhỏ nhất của DAC; có thể nêu bằng số bit, bằng SS hoặc bằng phần trăm của FS." },
+  { term: "Khuếch đại thuật toán (Op-amp)", def: "Mạch khuếch đại có ngõ vào (+), (−) và một ngõ ra; trong DAC dùng ở dạng khuếch đại đảo để đổi dòng thành áp." },
+  { term: "Đất ảo (Virtual ground)", def: "Nút (−) của op-amp đảo luôn được giữ gần 0 V nên mọi dòng nhánh đổ vào đó mà không ảnh hưởng lẫn nhau." },
+  { term: "DAC điện trở trọng số nhị phân", def: "DAC dùng các điện trở R, 2R, 4R, 8R… để mỗi bit cho một dòng khác nhau theo tỉ lệ 8:4:2:1 rồi cộng lại." },
+  { term: "DAC thang R/2R (R-2R ladder)", def: "DAC chỉ dùng hai giá trị điện trở R và 2R nối thành thang; điện áp nút giảm một nửa ở mỗi bậc nên tạo được trọng số nhị phân." },
+  { term: "Mạch tương đương Thevenin", def: "Thay một phần mạch bằng một nguồn áp V_th nối tiếp điện trở R_th để tính nhanh." },
+  { term: "Nguyên lý xếp chồng (Superposition)", def: "Trong mạch tuyến tính, đáp ứng của nhiều nguồn bằng tổng đáp ứng khi từng nguồn tác dụng riêng." },
+  { term: "MC1408", def: "Vi mạch DAC 8 bit tạo dòng ra I_O tỉ lệ với mã vào và dòng chuẩn I_REF; cần op-amp hoặc điện trở tải để có điện áp." },
+  { term: "Sóng răng cưa (Sawtooth)", def: "Điện áp tăng từng bậc theo mã đếm rồi rơi về 0; tạo bằng bộ đếm nhị phân nối vào DAC." },
+  { term: "DAC lưỡng cực (Bipolar DAC)", def: "DAC cho điện áp ra cả âm lẫn dương, bằng cách trừ một dòng bù I_S khỏi dòng ra I_O." },
+  { term: "Mã nhị phân lệch (Offset binary)", def: "Mã mà 0 V ứng với giá trị giữa thang (128 với 8 bit); đổi từ số bù 2 bằng cách đảo bit MSB." },
+  { term: "Độ chính xác tuyệt đối / tương đối", def: "Sai lệch lớn nhất giữa điện áp ra thực và lý tưởng, tính bằng volt hoặc LSB (tuyệt đối), hoặc bằng phần trăm của thang (tương đối)." },
+  { term: "Thời gian thiết lập (Settling time)", def: "Thời gian để điện áp ra DAC ổn định trong sai số cho phép sau khi mã vào đổi." },
+  { term: "Lỗi lệch (Offset error)", def: "Điện áp ra khác lý tưởng một lượng không đổi ở mọi mã, nên cả đặc tuyến bị dịch lên hoặc xuống." },
+  { term: "Lỗi độ lợi (Gain error)", def: "Độ dốc của đặc tuyến DAC sai nên sai số tăng dần theo mã." },
+  { term: "Lỗi tuyến tính và tính đơn điệu", def: "Lỗi tuyến tính làm bậc nhảy không đều; DAC đơn điệu khi mã tăng thì điện áp ra không bao giờ giảm." },
 ];
 
 export function renderDictionary(container) {

@@ -322,14 +322,14 @@ Số trang in của mục III (ROM) trong mục lục bị lộn thứ tự; tra
 
 | Mục | Trang PDF | Bài |
 |---|---|---|
-| I. Giới thiệu | 398 | — |
-| II. Mạch chuyển đổi số sang tương tự | 398 | — |
-| – 1. DAC có trị số điện trở khác nhau | 398 | — |
-| – 2. DAC có trị số điện trở R/2R | 400 | — |
-| – 3. Vi mạch DAC MC1408 | 404 | — |
-| – 4. Ứng dụng MC1408 làm mạch tạo xung răng cưa | 407 | — |
-| – 5. MC1408 ở vùng điện áp lưỡng cực (âm và dương) | 409 | — |
-| – 6. Các thông số hoạt động của DAC | 412 | — |
+| I. Giới thiệu | 398 | 95 |
+| II. Mạch chuyển đổi số sang tương tự | 398 | 95 |
+| – 1. DAC có trị số điện trở khác nhau | 398 | 96 |
+| – 2. DAC có trị số điện trở R/2R | 400 | 97 |
+| – 3. Vi mạch DAC MC1408 | 404 | 98 |
+| – 4. Ứng dụng MC1408 làm mạch tạo xung răng cưa | 407 | 98 |
+| – 5. MC1408 ở vùng điện áp lưỡng cực (âm và dương) | 409 | 99 |
+| – 6. Các thông số hoạt động của DAC | 412 | 100 |
 | III. Bài tập | 416 | — |
 
 ## Chương 14. Chuyển đổi tương tự sang số – ADC (PDF 417)

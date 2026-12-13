@@ -93,6 +93,12 @@ import lesson91 from "./lessons/91-prom-eprom-eeprom.js";
 import lesson92 from "./lessons/92-flash-memory.js";
 import lesson93 from "./lessons/93-memory-word-expansion.js";
 import lesson94 from "./lessons/94-memory-depth-expansion.js";
+import lesson95 from "./lessons/95-dac-basics.js";
+import lesson96 from "./lessons/96-dac-binary-weighted.js";
+import lesson97 from "./lessons/97-dac-r2r-ladder.js";
+import lesson98 from "./lessons/98-dac-mc1408-sawtooth.js";
+import lesson99 from "./lessons/99-dac-bipolar.js";
+import lesson100 from "./lessons/100-dac-specs.js";
 
 export const lessons = [
   lesson01,
@@ -189,6 +195,12 @@ export const lessons = [
   lesson92,
   lesson93,
   lesson94,
+  lesson95,
+  lesson96,
+  lesson97,
+  lesson98,
+  lesson99,
+  lesson100,
 ];
 
 export function getLesson(id) {
