@@ -16,6 +16,7 @@ import { renderDictionary } from "./pages/dictionary.js";
 import { renderReference } from "./pages/reference.js";
 import { renderKmapSolver } from "./pages/kmap-solver.js";
 import { renderEquivalence } from "./pages/equivalence.js";
+import { renderCounterStudio } from "./pages/counter-studio.js";
 
 const content = $("#content");
 const breadcrumb = $("#breadcrumb");
@@ -81,6 +82,14 @@ route("equivalence", () => {
     { label: "So sánh biểu thức", current: true },
   ]);
   renderEquivalence(content);
+});
+
+route("counter-studio", () => {
+  setBreadcrumb([
+    { label: "Tổng quan", href: "#/" },
+    { label: "Studio mạch đếm", current: true },
+  ]);
+  renderCounterStudio(content);
 });
 
 setNotFound((path) => {
@@ -156,6 +165,7 @@ function renderSidebar() {
   nav.appendChild(navItem("dictionary", "Bảng chú giải", path === "dictionary", "📖"));
   nav.appendChild(navItem("kmap-solver", "Tối ưu bìa K", path === "kmap-solver", "🧮"));
   nav.appendChild(navItem("equivalence", "So sánh biểu thức", path === "equivalence", "⚖️"));
+  nav.appendChild(navItem("counter-studio", "Studio mạch đếm", path === "counter-studio", "🔧"));
 }
 
 function navItem(path, label, active, icon) {
