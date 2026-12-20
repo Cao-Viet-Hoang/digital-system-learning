@@ -138,6 +138,8 @@
 .studio-canvas-wrap .studio-svg {
   display: block;
   max-width: none; /* never scale: 1 px of pointer movement = 1 unit on the board */
+  touch-action: none; /* the editor handles drag, wiring and panning itself */
+  cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }

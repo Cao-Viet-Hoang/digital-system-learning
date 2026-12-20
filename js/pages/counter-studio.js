@@ -9,7 +9,7 @@ import { el, clear } from "../utils/dom.js";
 import { timingDiagram } from "../utils/waveform.js";
 import { GATE_TYPES, CHALLENGES, settle, pulse, createSim, targetSequence, targetTitle, verify, binStr, valueOf, MAX_FF } from "../utils/counter-studio-sim.js";
 import {
-  emptyCanvas, normalizeCanvas, ffParts, getPart, canAdd, addPart, removePart, setBit, freeSpot, partPins,
+  emptyCanvas, normalizeCanvas, ffParts, getPart, canAdd, addPart, removePart, setBit, freeSpot, placeNear, partPins,
   resolveConnection, toEngine, srcName, pinName, exampleCanvas, gateNumber,
 } from "../utils/counter-studio-model.js";
 import { createEditor } from "../utils/counter-studio-view.js";
@@ -216,8 +216,8 @@ function refresh() {
   ui.eng = toEngine(S.canvas);
   if (ui.sel && ui.sel.kind === "part" && !getPart(S.canvas, ui.sel.id)) ui.sel = null;
   persist();
+  computeResult(); // must run before resetLive(): it updates ui.missing, which resetLive() reads
   resetLive();
-  computeResult();
   renderTarget();
   renderPalette();
   renderSelection();
@@ -461,8 +461,7 @@ function renderPalette() {
 }
 
 function onAdd(spec, x, y) {
-  let pos = { x, y };
-  if (x == null) pos = freeSpot(S.canvas, spec);
+  const pos = x == null ? freeSpot(S.canvas, spec) : placeNear(S.canvas, spec, x, y);
   const p = addPart(S.canvas, spec, pos.x, pos.y);
   if (!p) return;
   ui.sel = { kind: "part", id: p.id };
@@ -713,18 +712,20 @@ function tick() {
   live.timer = setTimeout(tick, item.dur);
 }
 
+// The controls are built once and then updated in place. Re-creating them on every pulse
+// would swap the button under the pointer between mousedown and mouseup, so a click on
+// "Tạm dừng" during fast playback could get lost.
 function renderSimControls() {
   const controls = ui.hosts.ctrl;
-  clear(controls);
-  const live = ui.live;
-  const busy = isBusy(live);
-  const ready = live && live.ready;
-  controls.appendChild(
-    el("button", {
-      class: "btn btn-sm " + (live && live.playing ? "btn-peach" : "btn-mint"),
-      text: live && live.playing ? "⏸ Tạm dừng" : "▶ Chạy mô phỏng",
-      disabled: !ready,
+  let c = ui.simCtrl;
+  if (!c || c.host !== controls || !controls.contains(c.play)) {
+    clear(controls);
+    c = ui.simCtrl = { host: controls };
+    c.play = el("button", {
+      class: "btn btn-sm",
       onclick: () => {
+        const live = ui.live;
+        if (!live || !live.ready) return;
         if (live.playing) live.playing = false;
         else {
           live.playing = true;
@@ -732,26 +733,32 @@ function renderSimControls() {
         }
         renderSimControls();
       },
-    }),
-  );
-  controls.appendChild(el("button", { class: "btn btn-sm btn-outline", text: "⏭ 1 xung", disabled: !ready || busy || live.playing, onclick: () => stepLive() }));
-  controls.appendChild(
-    el("button", {
+    });
+    c.step = el("button", { class: "btn btn-sm btn-outline", text: "⏭ 1 xung", onclick: () => stepLive() });
+    c.reset = el("button", {
       class: "btn btn-sm btn-outline",
       text: "↺ Đặt lại",
-      disabled: !ready,
       onclick: () => {
         resetLive();
         ui.editor.render();
         renderSimControls();
         renderSimInfo();
       },
-    }),
-  );
-  const speed = el("select", { class: "select select-sm", "aria-label": "Tốc độ" }, SPEEDS.map((sp, i) => el("option", { value: i, text: `Tốc độ: ${sp.label}` })));
-  speed.value = String(ui.speed);
-  speed.addEventListener("change", () => (ui.speed = Number(speed.value)));
-  controls.appendChild(speed);
+    });
+    c.speed = el("select", { class: "select select-sm", "aria-label": "Tốc độ" }, SPEEDS.map((sp, i) => el("option", { value: i, text: `Tốc độ: ${sp.label}` })));
+    c.speed.addEventListener("change", () => (ui.speed = Number(c.speed.value)));
+    controls.append(c.play, c.step, c.reset, c.speed);
+  }
+  const live = ui.live;
+  const busy = isBusy(live);
+  const ready = !!(live && live.ready);
+  const playing = !!(live && live.playing);
+  c.play.className = "btn btn-sm " + (playing ? "btn-peach" : "btn-mint");
+  c.play.textContent = playing ? "⏸ Tạm dừng" : "▶ Chạy mô phỏng";
+  c.play.disabled = !ready;
+  c.step.disabled = !ready || busy || playing;
+  c.reset.disabled = !ready;
+  c.speed.value = String(ui.speed);
 }
 
 function renderSimInfo() {

@@ -86,19 +86,32 @@ export const snap = (v) => Math.round(v / GRID) * GRID;
 // Repair after edits / loading: valid parts only, contiguous bits, wires to existing pins only.
 export function normalizeCanvas(cd) {
   if (!cd || !Array.isArray(cd.parts)) return emptyCanvas();
+  // Parts are repaired IN PLACE (same objects), so references held by the UI stay valid.
   const parts = [];
   let clk = null;
+  const seen = new Set();
   for (const p of cd.parts) {
-    if (!p || typeof p.id !== "string") continue;
-    const x = Number.isFinite(p.x) ? p.x : 100;
-    const y = Number.isFinite(p.y) ? p.y : 100;
-    if (p.kind === "CLK" && !clk) clk = { id: "clk", kind: "CLK", x, y };
-    else if (p.kind === "FF" && FF_DATA_PINS[p.type])
-      parts.push({ id: p.id, kind: "FF", type: p.type, edge: p.edge === "rising" ? "rising" : "falling", bit: Number(p.bit) || 0, x, y });
-    else if (p.kind === "GATE" && GATE_TYPES[p.type]) {
+    if (!p || typeof p !== "object" || typeof p.id !== "string" || seen.has(p.id)) continue;
+    seen.add(p.id);
+    if (!Number.isFinite(p.x)) p.x = 100;
+    if (!Number.isFinite(p.y)) p.y = 100;
+    if (p.kind === "CLK") {
+      if (!clk) {
+        p.id = "clk";
+        clk = p;
+      }
+    } else if (p.kind === "FF" && FF_DATA_PINS[p.type]) {
+      p.edge = p.edge === "rising" ? "rising" : "falling";
+      p.bit = Number(p.bit) || 0;
+      parts.push(p);
+    } else if (p.kind === "GATE" && GATE_TYPES[p.type]) {
       const sp = GATE_TYPES[p.type];
-      parts.push({ id: p.id, kind: "GATE", type: p.type, inputs: Math.max(sp.min, Math.min(sp.max, Number(p.inputs) || sp.min)), x, y });
-    } else if (p.kind === "CONST") parts.push({ id: p.id, kind: "CONST", value: p.value ? 1 : 0, x, y });
+      p.inputs = Math.max(sp.min, Math.min(sp.max, Number(p.inputs) || sp.min));
+      parts.push(p);
+    } else if (p.kind === "CONST") {
+      p.value = p.value ? 1 : 0;
+      parts.push(p);
+    }
   }
   const ffs = parts.filter((p) => p.kind === "FF").sort((a, b) => a.bit - b.bit).slice(0, MAX_FF);
   ffs.forEach((f, i) => (f.bit = i));
@@ -288,6 +301,29 @@ export function freeSpot(cd, spec) {
     }
   }
   return { x: 140, y: 60 };
+}
+
+// Nearest position to (x, y) where the new part does not overlap another part (used on drop,
+// so a part dropped onto CLK or another flip-flop does not end up with coinciding pins).
+export function placeNear(cd, spec, x, y) {
+  const probe = { ...spec, id: "_", x: 0, y: 0, inputs: spec.kind === "GATE" ? GATE_TYPES[spec.type].min : 0, type: spec.type || "T" };
+  const boxes = cd.parts.map(partBox);
+  const free = (px, py) => {
+    const b = partBox({ ...probe, x: px, y: py });
+    return !boxes.some((o) => o.x1 < b.x2 + 10 && o.x2 + 10 > b.x1 && o.y1 < b.y2 + 10 && o.y2 + 10 > b.y1);
+  };
+  const x0 = Math.max(STUB + 4, snap(x));
+  const y0 = Math.max(30, snap(y));
+  if (free(x0, y0)) return { x: x0, y: y0 };
+  for (let r = 20; r <= 600; r += 20) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * 2 * Math.PI;
+      const px = Math.max(STUB + 4, snap(x0 + r * Math.cos(a)));
+      const py = Math.max(30, snap(y0 + r * Math.sin(a)));
+      if (free(px, py)) return { x: px, y: py };
+    }
+  }
+  return { x: x0, y: y0 };
 }
 
 // ---- labels ------------------------------------------------------------------------

@@ -39,6 +39,20 @@ export function createEditor(opts) {
   const svg = sv("svg", { class: "studio-svg", role: "img", "aria-label": "Bảng mạch" });
   wrap.appendChild(svg);
   let drag = null;
+  let lockedSize = null; // board size frozen at drag start (it may grow, never shrink, while dragging)
+
+  // While dragging, the board can change size. Browser "scroll anchoring" would then scroll the
+  // page to keep other content still, which moves the board under the pointer and makes the part
+  // jump. Disable anchoring for the duration of a drag.
+  function beginDragMode() {
+    document.documentElement.style.overflowAnchor = "none";
+    document.body.style.overflowAnchor = "none";
+  }
+  function endDragMode() {
+    lockedSize = null;
+    document.documentElement.style.overflowAnchor = "";
+    document.body.style.overflowAnchor = "";
+  }
 
   function toWorld(cx, cy) {
     const pt = svg.createSVGPoint();
@@ -54,7 +68,12 @@ export function createEditor(opts) {
     const sel = opts.getSel();
     const levels = opts.getLevels();
     const missing = opts.getMissing();
-    const { w, h } = worldSize(cd);
+    let { w, h } = worldSize(cd);
+    if (lockedSize) {
+      w = Math.max(w, lockedSize.w);
+      h = Math.max(h, lockedSize.h);
+      lockedSize = { w, h };
+    }
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
@@ -145,9 +164,11 @@ export function createEditor(opts) {
       opts.onSelect({ kind: "wire", id: wireEl.dataset.wire });
       return;
     } else {
-      opts.onSelect(null);
-      return;
+      // Empty board: drag to pan (touch-action is "none" on the board, so we scroll ourselves).
+      drag = { mode: "pan", x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
     }
+    lockedSize = { w: Number(svg.getAttribute("width")) || 0, h: Number(svg.getAttribute("height")) || 0 };
+    beginDragMode();
     svg.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
@@ -156,6 +177,21 @@ export function createEditor(opts) {
     if (!drag) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 5) drag.moved = true;
     if (!drag.moved) return;
+    if (drag.mode === "pan") {
+      const dx = drag.lx - e.clientX;
+      const dy = drag.ly - e.clientY;
+      drag.lx = e.clientX;
+      drag.ly = e.clientY;
+      const sl = wrap.scrollLeft;
+      const st = wrap.scrollTop;
+      wrap.scrollLeft += dx;
+      wrap.scrollTop += dy;
+      // Whatever the board could not scroll goes to the page (so the page still scrolls on phones).
+      const restY = dy - (wrap.scrollTop - st);
+      const restX = dx - (wrap.scrollLeft - sl);
+      if (restX || restY) window.scrollBy(restX, restY);
+      return;
+    }
     const w = toWorld(e.clientX, e.clientY);
     if (drag.mode === "wire") {
       drag.cur = w;
@@ -176,6 +212,7 @@ export function createEditor(opts) {
     if (!drag) return;
     const d = drag;
     drag = null;
+    endDragMode();
     try {
       svg.releasePointerCapture(e.pointerId);
     } catch {
@@ -183,6 +220,10 @@ export function createEditor(opts) {
     }
     if (cancelled) {
       draw();
+      return;
+    }
+    if (d.mode === "pan") {
+      if (!d.moved) opts.onSelect(null);
       return;
     }
     if (d.mode === "wire") {
